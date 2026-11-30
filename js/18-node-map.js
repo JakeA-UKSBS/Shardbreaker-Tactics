@@ -617,16 +617,48 @@ function unitDetail(u) {
   <div class="ns-h">Items</div>${u.items.map((it, ii, _a, ei = eqIdx(u)) => `<div class="ns-row${ii === ei ? " eqd" : ""}"><img src="${icon(it.k)}" alt=""><span>${itemText(it.k).replace("</b> · ", "</b>")}${IT[it.k].t === "item" ? ` <span class="uses">${it.u}/${IT[it.k].uses}</span>` : ""}</span>${IT[it.k].t === "item" && u.hp < u.maxhp ? `<button type="button" class="mini go" data-salve="${ii}" data-uu="${run.roster.indexOf(u)}">Use</button>` : ""}${ii === ei ? '<span class="ns-eq">Equipped</span>' : `${isWpn(it.k) && canUse(u, it.k) ? `<button type="button" class="mini go" data-equip="${ii}" data-uu="${run.roster.indexOf(u)}">Equip</button>` : ""}<button type="button" class="mini ns-drop" data-drop="${ii}" data-uu="${run.roster.indexOf(u)}" aria-label="Drop ${IT[it.k].n}">Drop</button>`}</div>`).join("") || '<p class="ns-none">No items.</p>'}
   <div class="ns-h">Wields</div><p class="ns-none">${C.w.map((t) => TN[t]).join(", ")}</p>`;
 }
+/* the Campsite: Rhi's campfire scene with the squad around the fire. Rest heals everyone, then one unit trains */
+const campEl = document.createElement("div");
+campEl.className = "tav ev cp";
+campEl.hidden = true;
+document.body.appendChild(campEl);
+const CAMP_SPOTS = [[36, 22], [64, 22], [25, 13], [75, 13], [42, 6], [58, 6]]; /* left %, bottom %: either side of the fire, front row lowest */
 async function restNode() {
-  run.roster.forEach((u) => (u.hp = u.maxhp));
   const train = R("bedroll") ? 60 : 30;
+  const box = (text, opts) =>
+    `<div class="tv-name">Campsite</div><p class="tv-text">${text}</p><div class="tv-opts">${opts.map(([k, l, sub]) => `<button type="button" class="tv-o" data-c="${k}">${l}${sub ? `<span>${sub}</span>` : ""}</button>`).join("")}</div>`;
+  campEl.innerHTML = `<div class="tv-scene"><img class="tv-bg" src="${art("scenes/campfire")}" alt="">${run.roster
+    .map((u, i) => {
+      const [x, y] = CAMP_SPOTS[i % CAMP_SPOTS.length];
+      return `<button type="button" class="mu" data-c="t${i}" style="left:${x}%;bottom:${y}%;z-index:${40 - y}" aria-label="${u.name}" disabled><img src="${(u.cast && castPng(u, "idle", true)) || uSpr(u)}" alt=""${x > 50 ? ' class="fl"' : ""}><span>${u.name}</span></button>`;
+    })
+    .join("")}</div><div class="tv-box"></div>`;
+  const ask = (text, opts) => {
+    campEl.querySelector(".tv-box").innerHTML = box(text, opts);
+    campEl.hidden = false;
+    return new Promise((res) => {
+      campEl.onclick = (e) => {
+        const b = e.target.closest("[data-c]");
+        if (!b || b.disabled) return;
+        sfx("tick");
+        res(b.dataset.c);
+      };
+    });
+  };
+  await ask("The fire crackles and the tents are up. A quiet night.", [["rest", "Rest", "Everyone heals fully"]]);
+  run.roster.forEach((u) => (u.hp = u.maxhp));
+  sfx("heal");
+  campEl.querySelectorAll(".mu").forEach((b) => (b.disabled = false));
+  const m = await ask(
+    `Everyone is rested. Choose one unit to train: they gain ${train} EXP.`,
+    run.roster.map((u, i) => [`t${i}`, u.name, `${CLS[u.cls].n} · Lv ${u.lv}`]),
+  );
+  campEl.hidden = true;
+  campEl.onclick = null;
   if (R("kettle")) {
     await expAll(run.roster, 10);
     toast("Camp Kettle: everyone gains 10 EXP");
   }
-  const m = await modal(
-    `<h2>Campsite</h2><p>Everyone rests and heals fully. Choose one unit to train: they gain ${train} EXP.</p><div class="draft">${run.roster.map((u, i) => `<button type="button" class="dcard" data-m="t${i}">${unitCard(u, false, 0, true)}</button>`).join("")}</div>`,
-  );
   await expAll([run.roster[+m.slice(1)]], train);
 }
 async function mapStep() {

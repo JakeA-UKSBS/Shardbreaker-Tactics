@@ -1164,3 +1164,15 @@
   position: relative;
   z-index: 2;
 }
+/* the Campsite: the squad stands around Rhi's campfire; they can be clicked once it's time to pick who trains */
+.cp .mu {
+  width: 11%;
+}
+.cp .mu:disabled {
+  opacity: 1;
+  cursor: default;
+  transform: translateX(-50%);
+}
+.tav.cp {
+  --tvw: min(100vw - 24px, calc((100vh - 330px) * 16/9));
+} /* room underneath for the train picks (up to 3 rows of 2) */
