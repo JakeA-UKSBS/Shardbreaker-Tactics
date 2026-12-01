@@ -35,7 +35,9 @@ const BOSS_PNG={bear:'hollow-bear',gator:'krondis',Yeti:'yeti',crystal:'crystal-
 /* Rhi draws boss art facing LEFT (the way enemies face), so everything in art/bosses/ is shown as drawn;
    monster art is still drawn facing right. Add a path to ART_LEFT if a non-boss piece is ever drawn facing left. */
 const ART_LEFT=new Set([]);
-function artLeft(src){src=String(src);const o=sheetOf(src);if(o)return!!o.s.left;return src.startsWith('art/bosses/')||ART_LEFT.has(String(src).replace(/^art\/|(-strike)?\.png$/g,''))}
+/* bosses face left unless listed here (Rhi's Hollow Bear faces right) */
+const BOSS_RIGHT=new Set(['hollow-bear']);
+function artLeft(src){src=String(src);const o=sheetOf(src);if(o)return!!o.s.left;if(src.startsWith('art/bosses/'))return!BOSS_RIGHT.has(src.replace(/^art\/bosses\/|(-strike)?\.png$/g,''));return ART_LEFT.has(String(src).replace(/^art\/|(-strike)?\.png$/g,''))}
 /* animated monsters: art/monsters/<Class>-sheet.png, n frames of fw x fh side by side, kept exactly as drawn.
    No slicing or waiting: the sheet is a CSS background on the sprite, positioned on one frame (cropped to x0..x0+w, centred
    on the body), and flipped by the artl class if drawn facing left (left:true). It loads like any other PNG, works opened
@@ -54,7 +56,7 @@ function artLeft(src){src=String(src);const o=sheetOf(src);if(o)return!!o.s.left
 const MON_SHEET={HellHound:{n:6,fw:120,fh:64,x0:20,w:100,disp:64,left:true,windup:[1,2],swing:3,follow:[4,5]},
   Wolf:{n:5,fw:100,fh:64,x0:0,w:100,disp:64,left:true,windup:[1,2],swing:3,follow:[4]},
   FrostWolf:{n:4,fw:100,fh:64,x0:0,w:92,disp:64,left:true,abil:{howl:[1,2,3]}},
-  CaveBat:{n:1,fw:64,fh:64,x0:0,w:64,disp:64,left:true},/* Rhi's cave bat: one frame for now */
+  CaveBat:{n:5,fw:74,fh:64,x0:0,w:74,disp:64,left:true,windup:[2],swing:3,follow:[4],abil:{screech:[2,2,4]}},/* Rhi's cave bat: perched (2), wings up, swoop, wings up */
   BlightedStag:{n:2,fw:64,fh:64,x0:0,w:64,disp:64,left:true,swing:1,abil:{charge:[1,1,1]}},/* the Blighted Stag: standing, head down for the charge */
   Lamia:{n:4,fw:64,fh:64,x0:0,w:64,disp:64,left:true,swing:2,mouth:[16,15],abil:{stoneGaze:[1,1,1],constrict:[3,3,3]}},/* idle, red-eyed gaze, spit, coiled */
   PyriteColossus:{n:6,fw:150,fh:150,x0:0,w:150,cx:92,cxMap:1,left:true,windup:[1],swing:2,follow:[5],abil:{stalagmite:[3,4,5]},introSlam:[3,4]},/* idle, wind-up, punch, arms raised, slam, recover */
