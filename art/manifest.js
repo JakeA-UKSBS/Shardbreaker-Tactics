@@ -2,6 +2,7 @@
 const ART_FILES=["bosses/crystal-heart",
 "bosses/crystal-heart-strike",
 "bosses/hollow-bear",
+"bosses/hollow-bear-strike",
 "bosses/krondis",
 "bosses/krondis-roll",
 "bosses/krondis-strike",
