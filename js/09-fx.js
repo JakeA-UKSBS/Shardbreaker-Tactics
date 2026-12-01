@@ -18,6 +18,8 @@ function lunge(a,d,k=14){const el=uEls[a.id];if(!el)return;const p=scrC(a.x,a.y,
 function flash(u){const el=uEls[u.id];if(!el)return;el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),120)}
 /* swap a map sprite to one of its attack frames (windup, critup, swing, follow) or back to idle. t: turn to face that unit.
    Cast members have a PNG per frame; monsters only have idle and strike. */
+/* CAST_PAD: cast attack frames with room on the left too (Jun's sword sweeps out behind him): the body sits that many px further in */
+const CAST_PAD={jun:8};
 function mapPose(u,name,t,wk){const el=uEls[u.id];if(!el)return;
   /* bosses (2+ tiles): just swap between the idle and strike frames, refitted to their box */
   if(u.sz>1&&!(!u.cast&&MON_SHEET[u.cls])){if(name!=='idle'&&name!=='swing'&&name!=='follow')return;const img=el.firstChild,src=sprite(u,name==='idle'?'idle':'strike',mapWk(u));if(img.dataset.s===src)return;
@@ -33,12 +35,13 @@ function mapPose(u,name,t,wk){const el=uEls[u.id];if(!el)return;
   else if(name==='swing'||name==='follow')src=sprite(u,'strike');
   if(!src)return;img.src=src;img.dataset.s=src;img.classList.toggle('artl',artLeft(src));
   /* hand-drawn frames can be wider than 64px (an axe swung out in front): show them at full width, body still at the left,
-     and flip around the body's centre (32px) so it stays on its tile when facing left */
-  img.style.transformOrigin='32px 50%';img.onload=()=>{const w=img.naturalWidth;if(w>64)img.style.setProperty('width',w+'px','important');else img.style.removeProperty('width')};
+     and flip around the body's centre (32px) so it stays on its tile when facing left. */
+  const pad=name!=='idle'&&CAST_PAD[u.cast]||0;img.style.marginLeft=pad?(-8-pad)+'px':'';
+  img.style.transformOrigin=(32+pad)+'px 50%';img.onload=()=>{const w=img.naturalWidth;if(w>64)img.style.setProperty('width',w+'px','important');else img.style.removeProperty('width')};
   if(name==='idle'){img.style.transform='';return}
   if(t){const p=scrC(u.x,u.y,u.sz),q=scrC(t.x,t.y,t.sz);if(Math.abs(q.x-p.x)>1)img.style.transform=q.x<p.x?'scaleX(-1)':'scaleX(1)'}}
 /* one weapon strike on the map: wind up, swing (the lunge lands on it), then follow through. Resolves when the blow lands */
-const SLOW_SWING=new Set(['vaar','morrigan','rook']);
+const SLOW_SWING=new Set(['vaar','morrigan','rook','jun']);
 async function swingAt(X,Y,w,crit,ranged){const wk=w&&w.key;
   /* cast members with hand-drawn attack frames hold each frame a little longer than the code-drawn rig, so the swing reads.
      (Every cast member has PNGs, most exported from the rig, so this is a list rather than a check for a PNG.) */
