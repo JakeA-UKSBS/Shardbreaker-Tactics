@@ -700,14 +700,6 @@
   color: var(--gold);
   font-weight: 800;
 }
-.tv-scene .ms-fire {
-  left: 50%;
-  bottom: 18%;
-  width: 11%;
-  transform: translateX(-50%);
-  z-index: 6;
-  filter: drop-shadow(0 0 10px rgba(255, 140, 40, 0.55));
-}
 /* Ascension arrows over the crystal ball: gold arrowheads (art/ui/arrow-l, arrow-r), 3x */
 .sg-diff button {
   width: 27px;
