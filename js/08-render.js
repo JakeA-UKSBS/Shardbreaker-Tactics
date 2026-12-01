@@ -65,7 +65,7 @@ function render(){
   for(const u of state.units){
     live.add(u.id);let el=uEls[u.id];
     if(!el){el=document.createElement('div');el.innerHTML='<img alt=""><div class="hpb"><i></i></div>';boardEl.appendChild(el);uEls[u.id]=el}
-    el.className='unit '+u.team+(u.summon?' sum':'')+(u.stone?' stone':'')+(u.psn?' psn':'')+(u.boss?' boss':'')+(u.look&&u.look.spirit?' spirit':'')+(u.acted&&u.team==='p'?' done':'')+(thr.has(u.id)?' threat':'');
+    el.className='unit '+u.team+(u.summon?' sum':'')+(u.stone?' stone':'')+(u.psn?' psn':'')+(u.boss?' boss':'')+(u.look&&u.look.spirit?' spirit':'')+(u.acted&&!u.canto&&u.team==='p'?' done':'')+(thr.has(u.id)?' threat':'');
     const ub=uBox(u);
     /* units with a move frame (horses: Kaya) show it while they slide to a new tile */
     {const ps=ub.l+','+ub.t,mv=el.dataset.pos&&el.dataset.pos!==ps&&u.hp>0&&castPng(u,'move');el.dataset.pos=ps;
@@ -238,7 +238,7 @@ function renderPanel(){
   }
   else if(inspect)h=card(inspect)+(inspect.team==='e'?'<p class="hint">Red tiles show where it can strike next turn. Right-click enemies to see detailed stats.</p>':'');
   else if(ui==='terrain')h=terInfo;
-  else h=`<p class="hint"><b>${BATTLE.title}.</b> Click a blue unit to move it. Right-click enemies to see detailed stats. Drag to pan the map, scroll to zoom.</p>`;
+  else h=`<p class="hint"><b>${BATTLE.title}.</b> Click one of your units to move it. Right-click enemies to see detailed stats. Drag to pan the map, scroll to zoom.</p>`;
   panel.innerHTML=h;
   /* the command menu and the forecast dock in a bottom corner of the map view, on the side away from the fight */
   let mEl=$('#umenu');if(!mEl||!mEl.isConnected){mEl=document.createElement('div');mEl.id='umenu';mEl.className='umenu';vp.appendChild(mEl);
