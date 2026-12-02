@@ -110,6 +110,9 @@ const ABIL={
   mend:{n:'Mend',mp:4,side:'ally',r:[0,3],heal:1.2,d:'Heal an ally up to 3 away (or herself): 1.2× (Mag + 5).'},
   circleOfRest:{n:'Circle of Rest',mp:8,side:'ally',r:[0,3],shape:'cross',aim:'any',heal:.8,cure:1,d:'Heals every ally in a cross for 0.8× (Mag + 5) and cures their bad statuses.'},
   purify:{n:'Purify',mp:3,side:'ally',r:[0,3],cure:1,d:'Cures every bad status on an ally up to 3 away (or herself): Poison and Stone too.'},
+  fireball:{n:'Fireball',tfx:'fire',mp:5,mag:1,el:'fire',side:'foe',r:[1,3],dmg:1.2,st:['burn',2,.5],d:'A fireball at an enemy up to 3 away: 1.2× magic damage, 50% chance to Burn.'},
+  flameBurst:{n:'Flame Burst',tfx:'fire',mp:7,mag:1,el:'fire',side:'self',shape:'burst1',dmg:1,st:['burn',1],d:'Flames erupt around him: 1.0× magic damage and Burn to every enemy next to him.'},
+  meteor:{n:'Meteor',tfx:'fire',mp:12,mag:1,el:'fire',side:'foe',r:[2,5],shape:'area',aim:'any',dmg:1.2,st:['burn',2],d:'A falling star on a 3×3 area 2–5 away: 1.2× magic damage and Burn to every enemy in it.'},
   circleOfFire:{n:'Circle of Fire',tfx:'fire',mp:8,mag:1,el:'fire',side:'foe',r:[1,3],shape:'area',aim:'any',dmg:.9,st:['burn',2],d:'A ring of flame on a 3×3 area up to 3 away: 0.9× magic damage and Burn to every enemy in it.'},
   /* Maelis's weak light attack (placeholder fx until Rhi's animation) */
   smite:{n:'Smite',tfx:'holy',mp:3,mag:1,el:'light',side:'foe',r:[1,2],dmg:.6,d:'A shaft of light on one enemy up to 2 away: 0.6× magic damage. Light: ×2 against Infernal foes and anything weak to it.'},
@@ -170,7 +173,7 @@ const KITS={
   drecken:{passive:'twinBolt',mp:28,abil:['spark','chainLightning','thunderclap']},
   aldric:{passive:'plate',mp:0,abil:['sunder','valiantThrust','cover']},
   maelis:{passive:'lastLight',mp:26,abil:['smite','mend','purify','circleOfRest','sanctuary'],add:{Saint:['holyBombardment']}},/* add: abilities gained on ascending */
-  klaus:{mp:24,abil:['circleOfFire']},/* his passive is his personal skill, Ember Heart */
+  klaus:{mp:28,abil:['fireball','circleOfFire','flameBurst'],add:{Pyrolord:['meteor']}},/* his passive is his personal skill, Ember Heart */
   /* these use their personal skill (PERSONAL) as the passive */
   arthur:{mp:0,abil:['lanceCharge','overrun','warCry']},
   kaya:{mp:0,abil:['quickShot','markPrey','rideOn']},
@@ -187,7 +190,7 @@ const KITS={
 const kitOf=u=>u&&u.cast&&KITS[u.cast]||null;
 /* personal skills for characters without a kit (KITS passives cover the rest) */
 const PERSONAL={arthur:'charger',kaya:'outrider',jun:'iaido',klaus:'emberHeart',celestine:'lightWard',seren:'kinship',zwei:'cleave'};
-const abilOf=u=>{if(u&&u.team==='e'&&MKITS[u.cls])return MKITS[u.cls];const k=kitOf(u);if(!k)return[];const cn=CLS[u.cls].n,sw=k.asc&&k.asc[cn],l=sw?k.abil.map(id=>sw[id]||id):k.abil;return k.add&&k.add[cn]?[...l,...k.add[cn]]:l};
+const abilOf=u=>{if(u&&(u.team==='e'||u.summon)&&MKITS[u.cls])return MKITS[u.cls];/* summons (Seren's frog) use their monster kit too */const k=kitOf(u);if(!k)return[];const cn=CLS[u.cls].n,sw=k.asc&&k.asc[cn],l=sw?k.abil.map(id=>sw[id]||id):k.abil;return k.add&&k.add[cn]?[...l,...k.add[cn]]:l};
 
 /* ---- monster moves: 2 per monster, cooldowns only (no MP). Extra fields: stone (Stone, bosses immune), psn (Poison),
    solo (a self move that only affects the user), healPct (heals this share of max HP). The enemy AI picks between
@@ -199,6 +202,7 @@ Object.assign(ABIL,{
   howl:{n:'Howl',cd:4,side:'self',shape:'burst2',give:['rally',2],others:1,d:'Allies within 2 tiles are Rallied (+2 Str, +2 Def) for 2 turns.'},
   hamstring:{n:'Hamstring',cd:3,side:'foe',r:[1,1],dmg:.8,st:['chill',1],d:'0.8× damage, and the target is Slowed.'},
   frostBite:{n:'Frost Bite',cd:3,side:'foe',r:[1,1],dmg:1,st:['chill',1],d:'1.0× damage, and the target is Slowed.'},
+  acidSpit:{n:'Acid Spit',cd:3,side:'foe',r:[1,3],dmg:1,psn:1,d:'Spits acid up to 3 tiles: 1.0× damage and Poison.'},
   graspingRoots:{n:'Grasping Roots',cd:3,side:'foe',r:[1,3],st:['root',1],d:'Roots burst from the ground up to 3 away: the target is Rooted.'},
   barkSkin:{n:'Bark Skin',cd:4,side:'self',solo:1,self:[['guard',1]],d:'Guard (30% less damage) until its next turn.'},
   maul:{n:'Maul',cd:3,side:'foe',r:[1,1],dmg:1.5,st:['sunder',2],d:'1.5× damage, and the target is Sundered (−3 Def) for 2 turns.'},
@@ -229,7 +233,7 @@ const MKITS={
   Lamia:['stoneGaze','constrict'],MudMonster:['mudSpit'],
   Wolf:['howl','hamstring'],BlightedTreant:['graspingRoots','barkSkin'],HollowBear:['maul','roar'],
   FireSprite:['fireball','flicker'],BoulderGolem:['moltenFist','eruption','boulderToss'],MagmaDragon:['searingBreath','wingGust'],
-  SandWorm:['burrow','sandBlast'],Krondis:['deathRoll'],PyriteColossus:['stalagmite','boulderToss'],GemGolem:['boulderToss'],CaveBat:['screech'],SandstoneGolem:['sandStream','sandBurn','boulderToss'],Yeti:['groundSlam'],BlightedStag:['charge'],AmethystTurtle:['hunkerDown'],FrostWolf:['frostBite','howl'],IceWorm:['burrow','iceSpray'],HellHound:['flameBite','howl'],IceTroll:['iceBurst','regenerate']
+  SandWorm:['burrow','sandBlast'],Krondis:['deathRoll'],PyriteColossus:['stalagmite','boulderToss'],GemGolem:['boulderToss'],SpiritFrog:['acidSpit'],CaveBat:['screech'],SandstoneGolem:['sandStream','sandBurn','boulderToss'],Yeti:['groundSlam'],BlightedStag:['charge'],AmethystTurtle:['hunkerDown'],FrostWolf:['frostBite','howl'],IceWorm:['burrow','iceSpray'],HellHound:['flameBite','howl'],IceTroll:['iceBurst','regenerate']
 };
 /* the Moves block on an enemy's Details sheet */
 function monSheet(u){const l=u.team==='e'?MKITS[u.cls]:null,P=PASSIVE[pasOf(u)],ph=P?`<div class="skr"><b>${P.n}</b><span class="tag">Passive</span><small>${P.d}</small></div>`:'';if(!l)return P?`<div class="sskill"><div class="skh"><span class="sl">Passive</span></div><div class="skl">${ph}</div></div>`:'';

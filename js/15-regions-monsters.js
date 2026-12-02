@@ -61,7 +61,7 @@ const BIOMES={
     boss:{name:'Krondis',cls:'Krondis',mov:4,s:[40,13,0,5,5,2,10,5],items:['bite'],skill:'wrath'}},
   forest:{n:'Cursed Woodland',bg:'#26302a',d:'A dead forest under a curse. The deer here have gone wrong, wolves hunt in packs, and the trees themselves are waking up.',
     tip:['woods','Cursed thickets','Cursed thickets give +10 Avoid and +1 Def, but cost 2 Move to enter. Stags are fast: keep your back line covered.'],
-    maps:['woodland','brook','clearing'],bossMap:'heart',pool:[['Wolf',4],['BlightedStag',3,2],['BlightedTreant',2,5]],elitePool:[['BlightedTreant',3],['BlightedStag',3],['Wolf',2]],
+    maps:['woodland','brook','clearing'],bossMap:'heart',pool:[['Wolf',2],['BlightedStag',3],['BlightedTreant',3]],elitePool:[['BlightedTreant',3],['BlightedStag',3],['Wolf',2]],
     boss:{name:'The Hollow Bear',cls:'HollowBear',mov:4,s:[38,13,0,6,5,3,8,7],items:['slam'],skill:'wrath'}},
   mountain:{n:'Volcanic Isle',bg:'#3a2420',d:'Basalt slopes cut by rivers of magma. Hell hounds run the slopes, golems block the passes, and fire sprites float over the lava.',
     tip:['lava','Magma','Magma can’t be crossed on foot. Fliers and fire creatures move over it freely.'],

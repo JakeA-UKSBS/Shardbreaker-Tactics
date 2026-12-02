@@ -277,10 +277,11 @@ A wandering swordsman from a mountain temple, working off his bar tab. Quiet, an
 A lamplighter's son who set his first fire by accident and every one since on purpose. Cheerful, a little alarming.
 - **Ascends into:** Pyrolord.
 - **Look:** red robes with gold trim, fire in his hand; orange hem stripes as a Pyrolord.
-- **Passive: Kindling.** His fire spells deal +2 damage to Burning enemies.
-- **Fire Bolt** (single, range 3 · 4 MP): 1.1× Mag, 30% chance to Burn.
-- **Flame Wall** (line 3 · 8 MP): places fire on the tiles for 2 turns: 4 damage to anything entering or starting there.
-- **Inferno** (area r1 at range 3 · 12 MP): 1.0× Mag and Burn.
+- **Passive: Ember Heart.** His fire attacks have a 30% chance to Burn, and Burn he causes lasts 1 turn longer.
+- **Fireball** (single, range 1–3 · 5 MP): 1.2× Mag, 50% chance to Burn.
+- **Circle of Fire** (3×3 area up to 3 away · 8 MP): 0.9× Mag and Burn to every enemy in it.
+- **Flame Burst** (around him · 7 MP): 1.0× Mag and Burn to every enemy next to him.
+- **Meteor** (Pyrolord only; 3×3 area 2–5 away · 12 MP): 1.2× Mag and Burn to every enemy in it.
 
 ### Seren: Summoner
 ![Seren](visuals/cast/seren.png)
@@ -288,7 +289,7 @@ A lamplighter's son who set his first fire by accident and every one since on pu
 A spirit-speaker who bargained with something old to save her village. Gentle, but what follows her isn't.
 - **Look:** long flowing teal robes and shawl, a tall leafy branch staff.
 - **Passive: Bond.** Her familiar levels with her and returns at full HP each fight.
-- **Summon Familiar** (summon, adjacent · 10 MP): calls her Spirit Frog (the same familiar in every region): wades through water and lashes its tongue from 1–2 tiles.
+- **Summon Familiar** (summon, adjacent · 10 MP): calls her Spirit Frog (the same familiar in every region): wades through water, lashes its tongue from 1–2 tiles, and has **Acid Spit** (range 1–3 · CD 3: 1.0× damage and Poison). It can act on the turn it arrives.
 - **Empower** (familiar · 6 MP): the familiar's next attack deals double damage.
 - **Soul Swap** (familiar · 4 MP): she and the familiar swap places.
 - **Ascends into Grand Summoner** (from Lv 5): +4 HP, +5 Mag, +2 Spd, +2 Luck, +2 Def, +4 Res; summons twice a fight instead of once and her familiar is 3 levels higher. Darker teal robes with a pale collar and a circlet.
