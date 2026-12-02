@@ -1173,6 +1173,3 @@
   cursor: default;
   transform: translateX(-50%);
 }
-.tav.cp {
-  --tvw: min(100vw - 24px, calc((100vh - 330px) * 16/9));
-} /* room underneath for the train picks (up to 3 rows of 2) */
