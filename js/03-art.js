@@ -57,6 +57,7 @@ const MON_SHEET={HellHound:{n:6,fw:120,fh:64,x0:20,w:100,disp:64,left:true,windu
   Wolf:{n:5,fw:100,fh:64,x0:0,w:100,disp:64,left:true,windup:[1,2],swing:3,follow:[4]},
   FrostWolf:{n:4,fw:100,fh:64,x0:0,w:92,disp:64,left:true,abil:{howl:[1,2,3]}},
   BlightedTreant:{n:3,fw:74,fh:64,x0:0,w:74,disp:64,left:true,windup:[1],swing:2,follow:[1]},/* Rhi's treant: idle, claw raised, the swipe */
+  IceTroll:{n:6,fw:74,fh:74,x0:0,w:74,disp:74,left:true,swing:1,abil:{iceBurst:[3,4,5]}},/* Rhi's Ice Troll: idle, slam (its attack), idle, then Ice Burst: breaks apart, explodes into spikes, pulls back together */
   CaveBat:{n:5,fw:74,fh:64,x0:0,w:74,disp:64,left:true,windup:[2],swing:3,follow:[4],abil:{screech:[2,2,4]}},/* Rhi's cave bat: perched (2), wings up, swoop, wings up */
   BlightedStag:{n:2,fw:64,fh:64,x0:0,w:64,disp:64,left:true,swing:1,abil:{charge:[1,1,1]}},/* the Blighted Stag: standing, head down for the charge */
   Lamia:{n:4,fw:64,fh:64,x0:0,w:64,disp:64,left:true,swing:2,mouth:[16,15],abil:{stoneGaze:[1,1,1],constrict:[3,3,3]}},/* idle, red-eyed gaze, spit, coiled */
