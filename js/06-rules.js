@@ -135,7 +135,7 @@ function resolve(a,ai,d){
 }
 /* EXP multiplier: at 1.5, a unit that fights in most battles reaches Lv 5 (and evolves) during Act 1 */
 const EXP_RATE=1.2;
-function expFor(p,o,dealt,killed){if(!dealt&&!killed)return 1;let x=Math.max(1,Math.floor((31+elv(o)-elv(p))/3));if(killed)x+=Math.max(0,(elv(o)-elv(p))*3+20+(o.boss?40:0));return Math.min(100,x)}
+function expFor(p,o,dealt,killed){if(!dealt&&!killed)return 1;let x=Math.max(1,Math.floor((31+elv(o)-elv(p))/3));if(killed)x+=Math.max(0,(elv(o)-elv(p))*3+20+(o.boss?40:0));if(p.team==='p'&&R('lectern'))x=Math.round(x*1.2);/* Scholar's Lectern */return Math.min(100,x)}
 function gainExp(u,amt){
   if(u.summon)return null;
   if(u.lv>=20)return null;const from=u.exp;u.exp+=amt;let gains=null,old=null;

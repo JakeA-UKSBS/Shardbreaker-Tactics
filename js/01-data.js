@@ -18,7 +18,7 @@ const MON_PASSIVE={Wolf:'pack',FrostWolf:'pack',BoulderGolem:'heavy',SandstoneGo
 const PASSIVE={pack:{n:'Pack Tactics',d:'+10 Hit when next to another wolf.'},heavy:{n:'Heavy',d:"Can't be pushed or pulled."},trollBlood:{n:'Troll Blood',d:'Regains 3 HP each turn. Fire or burning stops it for a turn.'},swampSwim:{n:'Swamp Swimmer',d:'+1 Spd in swamp water and mangrove roots.'}};
 const pasOf=u=>u&&u.team==='e'?MON_PASSIVE[u.cls]:null;
 const SWIM=u=>pasOf(u)==='swampSwim'&&typeof ter==='function'&&typeof state!=='undefined'&&typeof MAP!=='undefined'&&MAP&&MAP[u.y]&&['water','shallow','mangrove'].includes((ter(u.x,u.y)||{}).k)?1:0;
-const AS=(u,w)=>Math.max(0,u.spd+OL(u)+SWIM(u)+(w&&w.quick||0)+gearOf(u).spd-wtOver(u,w));
+const AS=(u,w)=>Math.max(0,u.spd+OL(u)+SWIM(u)+(w&&w.quick||0)+(u.team==='p'&&R('cog')?1:0)+gearOf(u).spd-wtOver(u,w));/* Clockwork Cog */
 /* DIRS: the 4 neighbouring tiles (right, left, down, up). T: tile size in px for the old flat board. */
 const DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
 const T=48;
