@@ -194,7 +194,7 @@ Each monster has 2 moves on cooldowns (no MP). On its turn it scores every ready
 | Frost Wolf | Frost Bite (CD 3): melee 1.0×, Slow | Howl (CD 4) |
 | Ice Worm | Burrow (CD 3) | Ice Spray (CD 3): 4-tile cone, 0.8×, Slow |
 | Hell Hound | Flame Bite (CD 3): melee 1.0×, Burn | Howl (CD 4) |
-| Ice Troll | Club Smash (CD 3): melee 1.5× | Regenerate (CD 4): heal 30% (below 60% HP; not while scorched or burning) |
+| Ice Troll | Ice Burst (CD 4): 1.0× ice damage to every enemy around it | Regenerate (CD 4): heal 30% (below 60% HP; not while scorched or burning) |
 | Krondis | Death Roll (CD 3): melee, 3 hits of 0.5× (Rhi's roll animation) | |
 | The Pyrite Colossus | Stalagmite (CD 3): range 1–3, 5 flat damage, Slow | |
 | Sandstone Golem | Sand Stream (CD 3): range 1–3, −10 Hit for 2 turns | Sand Burn (CD 3): range 1–2, 0.6×, Burn |
