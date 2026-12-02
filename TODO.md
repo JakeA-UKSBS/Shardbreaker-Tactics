@@ -128,6 +128,7 @@ Wolves, golems, the Ice Troll and the Blighted Croc have passives (see below); o
 
 - [ ] **Credits** (art/CREDITS.md) still to confirm:
   - the Lamia's acid effect (`art/fx/lamia-acid.png`): not PVFX Foundry; source and licence
+  - the orchard fruit icons (Vigour Apple, Quickberries): from the free "Botany" fruit sheet; source and licence
   - the oakhold menu sounds (source and licence)
   - the tagirijus heartbeats (check the pack's licence file)
 - [x] `.unit.magma` CSS class is never applied now that monster looks are gone.
