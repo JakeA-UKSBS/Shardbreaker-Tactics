@@ -117,6 +117,10 @@ const RELICS = {
     d: "Blind lasts 1 turn less on your units.",
   },
   Lucky_cat: { n: "Lucky Cat", r: "u", d: "All units gain +1 Lck." },
+  dragonfruit: { n: "Dragonfruit", r: "c", d: "All units gain +1 Res." },
+  watermelon: { n: "Watermelon", r: "c", d: "All units gain +2 max HP." },
+  cog: { n: "Clockwork Cog", r: "u", d: "All units gain +1 Spd." },
+  lectern: { n: "Scholar’s Lectern", r: "u", d: "Units gain 20% more EXP from fighting." },
   onyx: {
     n: "Black Onyx Shard",
     r: "u",
@@ -244,6 +248,7 @@ function relicCalc(x, xw, y, ctx) {
     o.pow -= 2 - Math.floor((flScale(run.n) - 1) / 3);
   /* Ithren's Ward: +1 Res, which only matters against magic, so it's added to the defence there */
   if (y.team === "p" && xw.mag && R("ward")) o.df += 1;
+  if (y.team === "p" && xw.mag && R("dragonfruit")) o.df += 1;/* +1 Res, the same way */
   if (x.team === "p") {
     if (M("boar")) o.pow += 2;
     if (M("bread")) o.acc += 15;

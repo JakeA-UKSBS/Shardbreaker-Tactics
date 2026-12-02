@@ -144,6 +144,10 @@ Learned skills cost capacity (base 20, +5 when promoted). Personal skills are fr
 | Cook Book | Common | Tavern meals last 1 fight longer. |
 | Tinted Glasses | Common | Blind lasts 1 turn less on your units. |
 | Lucky Cat | Uncommon | All units gain +1 Lck. |
+| Dragonfruit | Common | All units gain +1 Res. |
+| Watermelon | Common | All units gain +2 max HP. |
+| Clockwork Cog | Uncommon | All units gain +1 Spd. |
+| Scholar’s Lectern | Uncommon | Units gain 20% more EXP from fighting. |
 | The Crystal Crown | Rare (Empty Throne only) | Units deal +3 damage, but enemies get +10 Hit against your units. |
 | Herbal Poultice | Starter | Salves heal 2 more HP. |
 | Sage’s Satchel | Heirloom | Everyone in your starting squad carries an extra Salve. |

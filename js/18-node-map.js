@@ -265,7 +265,13 @@ mapEl.hidden = true;
 document.body.appendChild(mapEl);
 /* preview: look at the map without moving (nothing can be picked); a string is the close button's label.
    Used from the Crossroads (true) and mid-battle ('Back to the battle'). In dev mode every room can be picked. */
+/* Watermelon: +2 max HP for everyone, joiners included (marked so it's only given once) */
+function relicHp() {
+  if (!R("watermelon")) return;
+  for (const u of run.roster || []) if (!u.melon) { u.melon = 1; u.maxhp += 2; u.hp += 2; }
+}
 function mapScreen(preview) {
+  relicHp();
   const M = run.map.rows,
     RH = 92,
     H = (M.length + 1) * RH + 124,
