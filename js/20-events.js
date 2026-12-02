@@ -115,7 +115,8 @@ const evEl=document.createElement('div');evEl.className='tav ev';evEl.hidden=tru
 /* scene screens (events, the Crossroads): the scene is the sage tent's size unless the box needs more room underneath;
    then it shrinks just enough, and stays that size until fitReset (the next event / Crossroads) */
 function fitReset(el){el._box=0;el.style.removeProperty('--fitbox')}
-function fitScene(el){for(let i=0;i<4;i++){const h=el.querySelector('.tv-box').offsetHeight+26;if(h>Math.max(190,el._box||0)){el._box=h;el.style.setProperty('--fitbox',h+'px')}}}
+function fitScene(el){const bx=el.querySelector('.tv-box');for(let i=0;i<4;i++){const h=bx.offsetHeight+26;if(h>Math.max(190,el._box||0)){el._box=h;el.style.setProperty('--fitbox',h+'px')}}
+  if(el._box)bx.style.minHeight=(el._box-26)+'px'}/* the box never shrinks back mid-scene, so nothing jumps */
 function evShow(E,text,opts){
   if(evEl.hidden)fitReset(evEl);/* a new event: start at the tent's size */
   evEl.innerHTML=`<div class="tv-scene"><img class="tv-bg" src="${eventScene(E.art)}" alt="">${[].concat(E.fig||[],propFig(E.art)||[]).filter(f=>ART_PNG.has('scenes/'+f)).map(f=>`<img class="ev-fig ev-${f}" src="art/scenes/${f}.png" alt="">`).join('')}${E.ov||''}<span class="tv-gold">${gold()} gold</span></div>

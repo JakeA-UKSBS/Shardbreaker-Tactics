@@ -338,6 +338,9 @@ function pushUnit(u,t,n){
 }
 
 /* ---- using an ability ---- */
+/* the pose for a heal or buff: a hand-drawn 'cast' frame if the character has one; staff, sigil and lyre users raise it (their
+   swing frame); anyone else (Celestine's sword swing, say) holds still rather than attack an ally */
+const buffPose=u=>ART_PNG.has(castPngKey(u.cast,u.cls,'cast'))?'cast':CLS[u.cls].w.some(t=>t==='spirit'||t==='art'||t==='instrument')?'swing':null;
 async function useAbility(u,id,tx,ty){
   const a=ABIL[id];busy=true;
   if(a.mp){u.mp-=abCost(u,id);if(a.el)u.lastEl=a.el}if(a.cd)(u.cd=u.cd||{})[id]=abCd(u,id);if(a.once)(u.cd=u.cd||{})[id]=99;
@@ -376,7 +379,7 @@ async function useAbility(u,id,tx,ty){
   /* ice abilities freeze any water they cover for 3 turns: walkable Frozen Lake */
   if(a.shape&&(a.el==='ice'||/ice|frost/i.test(id))&&freezeWater(shapeTiles(u,id,tx,ty))){sfx('ice');render();await sleep(D(200))}
   /* healing, buffs, cures (casters raise their staff: the swing pose) */
-  const posed=allies.length&&u.cast&&!a.dmg;if(posed){mapPose(u,'swing',allies.find(t=>t!==u)||u);await sleep(D(260))}
+  const posed=allies.length&&u.cast&&!a.dmg&&buffPose(u);if(posed){mapPose(u,posed,allies.find(t=>t!==u)||u);await sleep(D(260))}
   for(const t of allies){
     if(a.heal||a.healPct){const h=healAmt(u,id,t);if(h){t.hp+=h;pop(t,'+'+h,'heal');healFx(t)}exp+=12}
     if(a.cure){let c=0;if(t.st)for(const k of Object.keys(t.st))if(STATUS[k]&&STATUS[k].bad){delete t.st[k];c=1}if(t.psn){t.psn=0;c=1}if(t.stone){t.stone=0;c=1}if(c){pop(t,'Cured','heal');exp+=6}}
@@ -385,7 +388,7 @@ async function useAbility(u,id,tx,ty){
   }
   if((a.heal||a.healPct||a.give||a.cure||a.encore)&&id!=='cover')sfx('heal');/* Cover: no heal chime */
   for(const[k,n]of a.self||[]){addSt(u,k,n,u);pop(u,STATUS[k].n,'heal')}
-  render();if(posed){mapPose(u,'swing',allies.find(t=>t!==u)||u);setTimeout(()=>mapPose(u,'idle'),D(550))}/* staff still raised while the cross plays */await sleep(D(300));
+  render();if(posed){mapPose(u,posed,allies.find(t=>t!==u)||u);setTimeout(()=>mapPose(u,'idle'),D(550))}/* staff still raised while the cross plays */await sleep(D(300));
   /* defeated enemies: relic heal, drops and gold, as in a normal fight */
   for(const o of new Set(killed)){if(R('fang')&&u.hp>0){const h=Math.min(5,u.maxhp-u.hp);if(h){u.hp+=h;pop(u,'+'+h,'heal')}}
     for(const it of o.items.filter(i=>i.d)){(state.loot=state.loot||[]).push(it.k);sfx('item');notify(`${IT[it.k].n} dropped`,'Added to the spoils: choose who takes it after the fight.',icon(it.k))}

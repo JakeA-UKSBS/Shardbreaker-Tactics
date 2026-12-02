@@ -245,6 +245,12 @@ function bossIcon() {
   const B = actBiome();
   return monPng(B.boss.cls, "idle", B.boss.sz || 2);
 }
+/* bosses drawn small in their frame, scaled up on the boss node so they fill the crystal like the others */
+const BOSS_NODE = { HollowBear: "translate(6%, -24%) scale(1.3)" };
+const bossNodeStyle = () => {
+  const t = BOSS_NODE[actBiome().boss.cls];
+  return t ? ` style="transform:${t}"` : "";
+};
 function reachable() {
   const M = run.map.rows;
   if (!run.pos) return M[0].map((_, i) => ({ r: 0, i }));
@@ -295,7 +301,7 @@ function mapScreen(preview) {
               !live.has(r + "," + i) && !vis.has(r + "," + i) ? "gone" : "",
               cur ? "cur" : "",
             ].join(" ");
-          return `<button type="button" class="${c}" style="left:${n.x}%;top:${Y(r)}px" data-n="${r},${i}" ${isOk(r, i) ? "" : 'tabindex="-1"'} aria-label="${NODE_N[n.t]}${cur ? " (you are here)" : ""}"><img ${picAttrs(nodeIcon(n.t), n.t === "boss" ? 116 : 24)} alt="">${cur ? `<i class="nflag"><img src="${flagArt()}" alt=""></i>` : ""}</button>`;
+          return `<button type="button" class="${c}" style="left:${n.x}%;top:${Y(r)}px" data-n="${r},${i}" ${isOk(r, i) ? "" : 'tabindex="-1"'} aria-label="${NODE_N[n.t]}${cur ? " (you are here)" : ""}"><img ${picAttrs(nodeIcon(n.t), n.t === "boss" ? 116 : 24)}${n.t === "boss" ? bossNodeStyle() : ""} alt="">${cur ? `<i class="nflag"><img src="${flagArt()}" alt=""></i>` : ""}</button>`;
         })
         .join(""),
     ).join("") +
@@ -645,14 +651,17 @@ async function restNode() {
       };
     });
   };
+  const trainText = `Everyone is rested. Choose one unit to train: they gain ${train} EXP.`,
+    trainOpts = run.roster.map((u, i) => [`t${i}`, u.name, `${CLS[u.cls].n} · Lv ${u.lv}`]);
+  fitReset(campEl);
+  campEl.querySelector(".tv-box").innerHTML = box(trainText, trainOpts);
+  campEl.hidden = false;
+  fitScene(campEl); /* sized for the train picks (the bigger box) from the start */
   await ask("The fire crackles and the tents are up. A quiet night.", [["rest", "Rest", "Everyone heals fully"]]);
   run.roster.forEach((u) => (u.hp = u.maxhp));
   sfx("heal");
   campEl.querySelectorAll(".mu").forEach((b) => (b.disabled = false));
-  const m = await ask(
-    `Everyone is rested. Choose one unit to train: they gain ${train} EXP.`,
-    run.roster.map((u, i) => [`t${i}`, u.name, `${CLS[u.cls].n} · Lv ${u.lv}`]),
-  );
+  const m = await ask(trainText, trainOpts);
   campEl.hidden = true;
   campEl.onclick = null;
   if (R("kettle")) {
