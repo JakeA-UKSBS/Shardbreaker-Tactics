@@ -175,7 +175,7 @@ Learned skills cost capacity (base 20, +5 when promoted). Personal skills are fr
 | Sobek’s Mire | Swamp Ooze, Blighted Croc 3, Lamia 3 (fl 2+),  | Swamp Ooze, Lamia, Blighted Croc | Krondis |
 | Cursed Woodland | Wolf 4, Blighted Stag 3 (fl 2+), Blighted Treant 2 (fl 5+) | Blighted Treant, Blighted Stag, Wolf | The Hollow Bear |
 | Volcanic Isle | Hell Hound 4, Magma Sprite 2 (fl 2+), Magma Golem 3 (fl 3+) | Magma Golem, Hell Hound, Magma Sprite | Pyraxis, the Magma Dragon |
-| The Heart of the Blight | Floating Crystals(4), Gem Golem | Gem Sentinel, Shardling, Prism | The Crystal Heart |
+| The Heart of the Blight | Floating Crystals(4), Gem Golem | Gem Sentinel | The Crystal Heart |
 
 **The Crystal Heart fight:** six **Blight Crystals** float about 3 tiles round the Heart, one in each boss's colour. Each has 20 HP, Def 6 and Res 6, and they don't move or attack. The Heart takes no damage until all six are shattered.
 | Sandstone Desert | Sand Worm 4, Sandstone Golem 2 (fl 4+) | Sandstone Golem, Sand Worm | The Pyrite Colossus |

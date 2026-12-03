@@ -84,8 +84,6 @@ Wolves, golems, the Ice Golem and the Blighted Croc have passives (see below); o
 
 **No abilities at all:**
 
-- [ ] Shardling (crystals)
-- [ ] Prism (crystals)
 - [ ] Gem Sentinel (crystals)
 - [ ] Blighted Croc (swamp)
 - [ ] The Crystal Heart (final boss: Focus passive, no moves)

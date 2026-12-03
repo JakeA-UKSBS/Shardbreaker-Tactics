@@ -230,8 +230,6 @@ async function onRelic(k) {
 }
 /* crystal creatures: enemies made of crystal or gem (for the Black Onyx Shard and the Gnome's notes) */
 const CRYS_CLS = [
-    "Shardling",
-    "Prism",
     "GemSentinel",
     "CrystalHeart",
     "GemGolem",
