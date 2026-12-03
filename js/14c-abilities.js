@@ -199,7 +199,7 @@ Object.assign(ABIL,{
   howl:{n:'Howl',cd:4,side:'self',shape:'burst2',give:['rally',2],others:1,d:'Allies within 2 tiles are Rallied (+2 Str, +2 Def) for 2 turns.'},
   hamstring:{n:'Hamstring',cd:3,side:'foe',r:[1,1],dmg:.8,st:['chill',1],d:'0.8× damage, and the target is Slowed.'},
   frostBite:{n:'Frost Bite',cd:3,side:'foe',r:[1,1],dmg:1,st:['chill',1],d:'1.0× damage, and the target is Slowed.'},
-  graspingRoots:{n:'Grasping Roots',cd:3,side:'foe',r:[1,3],st:['root',1],d:'Roots burst from the ground up to 3 away: the target is Rooted.'},
+  graspingRoots:{n:'Grasping Roots',tfx:'leaves',cd:3,side:'foe',r:[1,3],st:['root',1],d:'Roots burst from the ground up to 3 away: the target is Rooted.'},
   barkSkin:{n:'Bark Skin',cd:4,side:'self',solo:1,self:[['guard',1]],d:'Guard (30% less damage) until its next turn.'},
   maul:{n:'Maul',cd:3,side:'foe',r:[1,1],dmg:1.5,st:['sunder',2],d:'1.5× damage, and the target is Sundered (−3 Def) for 2 turns.'},
   roar:{n:'Roar',cd:4,side:'self',shape:'burst2',st:['weak',1],d:'Enemies within 2 tiles are Weakened (deal 30% less damage).'},
@@ -352,7 +352,7 @@ async function useAbility(u,id,tx,ty){
   /* Charge: run up next to the target first (the free tile beside it nearest the charger) */
   if(a.charge){const t=unitAt(tx,ty);if(t&&man(u,t)>1){const opts=DIRS.map(([dx,dy])=>({x:t.x+dx,y:t.y+dy})).filter(p=>p.x>=0&&p.y>=0&&p.x<MW&&p.y<MH&&!unitAt(p.x,p.y)&&mcost(u,p.x,p.y)<99).sort((p,q)=>man(u,p)-man(u,q));
     if(opts[0]){stepSfx(u,opts[0].x,opts[0].y);u.x=opts[0].x;u.y=opts[0].y;render();await sleep(D(200))}}}
-  if(a.tfx){mapPose(u,'swing',unitAt(tx,ty)||{x:tx,y:ty});await TILE_FX[a.tfx](shapeTiles(u,id,tx,ty),u)}
+  if(a.tfx){if(!anim)mapPose(u,'swing',unitAt(tx,ty)||{x:tx,y:ty});await TILE_FX[a.tfx](shapeTiles(u,id,tx,ty),u)}/* a sheet monster keeps its own ability pose */
   const{foes,allies}=abHits(u,id,tx,ty),w=abWeapon(u,a),killed=[];let exp=0,elSnd=a.snd||(a.mag?(/^frost/.test(id)?'ice':hitSfx(w,true)):null);
   /* damage */
   for(const t of foes){
