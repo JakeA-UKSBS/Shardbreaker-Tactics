@@ -15,6 +15,8 @@ Object.assign(CLS,{
   Sage:{n:'Sage',w:['art'],body:'robe',mov:0},
   /* a Cracked Wall (X tile): an object anyone can attack (team 'o', see wallUnits); when it breaks the tile turns to rubble */
   CrackedWall:{n:'Cracked Wall',w:[],body:'wall',mov:0},
+  /* a Great Tree (T tile): the same kind of object, 25 HP, a Plant (fire burns it at double damage) */
+  GreatTree:{n:'Great Tree',w:[],body:'wall',mov:0},
   /* the villager you protect in some Defence fights (team 'g'): stays put, can't fight back; lose the fight if they fall */
   Villager:{n:'Villager',w:[],body:'robe',mov:0}
 });
@@ -26,6 +28,7 @@ IT.crystalShards={n:'Crystal Shards',t:'art',kind:'talisman',el:'earth',mt:7,hit
 /* fields: see the ENEMY STATS key in 01-data.js (b/g order: HP, Str, Mag, Skl, Spd, Lck, Def, Res) */
 Object.assign(FOE,{
   CrackedWall:{b:[20,0,0,0,0,0,3,0],g:[0,0,0,0,0,0,0,0],items:[]},
+  GreatTree:{b:[25,0,0,0,0,0,2,0],g:[0,0,0,0,0,0,0,0],items:[]},
   Villager:{b:[24,0,0,0,3,0,4,4],g:[0,0,0,0,0,0,0,0],items:[]},
   SandWorm:{b:[20,6,0,4,4,1,4,1],g:[.7,.4,0,.3,.25,.1,.2,.05],items:['bite']},
   SandstoneGolem:{b:[24,7,0,2,2,0,9,1],g:[.8,.4,0,.2,.1,0,.35,.05],items:['slam']},
@@ -52,10 +55,13 @@ Object.assign(TER,{
   'W':{n:'Stone Wall',k:'wall',c:99,av:0,df:0},'X':{n:'Cracked Wall',k:'crackwall',c:99,av:0,df:0},'Q':{n:'Sandstone Ruin',k:'ruin',c:99,av:0,df:0},
   'F':{n:'Flagstones',k:'flagstone',c:1,av:0,df:0},
   /* a cobbled Stone Bridge (B) and a Dirt Path (P): plain ground, just drawn differently */
-  'B':{n:'Stone Bridge',k:'stonebridge',c:1,av:0,df:0},'P':{n:'Dirt Path',k:'path',c:1,av:0,df:0}
+  'B':{n:'Stone Bridge',k:'stonebridge',c:1,av:0,df:0},'P':{n:'Dirt Path',k:'path',c:1,av:0,df:0},
+  /* a Great Tree (T) blocks the way and holds a GreatTree object with HP; fell it and it crashes over in the direction with the most
+     water ahead (fallDir), turning up to 4 tiles into a Fallen Log (L): a bridge over water, cover on land */
+  'T':{n:'Great Tree',k:'greattree',c:99,av:0,df:0},'L':{n:'Fallen Log',k:'log',c:1,av:10,df:0}
 });
 texStyle.textContent+=['sandstone','quicksand','snow','deepsnow','agate','ice','cave','cavewall','emerald','ruby','sapphire','scorch','bgem-g','bgem-r','bgem-b','bgem-v','spire'].map(k=>`.t-${k}{background:url(${bioTile2(k)}) 0 0/100% 100%}`).join('');
-texStyle.textContent+=['wall','ruin','flagstone'].map(k=>`.t-${k}{background:url(${bioTile2(k)}) 0 0/100% 100%}`).join('')+`.t-crackwall{background:url(${bioTile2('wall-cracked')}) 0 0/100% 100%}.t-stonebridge{background:url(${bioTile2('wall')}) 0 0/100% 100%}.t-path{background:url(${bioTile2('path')}) 0 0/100% 100%}`;
+texStyle.textContent+=['wall','ruin','flagstone'].map(k=>`.t-${k}{background:url(${bioTile2(k)}) 0 0/100% 100%}`).join('')+`.t-log{background:url(${bioTile2('log')}) 0 0/100% 100%}.t-crackwall{background:url(${bioTile2('wall-cracked')}) 0 0/100% 100%}.t-stonebridge{background:url(${bioTile2('wall')}) 0 0/100% 100%}.t-path{background:url(${bioTile2('path')}) 0 0/100% 100%}`;
 texStyle.textContent+=`.tile.frz{background:url(${bioTile2('ice')}) 0 0/100% 100% !important}`;/* water frozen by an ice ability */
 /* fields: see the REGIONS key in 15-regions-monsters.js */
 Object.assign(BIOMES,{
@@ -101,7 +107,7 @@ const MAPS={
   lair:{n:'Krondis’s Lair',map:["wwsssnnnnnnsssw","wwsssnnnnnnsssw","sssssnnnnnnnsss","sssvvssssssvsss","sssvvssssssvsss","sssssssssssssss","vvssswwwwwwsssv","vvssswwwwwwsssv","ssssswwwwwwssss","ssnnnssssssnnns","ssnnnssssssnnns","ssnnnssssssnnns","sssssnnnnnnssss","sssssnnnnnnssss","ssssssnnnssssss"],start:[[6,14],[7,14],[5,13],[6,13],[7,13],[8,13]],boss:[7,1]},
   /* Cursed Woodland */
   woodland:{n:'Cursed Woodland',map:[".....y...ff....",".....y...ff....","^^f......yy...f","yy...f...^^^..y","yy...f...^^^..y","...ff...f......","^^......y...ff.","^^......y...ff.","..y..f........y","ff^........f...","ff^........f...","...yy...f...yy.","ff.............","ff.............","..............."],start:[[6,14],[7,14],[5,14],[8,14],[6,13],[7,13]]},
-  brook:{n:'Black Brook',map:["..www.y.....P.y","f.www....f.PP..","..www^...PPP.f.","..www...PP.....",".fwww..BB......","...wwwBB......f","y...wBB.....^..","....BBwww......","....B.wwwww....","f..PP...wwwww..","...P..f...=ww..","..^PP...^..sss.",".f..P....y..www","...PPf....f..ww","...P...f....y.w"],start:[[3,13],[4,13],[3,14],[2,14],[2,13],[4,14]]},
+  brook:{n:'Black Brook',map:["..www.y.....P.y","f.www....f.PP..",".Twww....PPP.f.","..www...PP.....",".fwww..BB......","...wwwBB......f","y...wBB.....^..","....BBwww......","....B.wwwww....","f..PP...wwwww..","...P..f...=ww..","..^PP...^..sss.",".f..P....y..www","...PPf....f..ww","...P...f....y.w"],start:[[3,13],[4,13],[3,14],[2,14],[2,13],[4,14]]},
   clearing:{n:'Hunter’s Clearing',map:["ff............f","ff............f","..^ff......f...","..^..^...^^....","..^..^...^^....","ff.............","......yy.......","......yy.......","........^^^...f","...ff......f...","...ff......f...","...............","...............","...............","..............."],start:[[6,14],[7,14],[5,14],[8,14],[6,13],[7,13]]},
   heart:{n:'The Hollow Heart',map:["ff...f.....f..f","ff...f.....f..f","^^^yy.......yy.","......ff.ff....","......ff.ff....","...yy.......yy.","ff^...yy.yy...f","ff^...yy.yy...f","...ff......^ff.","yy.............","yy.............",".....f.....f...","...............","...............","..............."],start:[[6,14],[7,14],[5,14],[8,14],[6,13],[7,13]],boss:[7,0]},
   /* Volcanic Isle */
@@ -205,11 +211,30 @@ function spawnTiles(m){
   return shuffle(out);
 }
 /* a Cracked Wall object on every X tile: 20 HP, Def 3, anyone can attack it. Team 'o': it never acts or counters, gives no EXP */
-function wallUnits(map){const out=[];map.forEach((r,y)=>[...r].forEach((c,x)=>{if(c!=='X')return;const u=foe('CrackedWall',1,x,y);u.id='wall'+x+'_'+y;u.team='o';u.wall=1;u.mov=0;out.push(u)}));return out}
+function wallUnits(map){const out=[];map.forEach((r,y)=>[...r].forEach((c,x)=>{if(c!=='X'&&c!=='T')return;const u=foe(c==='T'?'GreatTree':'CrackedWall',1,x,y);u.id='wall'+x+'_'+y;u.team='o';u.wall=1;u.mov=0;out.push(u)}));return out}
 /* a broken Cracked Wall turns its tile to Rubble (called by render) */
+const setTile=(x,y,c)=>{MAP[y]=MAP[y].slice(0,x)+c+MAP[y].slice(x+1)};
 function breakWalls(){if(!state||!BATTLE||!BATTLE.walls)return;let hit=0;
-  MAP.forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='X'&&!state.units.some(u=>u.wall&&u.hp>0&&u.x===x&&u.y===y)){MAP[y]=MAP[y].slice(0,x)+'m'+MAP[y].slice(x+1);hit=1}}));
+  MAP.forEach((r,y)=>[...r].forEach((c,x)=>{if((c==='X'||c==='T')&&!state.units.some(u=>u.wall&&u.hp>0&&u.x===x&&u.y===y)){if(c==='T')fellTree(x,y);else{setTile(x,y,'m');hit=1}}}));
   if(hit){BATTLE.map=MAP;sfx('broke');buildBoard()}}
+/* which way a felled tree falls: the side with the most water (then mud, magma or void) in the next 4 tiles; ties go towards you (down the map) */
+const FALL_LEN=4;
+function fallDir(x,y){let best=[0,1],bs=-1;for(const[dx,dy]of[[0,1],[1,0],[-1,0],[0,-1]]){let s=0,wet=0;
+    for(let i=1;i<=FALL_LEN;i++){const t=TER[(MAP[y+dy*i]||'')[x+dx*i]];if(!t)break;if(['water','mud','lava'].includes(t.k)||t.v){s++;wet=1}else if(t.c>=99)break;else if(wet){s+=2;break}/* reaches the far bank: a real crossing */}
+    if(s>bs){bs=s;best=[dx,dy]}}
+  return best}
+/* a Great Tree comes down: the stump becomes ground, up to FALL_LEN tiles ahead become a Fallen Log (over water at the stump's height,
+   so you can walk across). Anyone where it lands takes 8 damage (never fatal). The tree tips over, dust, a shake, then the board redraws */
+function fellTree(x,y){const[dx,dy]=fallDir(x,y),H=HM,h0=H[y][x],gk=(MAP[y].replace(/[TL]/g,'')[0])||'.',cells=[];
+  setTile(x,y,TER[gk]&&TER[gk].c<99?gk:'.');
+  for(let i=1;i<=FALL_LEN;i++){const cx=x+dx*i,cy=y+dy*i,t=TER[(MAP[cy]||'')[cx]];if(!t||t.v||(t.c>=99&&!['water','mud','lava'].includes(t.k)))break;
+    const wet=t.c>=99;setTile(cx,cy,'L');if(wet)H[cy][cx]=Math.max(H[cy][cx],h0-(i>2?1:0));cells.push([cx,cy])}
+  BATTLE.map=MAP;BATTLE.h=H.map(r=>r.join(''));
+  for(const u of state.units)if(u.hp>0&&!u.wall&&cells.some(([a,b])=>a===u.x&&b===u.y)){const d=Math.min(8,u.hp-1);if(d>0){u.hp-=d;pop(u,'-'+d,'dmg')}}
+  sfx('earth');toast('The Great Tree comes crashing down!');
+  const pr=boardEl.querySelector(`.prop[data-k="${key(x,y)}"]`),right=dx>0||dy<0;
+  if(pr){pr.style.transformOrigin='50% 92%';pr.animate([{rotate:'0deg'},{rotate:(right?78:-78)+'deg'}],{duration:D(560),easing:'cubic-bezier(.55,0,1,.45)',fill:'forwards'})}
+  setTimeout(()=>{shake();for(const[cx,cy]of cells){const p=tileTop(cx,cy,vhOf(cx,cy));fxPlay(FX.smoke,p.x,p.y+TH/2,{k:1.6})}buildBoard();render()},D(560))}
 function actBiome(){const a=run&&run.act||1;if(a>=3)return BIOMES.heart;
   return BIOMES[run&&run.biomes&&run.biomes[a-1]]||BIOMES.forest}
 /* bosses lumber: they move, but only a couple of tiles a turn */
@@ -241,7 +266,7 @@ function genBattle(n,kind){
   while(list.length<count){const c=roll();list.push(c);if(c==='Wolf'&&list.length<count&&rand()<.6)list.push('Wolf')}
   const bossName=B.boss.name,turns=town?ri(5,6):0;
   const goal=bossFight?'boss':town?'defend':'rout';
-  const def={biome:B.id,villager:town&&!!m.villager,walls:m.map.some(r=>r.includes('X')),title:bossFight?(B.boss&&B.boss.name||'Boss Battle'):town?'Defence':elite?'Elite Battle':'Battle',/* no map names in titles; bosses go by their own name */goal,turns,map:m.map,h:m.h,v:m.v,start:m.start,gifts:{},
+  const def={biome:B.id,villager:town&&!!m.villager,walls:m.map.some(r=>r.includes('X')||r.includes('T')),title:bossFight?(B.boss&&B.boss.name||'Boss Battle'):town?'Defence':elite?'Elite Battle':'Battle',/* no map names in titles; bosses go by their own name */goal,turns,map:m.map,h:m.h,v:m.v,start:m.start,gifts:{},
     intro:bossFight&&B.boss.intro?B.boss.intro:bossFight?`${bossName} waits for you in the ${m.n}. Defeat it to clear ${theN(B)}.`:town?`Crystallised beasts are closing on the ${m.n.toLowerCase()}. Hold them off for ${turns} turns`+(m.villager?', and keep the villager alive.':'.'):elite?`A pack led by something old and strong holds the ${m.n.toLowerCase()}. Rout them all.`:''};/* ordinary fights: no intro line, the goal says it */
   /* drops: 12% of enemies carry something, at most one weapon a battle, and never a weapon the squad already has */
   def.foes=()=>{const H=m.map.length,Wd=m.map[0].length,edge=t=>t.x<=1||t.x>=Wd-2||t.y<=1||t.y>=H-2;/* a Defence fight's first foes come in from the edges, not from inside the fort */
