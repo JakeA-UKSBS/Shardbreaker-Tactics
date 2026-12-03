@@ -177,7 +177,7 @@ Learned skills cost capacity (base 20, +5 when promoted). Personal skills are fr
 | Volcanic Isle | Hell Hound 4, Magma Sprite 2 (fl 2+), Magma Golem 3 (fl 3+) | Magma Golem, Hell Hound, Magma Sprite | Pyraxis, the Magma Dragon |
 | The Heart of the Blight | Floating Crystals(4), Amethyst Golem | Gem Sentinel | The Crystal Heart |
 
-**The Crystal Heart fight:** six **Blight Crystals** float about 3 tiles round the Heart, one in each boss's colour. Each has 20 HP, Def 6 and Res 6, and they don't move or attack. The Heart takes no damage until all six are shattered.
+**The Crystal Heart fight:** two **Blight Crystals** float about 3 tiles from the Heart (south-west and south-east), in the colours of the act 1 and act 2 bosses (swamp teal, woodland orange, volcano red, desert gold, frost blue, caverns purple). Each has 20 HP, Def 6 and Res 6, doesn't move or attack, and gives the Heart +3 Def and +3 Res while it stands. A Gem Sentinel holds its ground beside each one. The Heart no longer summons monsters. Lightning sigils: the Storm Sigil is Crit 5, the Thunder Sigil Crit 20.
 | Sandstone Desert | Sand Worm 4, Sandstone Golem 2 (fl 4+) | Sandstone Golem, Sand Worm | The Pyrite Colossus |
 | Frostveil Reaches | Frost Wolf 4, Frost Worm 2 (fl 4+), Ice Golem 2 (fl 5+) | Frost Worm, Ice Golem, Frost Wolf | The Yeti |
 | Gemstone Caverns | Cave Bat 4, Amethyst Golem 3 (fl 2+) | Amethyst Golem, Cave Bat | Amethyra, the Amethyst Turtle |

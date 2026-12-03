@@ -53,7 +53,7 @@ const IT={
   shortBow:{n:'Short Bow',t:'bow',kind:'bow',mt:6,hit:85,crit:0,r:[2,3],uses:45},
   fireSigil:{n:'Fire Sigil',t:'art',kind:'talisman',el:'fire',mt:5,hit:90,crit:0,r:[1,2],uses:40,mag:true},
   frostSigil:{n:'Frost Sigil',t:'art',kind:'talisman',el:'ice',mt:7,hit:85,crit:5,r:[1,2],uses:35,mag:true},
-  stormSigil:{n:'Storm Sigil',t:'art',kind:'talisman',el:'lightning',mt:4,hit:95,crit:15,r:[1,2],uses:40,mag:true},
+  stormSigil:{n:'Storm Sigil',t:'art',kind:'talisman',el:'lightning',mt:4,hit:95,crit:5,r:[1,2],uses:40,mag:true},
   poisonSpit:{n:'Poison Spit',acid:true,t:'art',kind:'talisman',mt:5,hit:90,crit:0,r:[1,2],uses:99,mag:true,psn:.3,d:'30% chance to poison on a hit.'},/* the Lamia's attack: the frog's acid glob (acid:true), magic, sometimes poisons */
   dawnSigil:{n:'Dawn Sigil',t:'art',kind:'talisman',el:'light',mt:5,hit:90,crit:0,r:[1,2],uses:40,mag:true},
   umbralSigil:{n:'Umbral Sigil',t:'art',kind:'talisman',el:'dark',mt:5,hit:85,crit:0,r:[1,2],uses:40,mag:true,drain:true},
@@ -103,7 +103,7 @@ Object.assign(IT,{
   horseBow:{n:'Horse Bow',t:'bow',kind:'bow',mt:8,hit:85,crit:5,r:[2,3],uses:35,wt:4,tint:'steel'},
   /* Lysander's Lyre: not a weapon. It can't attack or heal; his songs are all he does with it */
   lyre:{n:'Lyre',t:'instrument',kind:'lyre',uses:1},
-  thunderSigil:{n:'Thunder Sigil',armoury:true,t:'art',kind:'talisman',el:'lightning',mt:8,hit:80,crit:5,r:[1,2],uses:35,mag:true,wt:5},
+  thunderSigil:{n:'Thunder Sigil',armoury:true,t:'art',kind:'talisman',el:'lightning',mt:8,hit:80,crit:20,r:[1,2],uses:35,mag:true,wt:5},
   heavensBolt:{n:'Heaven’s Bolt',t:'art',kind:'talisman',el:'lightning',mt:10,hit:65,crit:5,r:[3,10],uses:5,mag:true,wt:8},
   meteorSigil:{n:'Meteor Sigil',t:'art',kind:'talisman',el:'earth',mt:13,hit:60,crit:0,r:[3,10],uses:5,mag:true,wt:9},
   /* slayer weapons: effective (×2 Mt) against one body tag */
