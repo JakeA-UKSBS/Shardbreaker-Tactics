@@ -68,7 +68,8 @@ const MON_SHEET={HellHound:{n:6,fw:120,fh:64,x0:20,w:100,disp:64,left:true,windu
   CrystalGold:{n:3,fw:64,fh:64,x0:0,w:64,disp:80},CrystalPurple:{n:3,fw:64,fh:64,x0:0,w:64,disp:80},CrystalTeal:{n:3,fw:64,fh:64,x0:0,w:64,disp:80},/* Rhi's Blight Crystals (one per boss colour) */
   MudMonster:{n:6,fw:64,fh:64,x0:0,w:64,disp:64,left:true,windup:[1],swing:3,follow:[4],abil:{mudSpit:[1,3,4]}},/* Rhi's Swamp Ooze: idle, arm curls up, slaps down spattering mud, drips */
   CaveBat:{n:5,fw:74,fh:64,x0:0,w:74,disp:64,left:true,windup:[2],swing:3,follow:[4],abil:{screech:[2,2,4]}},/* Rhi's cave bat: perched (2), wings up, swoop, wings up */
-  MagmaSprite:{n:6,fw:74,fh:64,x0:0,w:74,disp:64,left:true,windup:[3],swing:4,follow:[5],abil:{fireball:[1,2,2]}},/* Rhi's Magma Sprite: idle, fist raised, slams the ground (Fireball), fist drawn back, punch (its attack and Flicker), idle */
+  BoulderGolem:{n:6,fw:74,fh:64,x0:0,w:74,disp:64,left:true,windup:[3],swing:4,follow:[5],abil:{eruption:[1,2,2]}},/* Rhi's Magma Golem: idle, fist raised, slams the ground (Eruption), fist drawn back, punch (its attack and Molten Fist), idle */
+  MagmaSprite:{n:3,fw:64,fh:64,x0:0,w:64,disp:64,windup:[1],swing:2},/* Rhi's Magma Sprite: a lava orb hovering low, then rising in a column of flame to attack (its attack, Fireball and Flicker) */
   GemSentinel:{n:6,fw:80,fh:64,x0:0,w:80,disp:64,windup:[3],swing:4,follow:[5]},/* Rhi's Gem Sentinel: idle, wings folded, idle, wing raised, wing slash, idle */
   GemGolem:{n:9,fw:74,fh:64,x0:0,w:74,disp:64,left:true,smear:'sword',windup:[1,2],swing:3,follow:[4,5]},/* Rhi's Amethyst Golem: idle, sword raised, sword high, slash, follow-through, recover, shield up, shield bash, idle. smear: a sword sweep on the hit instead of the golem slam */
   BlightedStag:{n:2,fw:64,fh:64,x0:0,w:64,disp:64,left:true,swing:1,abil:{charge:[1,1,1]}},/* the Blighted Stag: standing, head down for the charge */
