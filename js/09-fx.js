@@ -59,7 +59,7 @@ async function swingAt(X,Y,w,crit,ranged){const wk=w&&w.key;
   const fb=!X.cast&&w&&w.t==='art'&&MON_SHEET[X.cls]&&MON_SHEET[X.cls].fireball;
   if(fb){mapPose(X,'windup',Y,wk);await sleep(D(crit?260:200));mapPose(X,'swing',Y,wk);await sleep(D(90));await fireball(X,Y,crit);await sleep(D(120));mapPose(X,'idle');return}
   mapPose(X,crit?'critup':'windup',Y,wk);await sleep(D((crit?120:150)*k));
-  mapPose(X,'swing',Y,wk);if(ranged){lunge(X,Y,-6);await shoot(X,Y,w)}else{lunge(X,Y);if(!X.cast&&CLS[X.cls]&&CLS[X.cls].body==='golem')await slamFx(Y);else{slashFx(X,Y,w,crit);await sleep(D(110*k))}}
+  mapPose(X,'swing',Y,wk);if(ranged){lunge(X,Y,-6);await shoot(X,Y,w)}else{lunge(X,Y);const sm=!X.cast&&MON_SHEET[X.cls]&&MON_SHEET[X.cls].smear;if(!X.cast&&!sm&&CLS[X.cls]&&CLS[X.cls].body==='golem')await slamFx(Y);else{slashFx(X,Y,sm?{...w,kind:sm}:w,crit);await sleep(D(110*k))}}
   setTimeout(()=>mapPose(X,'follow',Y,wk),D(90))}
 
 /* a cast member's own spell projectile: art/cast/<id>/<class>-bolt.png, 3 frames of 64x64 side by side, facing right:
@@ -162,6 +162,7 @@ const FX={
   holyBolt:{src:'art/fx/holy-bolt.png',fw:32,fh:32,n:8,ax:26,ay:16,ms:60},/* Maelis's Dawn Sigil: a looping holy bolt (faces right, ax/ay = its head) */
   lightBurst:{src:'art/fx/light-burst.png',fw:64,fh:72,n:18,ax:32,ay:18,ms:50,hit:3},/* light sigils (the Dawn Sigil): a starburst on the target, then golden shards fall */
   fireRing:{src:'art/fx/fire-ring.png',fw:96,fh:64,n:17,ax:48,ay:40,ms:65,hit:5},/* Klaus's Circle of Fire: a spark, the ring roars up, then burns down */
+  frostSpray:{src:'art/fx/frost-spray.png',fw:64,fh:32,n:6,ax:28,ay:18,ms:70,hit:1},/* Rhi's frost burst: the Frost Worm's Ice Spray, one on each tile of the cone */
   frostBreath:{src:'art/fx/frost-breath.png',fw:96,fh:40,n:14,ax:4,ay:22,ms:60,hit:3},/* Yvera's Frost Wave: a gust of ice from the hand, widening as it goes */
   ballLightning:{src:'art/fx/ball-lightning.png',fw:44,fh:48,n:3,ax:30,ay:24,ms:60},/* lightning sigils (Drecken): the ball flies, crackling */
   ballBurst:{src:'art/fx/ball-lightning-burst.png',fw:58,fh:48,n:8,ax:32,ay:24,ms:65},/* ...and bursts on the target */
@@ -213,6 +214,8 @@ const TILE_FX={
   breath:(tiles,u)=>{const ps=tiles.map(([x,y])=>{const p=tileTop(x,y,vhOf(x,y));return[p.x,p.y+TH/2]}),[ex,ey]=ps.reduce((a,p)=>[a[0]+p[0]/ps.length,a[1]+p[1]/ps.length],[0,0]),
       b=uBox(u),toL=ex<b.l+b.w/2,sx=b.l+b.w/2+(toL?-10:10),sy=b.t+b.h*.45,L=Math.max(...ps.map(([x,y])=>Math.hypot(x-sx,y-sy)))+20;
     return fxPlay(FX.frostBreath,sx,sy,{rot:Math.atan2(ey-sy,ex-sx)*180/Math.PI,k:1.5,sx:L/(92*1.5)})},
+  /* the Frost Worm's Ice Spray: a frost burst on each tile, rolling out from the worm, turned to face the way it sprays */
+  frostSpray:(tiles,u)=>{const o=scrC(u.x,u.y,u.sz);return Promise.all(tiles.map(([x,y])=>[x,y,Math.abs(x-u.x)+Math.abs(y-u.y)]).map(([x,y,d])=>sleep(D((d-1)*90)).then(()=>{const p=tileTop(x,y,vhOf(x,y));return fxPlay(FX.frostSpray,p.x,p.y+TH/2-6,{k:1.3,sx:p.x<o.x?-1:1})})))},
   tendrils:tiles=>Promise.all(tiles.map(([x,y])=>{const p=tileTop(x,y,vhOf(x,y));return fxPlay(FX.tendrils,p.x,p.y+TH/2+4,{k:1.4})})),
   leaves:tiles=>Promise.all(tiles.map(([x,y])=>{const p=tileTop(x,y,vhOf(x,y));return fxPlay(FX.vineLeaves,p.x,p.y+TH/2-6,{k:1.4})})),
   spike:tiles=>Promise.all(tiles.map(([x,y])=>{const p=tileTop(x,y,vhOf(x,y));return fxPlay(FX.earthSpike,p.x,p.y+TH/2+2,{k:.75})})),
