@@ -80,7 +80,7 @@ Skill rewards (The Sphinx, Tablet of the Ancients) offer 3 skills from the unit'
 
 ## Monsters
 
-Wolves, golems, the Ice Troll and the Blighted Croc have passives (see below); otherwise only bosses do (Wrath, Steadfast, Focus).
+Wolves, golems, the Ice Golem and the Blighted Croc have passives (see below); otherwise only bosses do (Wrath, Steadfast, Focus).
 
 **No abilities at all:**
 
@@ -106,7 +106,7 @@ Wolves, golems, the Ice Troll and the Blighted Croc have passives (see below); o
 - [ ] Oozes: split when hit by a sword or lightning (5e-style)
 - [x] Golems: Heavy (can't be pushed or pulled)
 - [ ] Crystal monsters: Shatter (damage nearby units when they die)
-- [x] Ice Troll: Troll Blood (3 HP a turn, switched off by fire)
+- [x] Ice Golem: Refreeze (3 HP a turn, switched off by fire)
 - [x] Blighted Croc: Swamp Swimmer (+1 Spd in water)
 
 ## Events
