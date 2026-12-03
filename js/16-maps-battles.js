@@ -4,18 +4,18 @@
 Object.assign(CLS,{
   SandWorm:{n:'Sand Worm',w:['heavy'],body:'worm',mov:4,wade:true},SandstoneGolem:{n:'Sandstone Golem',w:['heavy'],body:'golem',mov:4},
   PyriteColossus:{n:'Pyrite Colossus',w:['heavy'],body:'cubes',mov:0},
-  FrostWolf:{n:'Frost Wolf',w:['blade'],body:'beast',mov:6,wade:true},IceWorm:{n:'Ice Worm',w:['heavy'],body:'worm',mov:4,wade:true},
+  FrostWolf:{n:'Frost Wolf',w:['blade'],body:'beast',mov:6,wade:true},FrostWorm:{n:'Frost Worm',w:['heavy'],body:'worm',mov:4,wade:true},
   GemGolem:{n:'Gem Golem',w:['heavy'],body:'golem',mov:4},
   CaveBat:{n:'Cave Bat',w:['blade'],body:'beast',mov:6},
   AmethystTurtle:{n:'Amethyst Turtle',w:['heavy','art'],body:'turtle',mov:0},
   HollowBear:{n:'Hollow Bear',w:['heavy'],body:'bear',mov:4},
-  /* the Ice Troll is a placeholder humanoid brute until it gets its own art; the Yeti keeps the golem body for rules, its art is Rhi's art/bosses/yeti.png */
-  IceTroll:{n:'Ice Troll',w:['heavy'],body:'vest',mov:4,wade:true,crit:5},
+  /* the Yeti keeps the golem body for rules, its art is Rhi's art/bosses/yeti.png */
+  IceGolem:{n:'Ice Golem',w:['heavy'],body:'vest',mov:4,wade:true,crit:5},
   Yeti:{n:'Yeti',w:['heavy'],body:'golem',mov:4,wade:true},
   Sage:{n:'Sage',w:['art'],body:'robe',mov:0}
 });
 /* elemental resistances (half damage): the monsters 5e would call immune */
-for(const[k,e]of Object.entries({HellHound:'fire',MagmaDragon:'fire',FireSprite:'fire',BoulderGolem:'fire',FrostWolf:'ice',IceWorm:'ice',Yeti:'ice'}))if(CLS[k])CLS[k].res=e;
+for(const[k,e]of Object.entries({HellHound:'fire',MagmaDragon:'fire',MagmaSprite:'fire',BoulderGolem:'fire',FrostWolf:'ice',FrostWorm:'ice',Yeti:'ice'}))if(CLS[k])CLS[k].res=e;
 IT.batBite={n:'Bite',t:'blade',kind:'claw',mt:4,hit:90,crit:5,r:[1,1],uses:99,key:'bite'};/* the Cave Bat's bite: weaker than the big Bite */
 IT.crystalBall={n:'Crystal Ball',t:'item',kind:'orb',uses:1,key:'crystalBall'};
 IT.crystalShards={n:'Crystal Shards',t:'art',kind:'talisman',el:'earth',mt:7,hit:80,crit:10,r:[1,2],uses:99,mag:true,key:'crystalShards'};
@@ -24,8 +24,8 @@ Object.assign(FOE,{
   SandWorm:{b:[20,6,0,4,4,1,4,1],g:[.7,.4,0,.3,.25,.1,.2,.05],items:['bite']},
   SandstoneGolem:{b:[24,7,0,2,2,0,9,1],g:[.8,.4,0,.2,.1,0,.35,.05],items:['slam']},
   FrostWolf:{b:[16,5,0,4,7,1,2,2],g:[.55,.35,0,.3,.45,.1,.15,.15],items:['fangs']},
-  IceWorm:{b:[21,6,0,4,4,1,5,2],g:[.7,.4,0,.3,.25,.1,.25,.1],items:['bite']},
-  IceTroll:{b:[24,8,0,3,3,0,5,1],g:[.8,.5,0,.25,.2,.05,.3,.05],items:['slam']},
+  FrostWorm:{b:[21,6,0,4,4,1,5,2],g:[.7,.4,0,.3,.25,.1,.25,.1],items:['bite']},
+  IceGolem:{b:[24,8,0,3,3,0,5,1],g:[.8,.5,0,.25,.2,.05,.3,.05],items:['slam']},
   GemGolem:{b:[22,7,0,3,2,0,9,3],g:[.75,.4,0,.25,.1,0,.35,.15],items:['slam']},
   CaveBat:{b:[14,5,0,5,8,2,1,2],g:[.5,.35,0,.3,.45,.15,.05,.1],items:['batBite']}
 });
@@ -52,7 +52,7 @@ Object.assign(BIOMES,{
     boss:{name:'The Pyrite Colossus',cls:'PyriteColossus',mov:3,s:[42,13,0,5,3,2,12,7],items:['slam'],skill:'steadfast'}},
   snow:{n:'Frostveil Reaches',bg:'#2a3a4e',town:['o','a'],townN:'Hill Village',d:'Snowfields studded with blue agate. Frost wolves hunt the drifts, and ice worms tunnel beneath them.',
     tip:['snow','Deep snow','A unit that starts its turn in deep snow has 1 less Move (snow creatures ignore it). Frozen lakes give −10 Avoid; blue agate gives +10 Avoid and +2 Def.'],
-    maps:['tundra','frozenLake','agateField'],bossMap:'agateSpire',pool:[['FrostWolf',4],['IceWorm',2,4],['IceTroll',2,5]],elitePool:[['IceWorm',3],['IceTroll',2],['FrostWolf',2]],
+    maps:['tundra','frozenLake','agateField'],bossMap:'agateSpire',pool:[['FrostWolf',4],['FrostWorm',2,4],['IceGolem',2,5]],elitePool:[['FrostWorm',3],['IceGolem',2],['FrostWolf',2]],
     boss:{name:'The Yeti',cls:'Yeti',mov:4,s:[42,13,0,6,5,2,9,8],items:['slam'],skill:'wrath'}},
   cavern:{n:'Gemstone Caverns',bg:'#2a2436',town:['c','e'],townN:'Miners’ Camp',d:'Caves glittering with emerald, ruby and sapphire, and golems made of the gems themselves.',
     tip:['cavern','Gem clusters','Gem clusters give +10 Avoid and +2 Def. The cave walls can’t be crossed.'],
@@ -221,7 +221,12 @@ function genBattle(n,kind){
       if(b.hp)bu.maxhp=bu.hp=b.hp+(A(2)?16:0);/* a set HP (the Crystal Heart: 200 at Normal, the same Ascension 2 bonus as before) */
       const bc=new Set(cellsOf(bx,by,bsz).map(c=>key(...c))),tk=new Set([...bc,...out.map(u=>key(u.x,u.y))]);
       for(const u of out)if(bc.has(key(u.x,u.y))){let t=null;for(const s of spawnTiles(m))if(!tk.has(key(s.x,s.y))){t=s;break}if(t){u.x=t.x;u.y=t.y;tk.add(key(t.x,t.y))}}
-      out.push(bu)}
+      out.push(bu);
+      /* the Crystal Heart's six shields: spread round it, about 3 tiles out */
+      if(b.crystals){const cx=bx+(bsz-1)/2,cy=by+(bsz-1)/2,c=[];for(let y=0;y<m.map.length;y++)for(let x=0;x<m.map[0].length;x++){const d=Math.max(Math.abs(x-cx),Math.abs(y-cy));if(d>=2.5&&d<=3.5&&TER[m.map[y][x]].c<99&&!tk.has(key(x,y)))c.push({x,y,a:Math.atan2(y-cy,x-cx)})}
+        HEART_CRYSTALS.forEach((k,i)=>{const want=-Math.PI+i*Math.PI/3+Math.PI/6;let best=null,bd=9;for(const t of c){const d=Math.abs(Math.atan2(Math.sin(t.a-want),Math.cos(t.a-want)));if(d<bd&&!tk.has(key(t.x,t.y))){bd=d;best=t}}
+          if(best){const u=mkMon(k,1);u.x=best.x;u.y=best.y;u.crystal=1;tk.add(key(best.x,best.y));out.push(u)}})}
+    }
     if(A(5))out.forEach(u=>{if(!u.skill)u.skill=pick(['wrath','steadfast','swiftstrike','bulwark','focus'])});
     return out};
   /* reinforcements are plain data so they survive a save: {turn:[{c,lv,x,y,ifBoss}]} */
