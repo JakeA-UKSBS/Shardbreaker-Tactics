@@ -626,6 +626,9 @@
 .nmap .nm-scroll .nd.n-recruit {
   border-color: #4aaa6a;
 }
+.nmap .nm-scroll .nd.n-armoury {
+  border-color: transparent;
+} /* no ring round the anvil */
 .nmap .nm-scroll .nd.pick {
   border-color: var(--gold);
 }
