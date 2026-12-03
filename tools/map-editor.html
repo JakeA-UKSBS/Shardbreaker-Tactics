@@ -40,6 +40,10 @@
     <select id="map" style="margin-top:6px"></select>
     <p class="msg" id="src"></p>
   </div>
+  <div><h2>Map size</h2>
+    <div class="row"><input id="mw" type="number" min="6" max="30" style="width:56px"> × <input id="mh" type="number" min="6" max="30" style="width:56px"> <button id="resize">Resize</button></div>
+    <p class="msg">Grows or shrinks the map evenly on all sides (new tiles are the map's usual ground at height 0). Deploy tiles, the boss and the villager move with it.</p>
+  </div>
   <div><h2>Tool</h2>
     <div class="row">
       <button data-tool="height" class="on">Height</button>
@@ -139,8 +143,16 @@ const isVoid=(x,y)=>ch(x,y)==='_';
 const texAt=(x,y)=>{const k=(TER[ch(x,y)]||{}).k,n=+cur.v[y][x]||0,vn=n&&(TILE_VARS[k]||[])[n-1];return vn&&TEX[vn]||TEX[k]};
 const colOf=c=>KCOL[(TER[c]||{}).k]||'#ff00ff';
 
+/* resize to NW x NH, adding or cutting evenly round the edges; everything placed on the map shifts with it */
+function resize(NW,NH){const w=W(),h=H();if(NW===w&&NH===h)return;snap();const dx=Math.floor((NW-w)/2),dy=Math.floor((NH-h)/2);
+  const cnt={};cur.map.join('').split('').forEach(c=>{if(c!=='_')cnt[c]=(cnt[c]||0)+1});const g=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]||'.';
+  const remap=(rows,fill)=>Array.from({length:NH},(_,y)=>Array.from({length:NW},(_,x)=>{const ox=x-dx,oy=y-dy;return rows[oy]&&rows[oy][ox]!==undefined?rows[oy][ox]:fill}).join(''));
+  cur.map=remap(cur.map,g);cur.h=remap(cur.h,'0');cur.v=remap(cur.v,'0');
+  const mv=p=>p&&[p[0]+dx,p[1]+dy],inside=p=>p&&p[0]>=0&&p[1]>=0&&p[0]<NW&&p[1]<NH;
+  cur.start=cur.start.map(mv).filter(inside);if(cur.boss)cur.boss=inside(mv(cur.boss))?mv(cur.boss):null;if(cur.villager)cur.villager=inside(mv(cur.villager))?mv(cur.villager):null;
+  save();buildPalette();draw()}
 function draw(){
-  const g=$('grid'),c=g.getContext('2d'),w=W(),h=H();g.width=w*S;g.height=h*S;
+  const g=$('grid'),c=g.getContext('2d'),w=W(),h=H();$('mw').value=w;$('mh').value=h;g.width=w*S;g.height=h*S;
   const u2=new Set(unreachable(2).map(p=>p+'')),u1=new Set(unreachable(1).map(p=>p+''));
   c.textAlign='center';c.textBaseline='middle';
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=hh(x,y);
@@ -218,6 +230,7 @@ document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{tool=b.datase
 function dbtns(){$('dbtns').innerHTML=[1,2,3,4,5,6].map(v=>`<button class="hb${v===dslot?' on':''}" data-d="${v}">${v}</button>`).join('')+(cur&&MAPS[cur.id].town?`<button class="hb${dslot==='V'?' on':''}" data-d="V" title="The villager to protect (Defence maps). Right-click removes them">V</button>`:'');$('dbtns').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{dslot=b.dataset.d==='V'?'V':+b.dataset.d;dbtns()})}dbtns();
 function hbtns(){$('hbtns').innerHTML=[0,1,2,3,4,5,6].map(v=>`<button class="hb${v===brush?' on':''}" data-h="${v}">${v}</button>`).join('');$('hbtns').querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{brush=+b.dataset.h;hbtns()})}hbtns();
 addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA')return;if(/^[0-6]$/.test(e.key)){if(tool==='deploy'){if(e.key!=='0'){dslot=+e.key;dbtns()}}else{brush=+e.key;hbtns()}}if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();$('undo').click()}});
+$('resize').onclick=()=>{const cl=v=>Math.max(6,Math.min(30,+v||15));resize(cl($('mw').value),cl($('mh').value))};
 $('undo').onclick=()=>{if(!undo.length)return;cur=JSON.parse(undo.pop());save();draw()};
 $('reset').onclick=()=>{if(!confirm('Throw away your edits to this map?'))return;try{localStorage.removeItem('sbmap:'+cur.id)}catch(e){}snap();cur=gameVersion(cur.id);draw()};
 $('copy').onclick=()=>{navigator.clipboard.writeText($('out').value).then(()=>{$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy',1200)})};
