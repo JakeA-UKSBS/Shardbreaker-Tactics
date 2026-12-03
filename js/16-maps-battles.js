@@ -5,7 +5,7 @@ Object.assign(CLS,{
   SandWorm:{n:'Sand Worm',w:['heavy'],body:'worm',mov:4,wade:true},SandstoneGolem:{n:'Sandstone Golem',w:['heavy'],body:'golem',mov:4},
   PyriteColossus:{n:'Pyrite Colossus',w:['heavy'],body:'cubes',mov:0},
   FrostWolf:{n:'Frost Wolf',w:['blade'],body:'beast',mov:6,wade:true},FrostWorm:{n:'Frost Worm',w:['heavy'],body:'worm',mov:4,wade:true},
-  GemGolem:{n:'Gem Golem',w:['heavy'],body:'golem',mov:4},
+  AmethystGolem:{n:'Amethyst Golem',w:['heavy'],body:'golem',mov:4},
   CaveBat:{n:'Cave Bat',w:['blade'],body:'beast',mov:6},
   AmethystTurtle:{n:'Amethyst Turtle',w:['heavy','art'],body:'turtle',mov:0},
   HollowBear:{n:'Hollow Bear',w:['heavy'],body:'bear',mov:4},
@@ -35,7 +35,7 @@ Object.assign(FOE,{
   FrostWolf:{b:[16,5,0,4,7,1,2,2],g:[.55,.35,0,.3,.45,.1,.15,.15],items:['fangs']},
   FrostWorm:{b:[21,6,0,4,4,1,5,2],g:[.7,.4,0,.3,.25,.1,.25,.1],items:['bite']},
   IceGolem:{b:[24,8,0,3,3,0,5,1],g:[.8,.5,0,.25,.2,.05,.3,.05],items:['slam']},
-  GemGolem:{b:[22,7,0,3,2,0,9,3],g:[.75,.4,0,.25,.1,0,.35,.15],items:['slam']},
+  AmethystGolem:{b:[22,7,0,3,2,0,9,3],g:[.75,.4,0,.25,.1,0,.35,.15],items:['slam']},
   CaveBat:{b:[14,5,0,5,8,2,1,2],g:[.5,.35,0,.3,.45,.15,.05,.1],items:['batBite']}
 });
 /* GEMS: crystal colours (green, red, blue, gold, violet) */
@@ -75,7 +75,7 @@ Object.assign(BIOMES,{
     boss:{name:'The Yeti',cls:'Yeti',mov:4,s:[42,13,0,6,5,2,9,8],items:['slam'],skill:'wrath'}},
   cavern:{n:'Gemstone Caverns',bg:'#2a2436',town:['c','e'],townN:'Miners’ Camp',d:'Caves glittering with emerald, ruby and sapphire, and golems made of the gems themselves.',
     tip:['cavern','Gem clusters','Gem clusters give +10 Avoid and +2 Def. The cave walls can’t be crossed.'],
-    maps:['geode','mineshaft','glitter'],bossMap:'amethystHollow',pool:[['CaveBat',4],['GemGolem',3,2]],elitePool:[['GemGolem',3],['CaveBat',2]],
+    maps:['geode','mineshaft','glitter'],bossMap:'amethystHollow',pool:[['CaveBat',4],['AmethystGolem',3,2]],elitePool:[['AmethystGolem',3],['CaveBat',2]],
     boss:{name:'Amethyra, the Amethyst Turtle',cls:'AmethystTurtle',s:[46,11,8,5,2,3,14,11],items:['slam','crystalShards'],skill:'steadfast'}}
 });
 Object.assign(BIOMES.swamp,{town:['n','v'],townN:'Stilt Village'});Object.assign(BIOMES.forest,{town:['.','f'],townN:'Ruined Fort'});Object.assign(BIOMES.mountain,{town:['b','m'],townN:'Smelters’ Camp'});

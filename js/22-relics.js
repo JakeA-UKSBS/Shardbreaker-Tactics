@@ -232,7 +232,7 @@ async function onRelic(k) {
 const CRYS_CLS = [
     "GemSentinel",
     "CrystalHeart",
-    "GemGolem",
+    "AmethystGolem",
     "AmethystTurtle",
     "PyriteColossus",
   ],

@@ -18,7 +18,7 @@ Act 2  Volcanic Isle, Frostveil Reaches or Gemstone Caverns.
 | Volcanic Isle | Hell Hounds, Magma Golems, Magma Sprites (Hell Hound art is a placeholder) | Magma blocks foot units; fliers and fire creatures cross it | Pyraxis, the Magma Dragon |
 | Sandstone Desert | Sand Worms, Sandstone Golems | Quicksand costs 1 Move next turn; sandstone outcrops (cream feldspar with smoky quartz) give cover | The Pyrite Colossus |
 | Frostveil Reaches | Frost Wolves, Frost Worms, Ice Golems  | Deep snow costs 1 Move next turn (snow creatures ignore it); frozen lakes −10 Avoid; blue agate gives cover | The Yeti  |
-| Gemstone Caverns | Gem Golems | Emerald, ruby and sapphire clusters give cover; walls are iridescent rock | Amethyra, the Amethyst Turtle |
+| Gemstone Caverns | Amethyst Golems | Emerald, ruby and sapphire clusters give cover; walls are iridescent rock | Amethyra, the Amethyst Turtle |
 
 ## branching
 - Each act is a branching node map (`genMap()` in `js/18-node-map.js`), following Slay the Spire's map: 15 floors on 4 lanes that cross now and then, then the boss on floor 16. Act 3 is a short straight road instead: tavern, elite, event, camp, then the Crystal Heart.

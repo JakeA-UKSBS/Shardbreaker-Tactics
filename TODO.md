@@ -14,10 +14,8 @@ A snapshot of what's outstanding, as of 24 November 2026. Tick things off or del
 
 ## Waiting on art (Rhi)
 
-- [ ] Maelis's light attack animation (Smite borrows the holy-pillar effect until then)
 - [ ] Type icons: Ice, Scaled (16px placeholders; Infernal and Ooze are done)
 - [ ] Artifact icons: Duellist's Charm, Wyrmscale, Innkeeper's Token, Crimson Edge (placeholders)
-- [ ] Fruit icons: Vigour Apple, Quickberries (placeholders)
 - [ ] New item icons borrowing others for now: Tenebrous Seal (Umbral Sigil), Holy Seal (Dawn Sigil), Regen Staff (Mending Staff), Rapid Bow (Short Bow), Horse Bow (Longbow); the Lyre has a quick placeholder
 - [ ] Event scenes still drawn in code: Antiquities Dealer, The Stables, The Orchard, Jungle Maze, Tablet of the Ancients, Relaxing Outcrop
 - [ ] Spare frames not used yet: Kaya's 7th (bow drawn again), Celestine's 7th
@@ -25,10 +23,7 @@ A snapshot of what's outstanding, as of 24 November 2026. Tick things off or del
 ## Decisions to make
 
 - [ ] **Desert, floors 1 to 3:** only Sand Worms spawn there since the Jackal went. It needs a new early monster.
-- [ ] **Seren's Spirit Bolt:** keep it or cut it? It's her only damaging ability. It no longer has an element.
-- [ ] **Bows vs Beast:** bows and the Hunting Spear both double against beasts. Watch whether bows get too strong.
 - [ ] **Thunder Sigil:** now the 8 Mt armoury upgrade; check it feels right next to the Storm Sigil.
-- [ ] Offered earlier, never confirmed: a +5 max HP fish at the Old Fisherman (no frog poison)
 
 ## Weapons
 
@@ -85,15 +80,13 @@ Wolves, golems, the Ice Golem and the Blighted Croc have passives (see below); o
 **No abilities at all:**
 
 - [ ] Gem Sentinel (crystals)
-- [ ] Blighted Croc (swamp)
 - [ ] The Crystal Heart (final boss: Focus passive, no moves)
 - [ ] Spirit Frog (summon; maybe fine as it is)
 
 **Only one ability:**
 
-- [ ] Swamp Ooze: Mud Spit
+- [ ] Blighted Croc: Grip
 - [ ] Blighted Stag: Charge
-- [ ] Gem Golem: Boulder Toss
 - [ ] Krondis (boss): Death Roll
 - [ ] The Yeti (boss): Ground Slam
 - [ ] Amethyra (boss): Hunker Down
