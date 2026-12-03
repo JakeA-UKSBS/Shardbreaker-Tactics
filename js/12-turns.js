@@ -256,6 +256,8 @@ async function enemyPhase(){
   magmaTurn();checkEnd();if(over)return;
   for(const u of state.units)if(u.team==='p'&&u.stone)u.acted=true;
   render();banner('Player Phase','p');
+  /* back to your squad: the camera centres on the middle of your units */
+  {const ps=state.units.filter(u=>u.team==='p'&&u.hp>0);if(ps.length){const mx=ps.reduce((a,u)=>a+u.x,0)/ps.length,my=ps.reduce((a,u)=>a+u.y,0)/ps.length;centerOn(Math.round(mx),Math.round(my),true)}}
   saveGame();
   tip('enemy','Plan around the enemy','Press Danger to shade every tile an enemy can reach next turn.');
 }
