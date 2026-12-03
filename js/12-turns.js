@@ -253,7 +253,7 @@ async function enemyPhase(){
   busy=false;if(over)return;
   spawnWaves(state.turn+1);
   state.turn++;state.units.forEach(u=>{u.acted=false;u.canto=0});phase='player';phaseHeal('p');abPlayerStart();
-  checkEnd();if(over)return;
+  magmaTurn();checkEnd();if(over)return;
   for(const u of state.units)if(u.team==='p'&&u.stone)u.acted=true;
   render();banner('Player Phase','p');
   saveGame();

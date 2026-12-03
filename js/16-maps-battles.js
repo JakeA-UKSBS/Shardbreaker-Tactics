@@ -104,7 +104,7 @@ const MAPS={
   heart:{n:'The Hollow Heart',map:["ff...f.....f..f","ff...f.....f..f","^^^yy.......yy.","......ff.ff....","......ff.ff....","...yy.......yy.","ff^...yy.yy...f","ff^...yy.yy...f","...ff......^ff.","yy.............","yy.............",".....f.....f...","...............","...............","..............."],start:[[6,14],[7,14],[5,14],[8,14],[6,13],[7,13]],boss:[7,0]},
   /* Volcanic Isle */
   fields:{n:'Magma Fields',map:["bbbbblllbbbbbbR","bbbbblllbbbbbbR","mmbbbblllbbbbbb","bbbbbbbblllbmmb","bbbbbbbblllbmmb","bbbbbbbbbllbbbb","bbmbbbbbbbbbbbb","bbmbbbbbbbbbbbb","bbblllbbbbbmbbb","bbbbbllllbbbbbb","bbbbbllllbbbbbb","mmbbbbbbbbbbbbm","bbbbbbbbbbbbbbb","bbbbbbbbbbbbbbb","bbbbbbbbbbbbbbb"],start:[[6,14],[7,14],[5,14],[8,14],[6,13],[7,13]]},
-  caldera:{n:'Caldera Pass',map:["bbbmmblllbbmbbb","bbbmmblllbbmbbb","bbbbbllllllbbbb","mmbbbllllllbbbm","mmbbbllllllbbbm","bbbbbblllbbbbbb","bbbbbbbbbbbbbbb","bbbbbbbbbbbbbbb","llbbbmbbbmmbbbl","bbbbbbbbbbbbbbb","bbbbbbbbbbbbbbb","bbmbbbbbbbbbmmb","bbbbbbbbbbbbbbb","bbbbbbbbbbbbbbb","bbbbbbbbbbbbbbb"],start:[[6,14],[7,14],[5,14],[8,14],[5,13],[7,13]]},
+  caldera:{n:"Volcano Edge",map:["bbbbbbbbbbbbbbb","bbbbbbbbbbbbbbb","bbbbbbbbbbbbbbb","bbbbbllllbbbbbb","bbbbllllllbbbbm","bbbllllllllbbbb","bbbllllllllbbbb","bbbllllllllbbbb","bbbblllllllbbbb","bbbblllllllbbbb","bbbbbllllllbbbb","bbbbbblllbbbbbb","bbbbbbbbbbbbbbb","bbbbbbbbbbbbbbb","bbbbbbbbbbbbbbb"],start:[[6,14],[7,14],[5,14],[8,14],[5,13],[7,13]]},
   ridge:{n:'Rockslide Ridge',map:["bbbbbbRRbbbbbbl","bbbbbbRRbbbbbbl","mmRbbbbbbbbbbbl","bbbRRbbbbbbllll","bbbRRbbbbbbllll","bbbRRRbbbRRlbbb","bbbbbbbbbbbblll","bbbbbbbbbbbblll","lllbbbmmbbbbbbl","bblbbbbbbbbmbbb","bblbbbbbbbbmbbb","lllbbRbbbbbbbbb","llbbbbbbbbbbbbb","llbbbbbbbbbbbbb","llbbbbbbbbbbbbb"],start:[[6,14],[7,14],[5,14],[8,14],[6,13],[7,13]]},
   crater:{n:'Dragon’s Crater',map:["lllbbbbbbbbblll","lllbbbbbbbbblll","llbbbbbbbbbbbbl","bbbmmbbbbbbmbbb","bbbmmbbbbbbmbbb","bbbbbblllbbbbbb","bbbbbllllllbbbb","bbbbbllllllbbbb","bbbbbblllbbbbbb","bbmbbbbbbbbbmmb","bbmbbbbbbbbbmmb","bbbbbbbbbbbbbbb","bbbbbbbbbbbbbbb","bbbbbbbbbbbbbbb","bbbbbbbbbbbbbbb"],start:[[6,14],[7,14],[5,14],[8,14],[6,13],[7,13]],boss:[6,0]},
 };
@@ -155,7 +155,10 @@ MAPS.bog.h=["110000000000001", "110000000000001", "000000111000000", "0000001110
 MAPS.lair.h=["000001222221000", "000001222221000", "000002333332000", "000111111111000", "000111111111000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "001110000001110", "001110000001110", "001110000001110", "000001111110000", "000001111110000", "000000111000000"];
 /* Volcanic Isle */
 MAPS.fields.h=["222220002223333", "222220002223333", "222221000222223", "111111110002222", "111111110002222", "111111111001111", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000"];
-MAPS.caldera.h=["333333000333333", "333333000333333", "333330000003333", "222220000002222", "222220000002222", "222222000222222", "111111111111111", "111111111111111", "001111111111110", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000"];
+MAPS.caldera.h=["445555555544445", "555555555555555", "555553333354555", "555330000355555", "555300000035555", "553000000003555", "543000000003555", "543000000003555", "554300000003555", "555300000003555", "455530000003555", "555553000335555", "555553333555554", "555555555554454", "555555555544454"];
+MAPS.caldera.v=["101000000010101", "010000000000010", "101000000000101", "000000000000010", "001000000000100", "010000000000010", "100000000000101", "010000000000010", "001000000000100", "010000000000010", "101000000000101", "010100000001000", "101010000010101", "010101010101010", "101010101010101"];
+/* Volcano Edge: the magma starts as a small pool and rises each turn (magmaTurn) */
+MAPS.caldera.rising=1;
 MAPS.ridge.h=["111111111111111", "111111111111111", "111111111111111", "000220000000000", "000220000000000", "000222000000111", "000000000000001", "000000000000001", "001111111111221", "111222222222111", "111222222222111", "222333333333222", "333334444443333", "333334444443333", "333444444444333"];
 MAPS.crater.h=["000334444443000", "000334444443000", "002333333333220", "112222222222221", "112222222222221", "111111000111111", "111110000001111", "111110000001111", "111111000111111", "001111111111110", "001111111111110", "000000000000000", "000000000000000", "000000000000000", "000000000000000"];
 /* Defence fights: one hand-made map per region (town_<region>), in its own terrain. You start along the bottom (TOWN_START)
@@ -202,6 +205,27 @@ function spawnTiles(m){
 /* a Cracked Wall object on every X tile: 20 HP, Def 3, anyone can attack it. Team 'o': it never acts or counters, gives no EXP */
 function wallUnits(map){const out=[];map.forEach((r,y)=>[...r].forEach((c,x)=>{if(c!=='X')return;const u=foe('CrackedWall',1,x,y);u.id='wall'+x+'_'+y;u.team='o';u.wall=1;u.mov=0;out.push(u)}));return out}
 /* a broken Cracked Wall turns its tile to Rubble (called by render) */
+/* ---- rising magma (maps with rising:1, the Volcano Edge) ----
+   The fight starts with only the middle of the map's magma (within ~1.5 tiles of its centre); the rest is basalt. At the start of
+   turns 2 to 5 the magma spreads one tile further, onto any ground next to it no higher than the turn number − 1 (so it fills the
+   crater floor ring by ring, then laps over the low rim). From turn 6 the volcano erupts: every unit takes ERUPT_DMG at the start of
+   each turn. Anyone the magma reaches is thrown clear to the nearest safe tile and takes 4 damage (magma-walkers don't mind). */
+const MAGMA_TURNS=5,ERUPT_DMG=10;
+function shrinkPool(map){const ls=[];map.forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='l')ls.push([x,y])}));if(!ls.length)return map;
+  const cx=ls.reduce((a,p)=>a+p[0],0)/ls.length,cy=ls.reduce((a,p)=>a+p[1],0)/ls.length;
+  return map.map((r,y)=>[...r].map((c,x)=>c==='l'&&Math.hypot(x-cx,y-cy)>1.6?'b':c).join(''))}
+function magmaTurn(){if(!BATTLE.rising)return;const t=state.turn;
+  if(t>MAGMA_TURNS){shake();sfx('earth');toast('The volcano erupts! Everyone takes '+ERUPT_DMG+' damage');
+    for(const u of state.units)if(u.hp>0&&!u.wall){const d=Math.min(u.hp,ERUPT_DMG);u.hp-=d;pop(u,'-'+d,'crit')}
+    for(const u of state.units)if(u.hp<=0&&u.team==='p'&&R('phoenix')&&!run.phx){u.hp=Math.min(10,u.maxhp);run.phx=1;pop(u,'Phoenix!','heal')}
+    state.units=state.units.filter(u=>u.hp>0);render();return}
+  if(t<2)return;const L=t-1,add=[];
+  MAP.forEach((r,y)=>[...r].forEach((c,x)=>{const tt=TER[c];if(!tt||tt.k==='lava'||tt.v||tt.c>=99||hOf(x,y)>L)return;
+    if(DIRS.some(([dx,dy])=>TER[(MAP[y+dy]||'')[x+dx]]&&TER[MAP[y+dy][x+dx]].k==='lava'))add.push([x,y])}));
+  for(const[x,y]of add)MAP[y]=MAP[y].slice(0,x)+'l'+MAP[y].slice(x+1);BATTLE.map=MAP;
+  const taken=new Set(state.units.filter(u=>u.hp>0).map(u=>key(u.x,u.y)));
+  for(const u of state.units)if(u.hp>0&&!u.wall&&ter(u.x,u.y).k==='lava'&&!CLS[u.cls].lava){taken.delete(key(u.x,u.y));const p=freeNear(u.x,u.y,taken,u);u.x=p.x;u.y=p.y;taken.add(key(p.x,p.y));const d=Math.min(4,u.hp-1);if(d>0){u.hp-=d;pop(u,'-'+d,'dmg')}}
+  sfx('fire');toast(t<MAGMA_TURNS?`The magma rises (turn ${t} of ${MAGMA_TURNS})`:'The magma is at the rim. The volcano will erupt next turn!');buildBoard();render()}
 function breakWalls(){if(!state||!BATTLE||!BATTLE.walls)return;let hit=0;
   MAP.forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='X'&&!state.units.some(u=>u.wall&&u.hp>0&&u.x===x&&u.y===y)){MAP[y]=MAP[y].slice(0,x)+'m'+MAP[y].slice(x+1);hit=1}}));
   if(hit){BATTLE.map=MAP;sfx('broke');buildBoard()}}
@@ -236,7 +260,8 @@ function genBattle(n,kind){
   while(list.length<count){const c=roll();list.push(c);if(c==='Wolf'&&list.length<count&&rand()<.6)list.push('Wolf')}
   const bossName=B.boss.name,turns=town?ri(5,6):0;
   const goal=bossFight?'boss':town?'defend':'rout';
-  const def={biome:B.id,villager:town&&!!m.villager,walls:m.map.some(r=>r.includes('X')),title:bossFight?(B.boss&&B.boss.name||'Boss Battle'):town?'Defence':elite?'Elite Battle':'Battle',/* no map names in titles; bosses go by their own name */goal,turns,map:m.map,h:m.h,v:m.v,start:m.start,gifts:{},
+    if(m.rising)m={...m,map:shrinkPool(m.map)};
+  const def={biome:B.id,rising:!!m.rising,villager:town&&!!m.villager,walls:m.map.some(r=>r.includes('X')),title:bossFight?(B.boss&&B.boss.name||'Boss Battle'):town?'Defence':elite?'Elite Battle':'Battle',/* no map names in titles; bosses go by their own name */goal,turns,map:m.map,h:m.h,v:m.v,start:m.start,gifts:{},
     intro:bossFight&&B.boss.intro?B.boss.intro:bossFight?`${bossName} waits for you in the ${m.n}. Defeat it to clear ${theN(B)}.`:town?`Crystallised beasts are closing on the ${m.n.toLowerCase()}. Hold them off for ${turns} turns`+(m.villager?', and keep the villager alive.':'.'):elite?`A pack led by something old and strong holds the ${m.n.toLowerCase()}. Rout them all.`:''};/* ordinary fights: no intro line, the goal says it */
   /* drops: 12% of enemies carry something, at most one weapon a battle, and never a weapon the squad already has */
   def.foes=()=>{const H=m.map.length,Wd=m.map[0].length,edge=t=>t.x<=1||t.x>=Wd-2||t.y<=1||t.y>=H-2;/* a Defence fight's first foes come in from the edges, not from inside the fort */

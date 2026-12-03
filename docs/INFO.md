@@ -186,6 +186,8 @@ Learned skills cost capacity (base 20, +5 when promoted). Personal skills are fr
 
 **Cracked Walls (X):** a stone wall with 20 HP and Def 3. Your units and monsters can both attack it (no counter, no EXP, immune to statuses). Monsters that can't reach anyone batter the wall nearest their target. When it breaks, the tile becomes Rubble.
 
+**Volcano Edge (rising magma):** the Volcanic Isle's crater map starts with a small magma pool. At the start of turns 2–5 the magma spreads a tile further onto ground next to it that's no higher than the turn number − 1 (filling the crater floor, then lapping over the low rim); anyone it reaches is thrown to the nearest safe tile and takes 4 damage. From turn 6 the volcano erupts: every unit, yours and theirs, takes 10 damage at the start of each turn.
+
 **New maps (Dec 2026):** Oasis (redone: a stream falls into a pool that spills into two rivers), Great Bridge (Cursed Woodland) and Frozen Span (Frostveil Reaches): a wide bridge over deep water with two islets only fliers reach, and the Lily Pool (Sobek's Mire, 20x20).
 
 ## Monster moves
