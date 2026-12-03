@@ -106,7 +106,7 @@ function sheetFrame(u,f){const s=MON_SHEET[u.cls],st=s&&s.st;if(st)for(const k i
 const BLANK_PNG='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 function sprite(u,pose){if(u.wall)return BLANK_PNG;/* a Cracked Wall is the tile itself; the unit only carries its HP bar */if(!u.cast&&MON_SHEET[u.cls])return`sheet:${u.cls}:${sheetFrame(u,pose==='strike'?MON_SHEET[u.cls].swing??0:0)}`;return u.cast?castPng(u,pose==='strike'?'swing':'idle'):monPng(u.cls,pose,u.sz)}
 /* cast members use their idle PNG (hand-drawn, like Vaar, or exported from the rig) so portraits match the map sprite */
-function portrait(u){if(u.wall)return art('tiles/wall-cracked');if(u.pic&&PICS[u.pic])return PICS[u.pic];return u.cast?castPng(u,'idle'):monPng(u.cls,'idle',u.sz)}
+function portrait(u){if(u.wall)return u.cls==='GreatTree'?'art/props/wood-deadtree-2.png':art('tiles/wall-cracked');if(u.pic&&PICS[u.pic])return PICS[u.pic];return u.cast?castPng(u,'idle'):monPng(u.cls,'idle',u.sz)}
 const icon=k=>iconArt(k);
 
 /* ==================================================================

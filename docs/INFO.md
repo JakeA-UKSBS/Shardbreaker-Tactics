@@ -186,6 +186,8 @@ Learned skills cost capacity (base 20, +5 when promoted). Personal skills are fr
 
 **Cracked Walls (X):** a stone wall with 20 HP and Def 3. Your units and monsters can both attack it (no counter, no EXP, immune to statuses). Monsters that can't reach anyone batter the wall nearest their target. When it breaks, the tile becomes Rubble.
 
+**Great Trees (T):** a huge tree with 25 HP that anyone can attack (a Plant, so fire does double). When it's felled it falls the way with the most water ahead, preferring a way that reaches the far bank, and turns up to 4 tiles into a **Fallen Log** (L): a bridge over water, +10 Avoid cover on land. Anyone where it lands takes 8 damage (never fatal). Black Brook has one by the waterfall.
+
 **New maps (Dec 2026):** Oasis (redone: a stream falls into a pool that spills into two rivers), Great Bridge (Cursed Woodland) and Frozen Span (Frostveil Reaches): a wide bridge over deep water with two islets only fliers reach, and the Lily Pool (Sobek's Mire, 20x20).
 
 ## Monster moves
