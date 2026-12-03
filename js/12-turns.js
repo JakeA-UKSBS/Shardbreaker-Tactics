@@ -221,10 +221,10 @@ function phaseHeal(team){
 /* ==================================================================
    ENEMY AI: distance field, plan an attack (or close in), then run the enemy phase
    ================================================================== */
-function field(ts,u){
+function field(ts,u,shut){/* shut: Cracked Walls stay shut (no way through them) */
   const dist={},q=[];for(const p of ts){dist[key(p.x,p.y)]=0;q.push([p.x,p.y])}
   while(q.length){q.sort((a,b)=>dist[key(...a)]-dist[key(...b)]);const[x,y]=q.shift(),d=dist[key(x,y)];
-    for(const[dx,dy]of DIRS){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=MW||ny>=MH)continue;let c=u?mcost(u,nx,ny):ter(nx,ny).c;if(c>=99&&ter(nx,ny).k==='crackwall')c=4;/* a Cracked Wall is a way through, once it's broken */if(c>=99)continue;const nd=d+c,k=key(nx,ny);if(dist[k]===undefined||nd<dist[k]){dist[k]=nd;q.push([nx,ny])}}}
+    for(const[dx,dy]of DIRS){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=MW||ny>=MH)continue;let c=u?mcost(u,nx,ny):ter(nx,ny).c;if(c>=99&&!shut&&ter(nx,ny).k==='crackwall')c=4;/* a Cracked Wall is a way through, once it's broken */if(c>=99)continue;const nd=d+c,k=key(nx,ny);if(dist[k]===undefined||nd<dist[k]){dist[k]=nd;q.push([nx,ny])}}}
   return dist;
 }
 function aiPlan(e){
@@ -237,9 +237,10 @@ function aiPlan(e){
       if(!best||s>best.s)best={s,tile:{x,y},target:p,wi}}}
   const ab=aiAbil(e,tiles,ps,!!best);if(ab&&(!best||ab.s>=best.s))return ab;
   if(best||e.hold||e.mov===0)return best||{};
-  const F=field(ps,e);
-  /* nobody to hit: break the Cracked Wall in reach that's nearest the foes (a monster walled out of a fort batters its way in) */
-  if(e.team==='e'){let wb=null;for(const w of state.units.filter(o=>o.wall&&o.hp>0)){const fw=F[key(w.x,w.y)]??999;if(wb&&fw>=wb.f)continue;
+  /* head for the foes the open way if there is one; only a monster walled off from them counts a Cracked Wall as a way through */
+  const Fo=field(ps,e,true),open=Fo[key(e.x,e.y)]!==undefined,F=open?Fo:field(ps,e);
+  /* walled off and nobody to hit: break the Cracked Wall in reach that's nearest the foes (it batters its way into the fort) */
+  if(e.team==='e'&&!open){let wb=null;for(const w of state.units.filter(o=>o.wall&&o.hp>0)){const fw=F[key(w.x,w.y)]??999;if(wb&&fw>=wb.f)continue;
       for(const[x,y]of tiles){const wi=wpnsAt({...e,x,y},man({x,y,sz:e.sz},w),w)[0];if(wi!==undefined){wb={f:fw,tile:{x,y},target:w,wi};break}}}
     if(wb)return wb}let bt=null,bv=1e9;for(const[x,y]of tiles){const v=(F[key(x,y)]??999)-ter(x,y).av/100;if(v<bv){bv=v;bt={x,y}}}
   return{tile:bt};
@@ -285,7 +286,7 @@ function aiAbil(e,tiles,ps,canAtk){
       for(const k of aimTiles(v,id)){const[tx,ty]=k.split(',').map(Number);let s=ter(x,y).av/10;
         if(a.side==='tile'&&!a.dmg){/* Flicker: escape to the tile furthest from the nearest foe */
           if(e.hp*2>=e.maxhp||!near(e.x,e.y,1))continue;s+=15+Math.min(...ps.map(p=>man({x:tx,y:ty},p)))}
-        else{const lx=a.side==='tile'?tx:x,ly=a.side==='tile'?ty:y,w={...e,x:lx,y:ly},h=abHits(a.side==='tile'?w:v,id,tx,ty);
+        else{const lx=a.side==='tile'?tx:x,ly=a.side==='tile'?ty:y,w={...e,x:lx,y:ly},h=abHits(a.side==='tile'?w:v,id,tx,ty);h.foes=h.foes.filter(t=>!t.wall);/* monster moves aren't wasted on walls */
           for(const t of h.foes){const V=a.dmg?abVs(w,id,t):abVs(w,id,t,0),hc=V.hit/100,dm=V.dmg*V.n;
             s+=a.dmg?dm*hc+(dm>=t.hp?40*hc:0):0;if(a.st&&!stImmune(t,a.st[0]))s+=(ST_VAL[a.st[0]]||8)*hc;if(a.psn&&!t.psn)s+=8*hc;if(a.stone&&!stImmune(t,'stone'))s+=25*a.stone*hc}
           for(const t of h.allies){if(a.give&&near(t.x,t.y,4))s+=ST_VAL[a.give[0]]||6;if(a.self&&near(lx,ly,3))s+=ST_VAL[a.self[0][0]]||6;

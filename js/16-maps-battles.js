@@ -78,7 +78,7 @@ Object.assign(BIOMES,{
     maps:['geode','mineshaft','glitter'],bossMap:'amethystHollow',pool:[['CaveBat',4],['GemGolem',3,2]],elitePool:[['GemGolem',3],['CaveBat',2]],
     boss:{name:'Amethyra, the Amethyst Turtle',cls:'AmethystTurtle',s:[46,11,8,5,2,3,14,11],items:['slam','crystalShards'],skill:'steadfast'}}
 });
-Object.assign(BIOMES.swamp,{town:['n','v'],townN:'Stilt Village'});Object.assign(BIOMES.forest,{town:['.','f'],townN:'Ruined Fort'});Object.assign(BIOMES.mountain,{town:['b','m'],townN:'Smelters’ Camp'});
+Object.assign(BIOMES.swamp,{town:['n','v'],townN:'Stilt Village'});Object.assign(BIOMES.forest,{town:['.','f'],townN:'Ruined Fort',townMaps:['greatWall']});Object.assign(BIOMES.mountain,{town:['b','m'],townN:'Smelters’ Camp'});
 for(const k in BIOMES)BIOMES[k].id=k;
 /* region name with its article: 'the Cursed Woodland', 'The Labyrinth', 'Sobek’s Mire' */
 const theN=B=>B.noThe||/^The /.test(B.n)?B.n:'the '+B.n,TheN=B=>{const t=theN(B);return t[0].toUpperCase()+t.slice(1)};
@@ -207,6 +207,10 @@ Object.assign(MAPS,{
 MAPS.greatBridge.h=["444444444444444", "444444444444444", "444444444444444", "444440444004444", "444400444000444", "444000333000444", "440000333000044", "000000333000000", "002200333002200", "002200333002200", "000000333000000", "330000333000033", "333333333333333", "333333333333333", "333333333333333"];
 MAPS.frostCrossing.h=["222222222222222", "222222222222222", "222222222222222", "222002222222222", "220002222200022", "000002222200000", "000002222200000", "000002222200000", "000002222200000", "000002222200000", "000002222202220", "002222222222222", "222222222222222", "222222222222222", "222222222222222"];
 MAPS.frostBridge.h=["444444444444444", "444444444444444", "444444444444444", "444440444004444", "444400444000444", "444000333000444", "440000333000044", "000000333000000", "002200333002200", "002200333002200", "000000333000000", "330000333000033", "333333333333333", "333333333333333", "333333333333333"];
+/* The Breach (Cursed Woodland Defence): a great wall across the map, broken in the middle. Climb the stairs on your side to hold
+   the walkway (4 up, a height bonus on anything in the breach) or block the gap */
+Object.assign(MAPS,{greatWall:{n:"The Breach",map:[".f.....y.f....y","....f.......f..","y.....f......f.","WWf.......y..WW","WWWWWWmmmWWWWWW","WWFFFFmmmFFFFWW","WWFFFFmmmFFFFWW","WW.F.......F.WW","WW.F.......F.WW","WW.F..^....FfWW","WW.......^...WW","WW..f........WW","WW........f..WW","WWf..........WW","WW...........WW"],start:[[7,13],[6,13],[8,13],[7,14],[6,14],[8,14]]}});
+MAPS.greatWall.h=["111111111111111", "111111111111111", "000000000000000", "440000000000044", "444444222444444", "444444222444444", "444444111444444", "000300000003000", "000200000002000", "000100000001000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000"];
 MAPS.lilyPool.h=["11111000000000111111", "11110000000000011111", "11122000000000011111", "11103300000000011111", "11100333000000000111", "11100003300000000111", "11110000330333000011", "11110000033333330011", "11100000033343330011", "11100000033333330011", "11100000000333000011", "11100000000003000011", "11100000000003300111", "11100000000000300011", "11100000000000330000", "11110000000000030000", "11110000000000032000", "11111111111111112111", "11111111111111112111", "11111111111111112111"];
 MAPS.lilyPool.v=["00000000000000000000", "00000000000000000000", "00100000000000000000", "03000000000000000100", "30000000000000000200", "00000000000000000001", "00300000000030000010", "00000000000101230000", "00100000023030300000", "00000000030000000003", "00300000000000000010", "03200000000000000000", "30000000000000000000", "00000000000000000000", "00000000000000000000", "01230000000000000000", "00000000000000000000", "00000003030000000000", "00300032000210300000", "00000121010000000000"];
 /* ADJ: adjectives for generated names */
@@ -272,7 +276,7 @@ const ROCK_MAX=7;/* on a 15x15 map */
 const ACT2_UP={lv:1,hp:2,atk:1};
 function genBattle(n,kind){
   const act=run&&run.act||1,B=actBiome(),bossFight=kind==='boss',elite=kind==='elite',town=!bossFight&&!elite&&MAPS['town_'+B.id]&&!!(run&&run.def);/* set from the node (nodeDef in 18-node-map.js) */
-  const mk=bossFight?B.bossMap:town?'town_'+B.id:pick(B.maps);let m=MAPS[mk];
+  const mk=bossFight?B.bossMap:town?pick(['town_'+B.id,...(B.townMaps||[])]):pick(B.maps);/* townMaps: more Defence maps for the region */let m=MAPS[mk];
   /* tidy the hand-made map: at most ROCK_MAX rocks (boulders ^, sandstone k, crags R).
      What's removed becomes the map's most common ground. */
   {const ROCKS=['^','k','R'],rs=[],pair={};m.map.forEach((r,y)=>[...r].forEach((ch,x)=>{if(!ROCKS.includes(ch))return;
