@@ -48,18 +48,18 @@ Object.assign(FOE,{
 /* biomeIds: the regions a run can draw (the Heart is always Act 3) */
 const biomeIds=()=>Object.keys(BIOMES).filter(b=>b!=='heart');
 /* REGIONS: n = name, noThe = don't say 'the', bg = map-screen background colour, d = description, tip = [id, title, help text],
-   maps = battle map ids (in MAPS), bossMap = the boss's map, town = [ground, cover] letters for Defend fights, townN = settlement name,
+   maps = battle map ids (in MAPS), bossMap = the boss's map, town = [ground, cover] letters for Defence fights, townN = the Defence map's name,
    pool / elitePool = enemies as [class id, weight, first floor it can appear on (default 1)]: weight is the relative chance of being picked,
      and in Act 2 every floor limit is ignored. An elite fight is led by an Elder of the first elitePool entry.
    boss: name, cls (class id), mov, s = stats in stat order [HP, Str, Mag, Skl, Spd, Lck, Def, Res], items, skill, summon, look (sprite colours). */
 const BIOMES={
   swamp:{n:'Sobek’s Mire',noThe:1,bg:'#22362c',d:'Mangrove roots and ankle-deep water. Lurkers and lamias hunt the shallows; the sand banks are solid ground.',
     tip:['swamp','Ankle-deep water','A unit that starts its turn in the water or the mangrove roots has 1 less Move. Sand is solid ground. Fliers and swamp creatures ignore this.'],
-    maps:['flats','road','bog'],bossMap:'lair',pool:[['BogLurker',3],['Lamia',3,2],['MudMonster',2,4]],elitePool:[['MudMonster',3],['Lamia',2],['BogLurker',2]],
+    maps:['flats','road','bog','lilyPool'],bossMap:'lair',pool:[['BogLurker',3],['Lamia',3,2],['MudMonster',2,4]],elitePool:[['MudMonster',3],['Lamia',2],['BogLurker',2]],
     boss:{name:'Krondis',cls:'Krondis',mov:4,s:[40,13,0,5,5,2,10,5],items:['bite'],skill:'wrath'}},
   forest:{n:'Cursed Woodland',bg:'#26302a',d:'A dead forest under a curse. The deer here have gone wrong, wolves hunt in packs, and the trees themselves are waking up.',
     tip:['woods','Cursed thickets','Cursed thickets give +10 Avoid and +1 Def, but cost 2 Move to enter. Stags are fast: keep your back line covered.'],
-    maps:['woodland','brook','clearing'],bossMap:'heart',pool:[['Wolf',2],['BlightedStag',3],['BlightedTreant',3]],elitePool:[['BlightedTreant',3],['BlightedStag',3],['Wolf',2]],
+    maps:['woodland','brook','clearing','greatBridge'],bossMap:'heart',pool:[['Wolf',2],['BlightedStag',3],['BlightedTreant',3]],elitePool:[['BlightedTreant',3],['BlightedStag',3],['Wolf',2]],
     boss:{name:'The Hollow Bear',cls:'HollowBear',mov:4,s:[38,13,0,6,5,3,8,7],items:['slam'],skill:'wrath'}},
   mountain:{n:'Volcanic Isle',bg:'#3a2420',d:'Basalt slopes cut by rivers of magma. Hell hounds run the slopes, golems block the passes, and magma sprites float over the lava.',
     tip:['lava','Magma','Magma can’t be crossed on foot. Fliers and fire creatures move over it freely.'],

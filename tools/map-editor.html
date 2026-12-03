@@ -64,7 +64,7 @@
   <div><h2>Copy into js/16-maps-battles.js</h2>
     <textarea id="out" readonly></textarea>
     <button id="copy" style="margin-top:6px">Copy</button>
-    <p class="msg">The first line replaces the map's <code>MAPS.&lt;id&gt;.h=</code> line. The second is its tile art: it replaces the map's <code>MAPS.&lt;id&gt;.v=</code> line (add it under the <code>.h=</code> line if there isn't one). The third line is only needed if you changed terrain or deploy tiles: it replaces the map's entry in <code>MAPS</code>. Edits are kept in this browser until you reset.</p>
+    <p class="msg">The first line replaces the map's <code>MAPS.&lt;id&gt;.h=</code> line. The second is its tile art: it replaces the map's <code>MAPS.&lt;id&gt;.v=</code> line (add it under the <code>.h=</code> line if there isn't one). The third line is only needed if you changed terrain or deploy tiles: it replaces the map's entry in <code>MAPS</code> (on a Defence map: its row in <code>TOWNS</code>, and a fourth line replaces its entry in <code>TOWN_AT</code>, its deploy tiles and villager). Edits are kept in this browser until you reset.</p>
   </div>
 </aside>
 <main>
@@ -80,7 +80,7 @@ const SOLID_K=['wall','cliff','boulder','sandstone','lava','water','cavewall'];
 const KCOL={void:'#0b0b10',cactus:'#5a9a3a',plain:'#7a8060',forest:'#3a5234',curse:'#6e3c82',boulder:'#6e6860',water:'#1e283c',bridge:'#8c643c',fort:'#aa966e',throne:'#c8aa3c',
   sand:'#c8a868',quicksand:'#8a6a3a',sandstone:'#9a6a40',snow:'#d8e0e8',deepsnow:'#b8c4d4',agate:'#5a8ac8',ice:'#8ac8e8',
   cave:'#5a5068',emerald:'#3aa868',ruby:'#c83a4a',sapphire:'#3a5ac8',cavewall:'#2a2236',chest:'#c89a3a',
-  grave:'#4a4656',tent:'#b89a6a',tomb:'#8a8494',floor:'#8a8478',light:'#fff2b0',carpet:'#8a2a3a',wall:'#2a2830',
+  grave:'#4a4656',tent:'#b89a6a',tomb:'#8a8494',floor:'#8a8478',light:'#fff2b0',carpet:'#8a2a3a',wall:'#8a8478',crackwall:'#6a6058',ruin:'#d8b060',flagstone:'#8a6a4a',
   shallow:'#3a6a6a',mangrove:'#3a5a2a',mud:'#4a3a2a',basalt:'#4a3a3a',lava:'#e8582a',hill:'#7a6a5a',cliff:'#3a2a2a'};
 let dslot=1,TER={},MAPS={},HSET={},VSET={},TILE_VARS={},have=new Set(),vk=null,vi=0,REG=[],cur=null,tool='height',brush=1,tbrush=null,undo=[],drag=false;
 const $=id=>document.getElementById(id);
@@ -98,27 +98,30 @@ async function load(){
   const ts=mf.match(/const TOWN_START=(\[\[.*?\]\]);/);if(ts)TOWN_START=JSON.parse(ts[1]);
   for(const m of all.matchAll(/'(.)':\{n:'([^']*)',k:'([^']*)',c:(\d+)/g))if(!TER[m[1]])TER[m[1]]={n:m[2],k:m[3],c:+m[4]};
   for(const m of mf.matchAll(/(\w+):\{n:(['"])(.*?)\2,map:(\[[^\]]*\]),start:(\[\[.*?\]\])(?:,boss:(\[\d+,\d+\]))?\}/g))MAPS[m[1]]={n:m[3],map:JSON.parse(m[4]),start:JSON.parse(m[5]),boss:m[6]&&JSON.parse(m[6])};
-  /* settlements (Defend fights) live in TOWNS as town_<region> */
+  /* Defence maps live in TOWNS as town_<region> */
   const tb=(mf.match(/const TOWNS=\{([\s\S]*?)\n\};/)||[])[1]||'';
-  for(const m of tb.matchAll(/\n  (\w+):(\[[^\]]*\])/g))MAPS['town_'+m[1]]={n:'Settlement',map:JSON.parse(m[2]),start:TOWN_START,town:m[1]};
+  for(const m of tb.matchAll(/\n  (\w+):(\[[^\]]*\])/g))MAPS['town_'+m[1]]={n:'Defence',map:JSON.parse(m[2]),start:TOWN_START,town:m[1]};
+  /* Defence maps with their own deploy tiles and a villager (TOWN_AT) */
+  const ta=(mf.match(/const TOWN_AT=\{([\s\S]*?)\n\};/)||[])[1]||'';
+  for(const m of ta.matchAll(/(\w+):\{start:(\[\[.*?\]\])(?:,villager:(\[\d+,\d+\]))?\}/g))if(MAPS['town_'+m[1]])Object.assign(MAPS['town_'+m[1]],{start:JSON.parse(m[2]),villager:m[3]&&JSON.parse(m[3])});
   for(const m of mf.matchAll(/MAPS\.(\w+)\.h=(\[[^\]]*\]);/g))HSET[m[1]]=JSON.parse(m[2]);
   for(const m of mf.matchAll(/MAPS\.(\w+)\.v=(\[[^\]]*\]);/g))VSET[m[1]]=JSON.parse(m[2]);
   /* the game's ground variants (js/08-render.js TILE_VARS), only those with a PNG */
   const tv=txt[4].match(/const TILE_VARS=(\{.*?\});/);if(tv)TILE_VARS=new Function('return '+tv[1])();
   for(const m of all.matchAll(/\n  (\w+):\{n:'([^']+)'(?:(?!\n  \w+:\{n:)[\s\S])*?maps:(\[[^\]]*\]),bossMap:'(\w+)'/g)){
     const ids=[...JSON.parse(m[3].replace(/'/g,'"')),m[4],'town_'+m[1]].filter((v,i,a)=>MAPS[v]&&a.indexOf(v)===i);if(ids.length)REG.push({id:m[1],n:m[2],ids,boss:m[4]})}
-  for(const k of new Set(Object.values(TER).map(t=>t.k)))for(const n of[k,...(TILE_VARS[k]||[])])if(have.has(n)){const im=new Image();im.onload=()=>{TEX[n]=im;if(cur)draw()};im.src='../art/tiles/'+n+'.png'}
+  for(const k of new Set(Object.values(TER).map(t=>t.k)))for(const n of[k,...(TILE_VARS[k]||[])]){const f=n==='crackwall'?'wall-cracked':n;/* the Cracked Wall's art */if(have.has(f)){const im=new Image();im.onload=()=>{TEX[n]=im;if(cur)draw()};im.src='../art/tiles/'+f+'.png'}}
   $('src').textContent=`${Object.keys(MAPS).length} maps read from the game files.`;
   $('region').innerHTML=REG.map((r,i)=>`<option value="${i}">${r.n}</option>`).join('');
   $('region').onchange=fillMaps;fillMaps();
 }
 function fillMaps(){const r=REG[$('region').value];$('map').innerHTML=r.ids.map(id=>`<option value="${id}">${MAPS[id].n}${id===r.boss?' (boss)':''}</option>`).join('');$('map').onchange=pickMap;pickMap()}
-function gameVersion(id){const m=MAPS[id];return{id,n:m.n,map:m.map.slice(),start:m.start.map(s=>s.slice()),boss:m.boss,h:(HSET[id]||m.map.map(r=>'0'.repeat(r.length))).slice(),v:(VSET[id]||autoV(m.map)).slice()}}
+function gameVersion(id){const m=MAPS[id];return{id,n:m.n,map:m.map.slice(),start:m.start.map(s=>s.slice()),boss:m.boss,villager:m.villager&&m.villager.slice(),h:(HSET[id]||m.map.map(r=>'0'.repeat(r.length))).slice(),v:(VSET[id]||autoV(m.map)).slice()}}
 /* tile art layer: 0 the main tile, n the nth variant in TILE_VARS. Maps without one get the game's hashed mix (js/08-render.js tileVariant) */
 function autoV(map){return map.map((r,y)=>[...r].map((c,x)=>{const k=(TER[c]||{}).k,all=TILE_VARS[k]||[],vs=all.filter(v=>have.has(v));if(!vs.length)return'0';
   const h=(Math.imul(x+1,73856093)^Math.imul(y+1,19349663))>>>0,i=h%(vs.length*2);return i<vs.length?String(all.indexOf(vs[i])+1):'0'}).join(''))}
 function pickMap(){const id=$('map').value;let d=null;try{d=JSON.parse(localStorage.getItem('sbmap:'+id))}catch(e){}
-  if(d&&!d.boss)d.boss=MAPS[id].boss;if(d&&!d.v)d.v=VSET[id]||autoV(d.map);cur=d||gameVersion(id);undo=[];buildPalette();draw()}
+  if(d&&!d.boss)d.boss=MAPS[id].boss;if(d&&!d.v)d.v=VSET[id]||autoV(d.map);cur=d||gameVersion(id);undo=[];buildPalette();dbtns();draw()}
 function save(){try{localStorage.setItem('sbmap:'+cur.id,JSON.stringify(cur))}catch(e){}}
 function snap(){undo.push(JSON.stringify(cur));if(undo.length>100)undo.shift()}
 
@@ -149,6 +152,7 @@ function draw(){
     if(u2.has(x+','+y)){c.strokeStyle='#ff4a4a';c.lineWidth=3;c.strokeRect(x*S+3,y*S+3,S-6,S-6)}
     else if(u1.has(x+','+y)){c.strokeStyle='#ffa03a';c.lineWidth=2;c.setLineDash([4,3]);c.strokeRect(x*S+4,y*S+4,S-8,S-8);c.setLineDash([])}}
   if(cur.boss){const[x,y]=cur.boss;c.strokeStyle='#ff5a5a';c.lineWidth=3;c.strokeRect(x*S+5,y*S+5,S-10,S-10);c.font='bold 10px system-ui';c.fillStyle='#ffb0b0';c.fillText('B',x*S+11,y*S+12)}
+  if(cur.villager){const[x,y]=cur.villager;c.strokeStyle='#5ad05a';c.lineWidth=3;c.strokeRect(x*S+5,y*S+5,S-10,S-10);c.font='bold 13px system-ui';c.fillStyle='#b8ffb0';c.fillText('V',x*S+15,y*S+25)}
   cur.start.forEach(([x,y],i)=>{c.strokeStyle='#5aaaff';c.lineWidth=3;c.strokeRect(x*S+5,y*S+5,S-10,S-10);c.font='bold 10px system-ui';c.fillStyle='#9fd0ff';c.fillText(i+1,x*S+11,y*S+12)});
   drawIso();sendLive();
   const steps=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(!solid(x,y))for(const[dx,dy]of[[1,0],[0,1]]){const nx=x+dx,ny=y+dy;if(nx<w&&ny<h&&!solid(nx,ny)&&Math.abs(hh(x,y)-hh(nx,ny))>2)steps.push(1)}
@@ -161,8 +165,8 @@ function draw(){
     `Deploy tiles: ${cur.start.length}, at height ${Math.min(...sh)}–${Math.max(...sh)}.`,
     'Rules in game: a unit steps up or down 2 levels (1 in Plate). Attacking from above: +10 Hit and +1 damage a level (max 3); bows reach 1 tile further per 2 levels.'
   ].filter(Boolean).join('<br>');
-  const town=MAPS[cur.id].town;/* a settlement's second line replaces its row in TOWNS (its deploy tiles are fixed) */
-  $('out').value=`MAPS.${cur.id}.h=[${cur.h.map(r=>JSON.stringify(r)).join(', ')}];\nMAPS.${cur.id}.v=[${cur.v.map(r=>JSON.stringify(r)).join(', ')}];\n  `+(town?`${town}:${JSON.stringify(cur.map)},`:`${cur.id}:{n:${JSON.stringify(cur.n)},map:${JSON.stringify(cur.map)},start:${JSON.stringify(cur.start)}${cur.boss?`,boss:${JSON.stringify(cur.boss)}`:''}},`);
+  const town=MAPS[cur.id].town;/* a Defence map: the third line replaces its row in TOWNS, the fourth its entry in TOWN_AT */
+  $('out').value=`MAPS.${cur.id}.h=[${cur.h.map(r=>JSON.stringify(r)).join(', ')}];\nMAPS.${cur.id}.v=[${cur.v.map(r=>JSON.stringify(r)).join(', ')}];\n  `+(town?`${town}:${JSON.stringify(cur.map)},\n  ${town}:{start:${JSON.stringify(cur.start)}${cur.villager?`,villager:${JSON.stringify(cur.villager)}`:''}},`:`${cur.id}:{n:${JSON.stringify(cur.n)},map:${JSON.stringify(cur.map)},start:${JSON.stringify(cur.start)}${cur.boss?`,boss:${JSON.stringify(cur.boss)}`:''}},`);
 }
 /* live preview: post the map to the game in the iframe (index.html?preview), at most every 120ms while painting */
 let liveT=0,liveReady=false;
@@ -196,7 +200,8 @@ function apply(e,first){const p=cell(e);if(!p)return;const[x,y]=p;
   if(tool==='height'){let v=e.button===2?hh(x,y)-1:e.shiftKey?hh(x,y)+1:brush;if(!first&&(e.button===2||e.shiftKey))return;v=Math.max(0,Math.min(6,v));if(v===hh(x,y))return;setStr(cur.h,x,y,String(v))}
   else if(tool==='terrain'){if(ch(x,y)===tbrush)return;setStr(cur.map,x,y,tbrush);setStr(cur.v,x,y,'0');buildPalette()}
   else if(tool==='variant'){if(!vk||(TER[ch(x,y)]||{}).k!==vk||+cur.v[y][x]===vi)return;setStr(cur.v,x,y,String(vi))}
-  else if(tool==='deploy'){if(!first||MAPS[cur.id].town)return;const S0=cur.start,i=S0.findIndex(s=>s[0]===x&&s[1]===y);
+  else if(tool==='deploy'&&dslot==='V'){if(!first||!MAPS[cur.id].town||solid(x,y))return;cur.villager=e.button===2?null:[x,y]}
+  else if(tool==='deploy'){if(!first)return;const S0=cur.start,i=S0.findIndex(s=>s[0]===x&&s[1]===y);
     /* right-click: remove that tile (the numbers after it move down one). Otherwise put unit dslot here: an empty tile takes it (a number past the
        end becomes the next one), a numbered tile swaps with it; then the brush moves on to the next number */
     if(e.button===2){if(i<0)return;S0.splice(i,1)}
@@ -209,7 +214,7 @@ $('grid').addEventListener('mousemove',e=>{if(drag)apply(e,false)});
 addEventListener('mouseup',()=>drag=false);
 document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{tool=b.dataset.tool;document.querySelectorAll('[data-tool]').forEach(o=>o.classList.toggle('on',o===b));
   $('heightTools').hidden=tool!=='height';$('terrainTools').hidden=tool!=='terrain';$('variantTools').hidden=tool!=='variant';$('deployTools').hidden=tool!=='deploy'});
-function dbtns(){$('dbtns').innerHTML=[1,2,3,4,5,6].map(v=>`<button class="hb${v===dslot?' on':''}" data-d="${v}">${v}</button>`).join('');$('dbtns').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{dslot=+b.dataset.d;dbtns()})}dbtns();
+function dbtns(){$('dbtns').innerHTML=[1,2,3,4,5,6].map(v=>`<button class="hb${v===dslot?' on':''}" data-d="${v}">${v}</button>`).join('')+(cur&&MAPS[cur.id].town?`<button class="hb${dslot==='V'?' on':''}" data-d="V" title="The villager to protect (Defence maps). Right-click removes them">V</button>`:'');$('dbtns').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{dslot=b.dataset.d==='V'?'V':+b.dataset.d;dbtns()})}dbtns();
 function hbtns(){$('hbtns').innerHTML=[0,1,2,3,4,5,6].map(v=>`<button class="hb${v===brush?' on':''}" data-h="${v}">${v}</button>`).join('');$('hbtns').querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{brush=+b.dataset.h;hbtns()})}hbtns();
 addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA')return;if(/^[0-6]$/.test(e.key)){if(tool==='deploy'){if(e.key!=='0'){dslot=+e.key;dbtns()}}else{brush=+e.key;hbtns()}}if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();$('undo').click()}});
 $('undo').onclick=()=>{if(!undo.length)return;cur=JSON.parse(undo.pop());save();draw()};

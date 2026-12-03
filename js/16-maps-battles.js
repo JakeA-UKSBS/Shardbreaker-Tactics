@@ -1,4 +1,4 @@
-/* Desert, snow and cavern regions, music, battle maps, settlements and genBattle() */
+/* Desert, snow and cavern regions, music, battle maps, Defence maps and genBattle() */
 /* ---- new regions: Sandstone Desert, Frostveil Reaches, Gemstone Caverns ---- */
 /* fields: see the CLASSES key in 01-data.js */
 Object.assign(CLS,{
@@ -12,7 +12,11 @@ Object.assign(CLS,{
   /* the Yeti keeps the golem body for rules, its art is Rhi's art/bosses/yeti.png */
   IceGolem:{n:'Ice Golem',w:['heavy'],body:'vest',mov:4,wade:true,crit:5},
   Yeti:{n:'Yeti',w:['heavy'],body:'golem',mov:4,wade:true},
-  Sage:{n:'Sage',w:['art'],body:'robe',mov:0}
+  Sage:{n:'Sage',w:['art'],body:'robe',mov:0},
+  /* a Cracked Wall (X tile): an object anyone can attack (team 'o', see wallUnits); when it breaks the tile turns to rubble */
+  CrackedWall:{n:'Cracked Wall',w:[],body:'wall',mov:0},
+  /* the villager you protect in some Defence fights (team 'g'): stays put, can't fight back; lose the fight if they fall */
+  Villager:{n:'Villager',w:[],body:'robe',mov:0}
 });
 /* elemental resistances (half damage): the monsters 5e would call immune */
 for(const[k,e]of Object.entries({HellHound:'fire',MagmaDragon:'fire',MagmaSprite:'fire',BoulderGolem:'fire',FrostWolf:'ice',FrostWorm:'ice',Yeti:'ice'}))if(CLS[k])CLS[k].res=e;
@@ -21,6 +25,8 @@ IT.crystalBall={n:'Crystal Ball',t:'item',kind:'orb',uses:1,key:'crystalBall'};
 IT.crystalShards={n:'Crystal Shards',t:'art',kind:'talisman',el:'earth',mt:7,hit:80,crit:10,r:[1,2],uses:99,mag:true,key:'crystalShards'};
 /* fields: see the ENEMY STATS key in 01-data.js (b/g order: HP, Str, Mag, Skl, Spd, Lck, Def, Res) */
 Object.assign(FOE,{
+  CrackedWall:{b:[20,0,0,0,0,0,3,0],g:[0,0,0,0,0,0,0,0],items:[]},
+  Villager:{b:[24,0,0,0,3,0,4,4],g:[0,0,0,0,0,0,0,0],items:[]},
   SandWorm:{b:[20,6,0,4,4,1,4,1],g:[.7,.4,0,.3,.25,.1,.2,.05],items:['bite']},
   SandstoneGolem:{b:[24,7,0,2,2,0,9,1],g:[.8,.4,0,.2,.1,0,.35,.05],items:['slam']},
   FrostWolf:{b:[16,5,0,4,7,1,2,2],g:[.55,.35,0,.3,.45,.1,.15,.15],items:['fangs']},
@@ -40,26 +46,31 @@ Object.assign(TER,{
   'e':{n:'Emerald Cluster',k:'emerald',c:2,av:10,df:2},'u':{n:'Ruby Cluster',k:'ruby',c:2,av:10,df:2},'p':{n:'Sapphire Cluster',k:'sapphire',c:2,av:10,df:2},
   /* the Heart of the Blight: scorched ground with glowing gem veins, blighted gem clusters and crystal spires */
   'S':{n:'Scorched Ground',k:'scorch',c:1,av:0,df:0},'G':{n:'Blighted Emerald',k:'bgem-g',c:2,av:10,df:2},'U':{n:'Blighted Ruby',k:'bgem-r',c:2,av:10,df:2},
-  'P':{n:'Blighted Sapphire',k:'bgem-b',c:2,av:10,df:2},'Y':{n:'Blighted Amethyst',k:'bgem-v',c:2,av:10,df:2},'K':{n:'Crystal Spire',k:'spire',c:99,av:0,df:0}
+  'P':{n:'Blighted Sapphire',k:'bgem-b',c:2,av:10,df:2},'Y':{n:'Blighted Amethyst',k:'bgem-v',c:2,av:10,df:2},'K':{n:'Crystal Spire',k:'spire',c:99,av:0,df:0},
+  /* forts and ruins: stone walls (W) and sandstone ruins (Q) stand 2 levels up and block everything, fliers too; a Cracked Wall (X)
+     is the same but can be broken (it holds a CrackedWall object with HP: break it and the tile becomes Rubble); Flagstones (F) are a fort's floor */
+  'W':{n:'Stone Wall',k:'wall',c:99,av:0,df:0},'X':{n:'Cracked Wall',k:'crackwall',c:99,av:0,df:0},'Q':{n:'Sandstone Ruin',k:'ruin',c:99,av:0,df:0},
+  'F':{n:'Flagstones',k:'flagstone',c:1,av:0,df:0}
 });
 texStyle.textContent+=['sandstone','quicksand','snow','deepsnow','agate','ice','cave','cavewall','emerald','ruby','sapphire','scorch','bgem-g','bgem-r','bgem-b','bgem-v','spire'].map(k=>`.t-${k}{background:url(${bioTile2(k)}) 0 0/100% 100%}`).join('');
+texStyle.textContent+=['wall','ruin','flagstone'].map(k=>`.t-${k}{background:url(${bioTile2(k)}) 0 0/100% 100%}`).join('')+`.t-crackwall{background:url(${bioTile2('wall-cracked')}) 0 0/100% 100%}`;
 texStyle.textContent+=`.tile.frz{background:url(${bioTile2('ice')}) 0 0/100% 100% !important}`;/* water frozen by an ice ability */
 /* fields: see the REGIONS key in 15-regions-monsters.js */
 Object.assign(BIOMES,{
-  desert:{n:'Sandstone Desert',bg:'#4a3a24',town:['n','k'],townN:'Oasis Town',d:'Dunes and sandstone ruins under a white sun. Sand worms hunt beneath the dunes, and the quicksand swallows the careless.',
+  desert:{n:'Sandstone Desert',bg:'#4a3a24',town:['n','k'],townN:'Fallen Colossus',d:'Dunes and sandstone ruins under a white sun. Sand worms hunt beneath the dunes, and the quicksand swallows the careless.',
     tip:['desert','Quicksand','A unit that starts its turn in quicksand has 1 less Move. Sandstone rocks block the way.'],
     maps:['dunes','oasis','canyon'],bossMap:'sunTemple',pool:[['SandWorm',4],['SandstoneGolem',2,4]],elitePool:[['SandstoneGolem',3],['SandWorm',2]],
     boss:{name:'The Pyrite Colossus',cls:'PyriteColossus',mov:3,s:[42,13,0,5,3,2,12,7],items:['slam'],skill:'steadfast'}},
   snow:{n:'Frostveil Reaches',bg:'#2a3a4e',town:['o','a'],townN:'Hill Village',d:'Snowfields studded with blue agate. Frost wolves hunt the drifts, and ice worms tunnel beneath them.',
     tip:['snow','Deep snow','A unit that starts its turn in deep snow has 1 less Move (snow creatures ignore it). Frozen lakes give −10 Avoid; blue agate gives +10 Avoid and +2 Def.'],
-    maps:['tundra','frozenLake','agateField'],bossMap:'agateSpire',pool:[['FrostWolf',4],['FrostWorm',2,4],['IceGolem',2,5]],elitePool:[['FrostWorm',3],['IceGolem',2],['FrostWolf',2]],
+    maps:['tundra','frozenLake','agateField','frostBridge'],bossMap:'agateSpire',pool:[['FrostWolf',4],['FrostWorm',2,4],['IceGolem',2,5]],elitePool:[['FrostWorm',3],['IceGolem',2],['FrostWolf',2]],
     boss:{name:'The Yeti',cls:'Yeti',mov:4,s:[42,13,0,6,5,2,9,8],items:['slam'],skill:'wrath'}},
   cavern:{n:'Gemstone Caverns',bg:'#2a2436',town:['c','e'],townN:'Miners’ Camp',d:'Caves glittering with emerald, ruby and sapphire, and golems made of the gems themselves.',
     tip:['cavern','Gem clusters','Gem clusters give +10 Avoid and +2 Def. The cave walls can’t be crossed.'],
     maps:['geode','mineshaft','glitter'],bossMap:'amethystHollow',pool:[['CaveBat',4],['GemGolem',3,2]],elitePool:[['GemGolem',3],['CaveBat',2]],
     boss:{name:'Amethyra, the Amethyst Turtle',cls:'AmethystTurtle',s:[46,11,8,5,2,3,14,11],items:['slam','crystalShards'],skill:'steadfast'}}
 });
-Object.assign(BIOMES.swamp,{town:['n','v'],townN:'Stilt Village'});Object.assign(BIOMES.forest,{town:['.','f'],townN:'Woodcutters’ Hamlet'});Object.assign(BIOMES.mountain,{town:['b','m'],townN:'Smelters’ Camp'});
+Object.assign(BIOMES.swamp,{town:['n','v'],townN:'Stilt Village'});Object.assign(BIOMES.forest,{town:['.','f'],townN:'Ruined Fort'});Object.assign(BIOMES.mountain,{town:['b','m'],townN:'Smelters’ Camp'});
 for(const k in BIOMES)BIOMES[k].id=k;
 /* region name with its article: 'the Cursed Woodland', 'The Labyrinth', 'Sobek’s Mire' */
 const theN=B=>B.noThe||/^The /.test(B.n)?B.n:'the '+B.n,TheN=B=>{const t=theN(B);return t[0].toUpperCase()+t.slice(1)};
@@ -104,7 +115,7 @@ Object.assign(MAPS,{
 });
 Object.assign(MAPS,{
   dunes:{n:"Shifting Dunes",map:["kknfffzzznnnnnw","kknfffzzznnnnnw","kknnnnzzznnwwwk","wwwzzznnnnnnnnn","wwwzzznnnnnnnnn","nnwwwwnnnnnnnnn","nnzzzwwwnfffzzz","nnzzzwwwnfffzzz","nnnnnnnnnnnfzzz","nnnnnnnnnnnnzzn","nnnnnnnnnnnnzzn","nnnnnnnnnkknzzn","kknnnnnnnnnnnnn","kknnnnnnnnnnnnn","kknnnnnnnnnnnnn"],start:[[6,14],[7,14],[5,14],[8,14],[6,13],[7,13]]},
-  oasis:{n:"Oasis",map:["nnnnnnwwwnnnnnn","nnnnnnwwwnnnnnn","nnnnnwwwwwwnnnn","kknnnnwwwnnnnnk","kknnnnwwwnnnnnk","nnnnnnnnnnnnnnn","zzznnnkknnnzzzn","zzznnnkknnnzzzn","zzznnnnnnnnzzzn","nnnnnnnnnnnnnnn","nnnnnnnnnnnnnnn","nnknnnnnnnnnkkn","nnnnnnnnnnnnnnn","nnnnnnnnnnnnnnn","nnnnnnnnnnnnnnn"],start:[[6,14],[7,14],[5,14],[8,14],[6,13],[7,13]]},
+  oasis:{n:"Oasis",map:["nnnnnnnwwnnnnnn","nnCnnnnwwnnnnnn","nnnnwwwwwwwwnnn","nnnwwwwwwwwwwnn","nnnwwwwwwwwwwwn","nnnwwwwnnwwwwwn","knnwwwnnnnwwwnn","nnnnwwnnnnnwwnn","nnnwwwnnnnnwwwn","nnnwwwwnnnwwwwn","nnnnwwnnnnnwwnC","nCnnwwnnnnnnwwn","nnnnwwnnnnnnwwn","nnnn==nnnnnnwwn","nnnnwwnnnnnnwwn"],start:[[8,14],[9,14],[7,14],[10,14],[8,13],[9,13]]},
   canyon:{n:"Sandstone Canyon",map:["nnnnnnzzznnnnnn","nnnnnnzzznnnnnn","nnnkknnnnnnknnn","nnnkknnnnnnknnn","nnnkknnnnnnknnn","nnnnnnnnnnnnnnn","zzznnnkkknnnzzz","zzznnnkkknnnzzz","nnnnnnkkknnnnnn","nnknnnnnnnnnkkn","nnknnnnnnnnnkkn","nnnnnnnnnnnnnnn","nnnnnnnnnnnnnnn","nnnnnnnnnnnnnnn","nnnnnnnnnnnnnnn"],start:[[6,14],[7,14],[5,14],[8,14],[6,13],[7,13]]},
   sunTemple:{n:"Temple of the Sun",map:["kknnnnnnnnnnnnk","kknnnnnnnnnnnnk","nnnnnnnnnnnnnnn","nnknnnnnnnnnkkn","nnknnnnnnnnnkkn","nnnnnnzzznnnnnn","nnnnnnzzznnnnnn","nnnnnnzzznnnnnn","kknnnnnnnnnnnnk","nnnnnknnnkknnnn","nnnnnknnnkknnnn","nnnnnnnnnnnnnnn","nnnnnnnnnnnnnnn","nnnnnnnnnnnnnnn","nnnnnnnnnnnnnnn"],start:[[6,14],[7,14],[5,14],[8,14],[6,13],[7,13]],boss:[7,0]},
   tundra:{n:"Open Tundra",map:["oojjjooooooojjj","oojjjooooooojjj","oojjjoooaoooooo","ooooo^^^ooooooo","ooooo^^^ooooooo","aaoooooojjjoooo","ooo^^ojjjjjoooo","ooo^^ojjjjjoooo","ooooooooooooooo","oojjjoooa^^ooo^","oojjjoooa^^ooo^","ooooooooooojjjo","ooooooooooooooo","ooooooooooooooo","ooooooooooooooo"],start:[[6,14],[7,14],[5,14],[8,14],[6,13],[7,13]]},
@@ -124,7 +135,7 @@ MAPS.clearing.h=["111111111111111", "111111111111111", "111111222221111", "11111
 MAPS.heart.h=["222113333331222", "222113333331222", "222113333331222", "111112222221111", "111112222221111", "000001111110000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000"];
 /* Sandstone Desert */
 MAPS.dunes.h=["111110000111111", "111110000111111", "111111000111111", "111222000001111", "111222000001111", "111111000001114", "220000000000223", "220000000000223", "111000000000223", "000001110001111", "000001110001111", "111112222221111", "222223333332222", "222223333332222", "222223333332222"];
-MAPS.oasis.h=["222110000001222", "222110000001222", "221000000000112", "221000000000112", "221000000000112", "111000000000111", "000000000000001", "000000000000001", "000000000000001", "110000000000001", "110000000000001", "111000000000111", "000000000000000", "000000000000000", "000000000000000"];
+MAPS.oasis.h=["555555544555555", "555555544555555", "444433333333444", "444333333333344", "444333333333334", "444333344333334", "444333444433344", "333211333331133", "333111333331113", "222111122211112", "222211222221122", "222211222222112", "111100111111001", "111111111111001", "111100111111001"];
 MAPS.canyon.h=["333221000112333", "333221000112333", "333331000113333", "333331000113333", "333331000113333", "333221000112333", "000110000001000", "000110000001000", "110000000000001", "111000000000111", "111000000000111", "000000000000000", "000000000000000", "000000000000000", "000000000000000"];
 MAPS.sunTemple.h=["112334444443221", "112334444443221", "112333444333221", "112223333332221", "112223333332221", "001112000221110", "000111000111000", "000111000111000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000"];
 /* Frostveil Reaches */
@@ -147,32 +158,53 @@ MAPS.fields.h=["222220002223333", "222220002223333", "222221000222223", "1111111
 MAPS.caldera.h=["333333000333333", "333333000333333", "333330000003333", "222220000002222", "222220000002222", "222222000222222", "111111111111111", "111111111111111", "001111111111110", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000"];
 MAPS.ridge.h=["111111111111111", "111111111111111", "111111111111111", "000220000000000", "000220000000000", "000222000000111", "000000000000001", "000000000000001", "001111111111221", "111222222222111", "111222222222111", "222333333333222", "333334444443333", "333334444443333", "333444444444333"];
 MAPS.crater.h=["000334444443000", "000334444443000", "002333333333220", "112222222222221", "112222222222221", "111111000111111", "111110000001111", "111110000001111", "111111000111111", "001111111111110", "001111111111110", "000000000000000", "000000000000000", "000000000000000", "000000000000000"];
-/* settlements for Defend fights: one hand-made map per region, in its own terrain. Enemies arrive along the top two
-   rows; you start along the bottom (TOWN_START). All maps are 15x15 (scaled up from the old 10x10 ones, Nov 2026). */
-/* where you deploy in every settlement */
+/* Defence fights: one hand-made map per region (town_<region>), in its own terrain. You start along the bottom (TOWN_START)
+   unless TOWN_AT gives the map its own deploy tiles; waves come in from the edges furthest from you. All 15x15. */
+/* where you deploy, unless TOWN_AT says otherwise */
 const TOWN_START=[[6,14],[7,14],[5,14],[8,14],[6,13],[7,13]];
 const TOWNS={
   swamp:["ssssssnnnssssss","ssssssnnnssssss","ssvsssnnnsssvvs","sssnnnnnnnnnsss","sssnnnnnnnnnsss","wwsnnvnnnvvnssw","wwsnnnnnnnnnssw","wwsnnnnnnnnnssw","sssnnnnnnnnnsss","ssnvvnnnnnnvnns","ssnvvnnnnnnvnns","sssnnnnnnnnnsss","sssnnnnnnnnnsss","sssnnnnnnnnnsss","sssssnnnnnnssss"],
-  desert:["nnnnnnnnnnnnnnn","nnnnnnnnnnnnnnn","nnknnnnnnnnnkkn","nnnnnnzzznnnnnn","nnnnnnzzznnnnnn","kknnnnnnnnnnnnk","nnnnnnwwwnnnnnn","nnnnnnwwwnnnnnn","nnnnnnwwwnnnnnn","kknnnnnnnnnnnnk","kknnnnnnnnnnnnk","nnnnnnnnnnnnnnn","nnnnnnnnnnnnnnn","nnnnnnnnnnnnnnn","nnnnnnnnnnnnnnn"],
-  forest:["...............","...............","..f.........ff.",".....^...^^....",".....^...^^....","ff...y...yy...f","...............","...............","..f.........ff.","^^............^","^^............^","...yy......y...","...............","...............","..............."],
+  desert:["knnnnnnnnnnnnnk","nnnnnnnQQnnnnnn","nnnQQnnnnnnnQnn","nnnQQnnnnnnnnQn","nQnnnnnnnnnnnQn","nnnnnnnnnnnnnQn","nnnnnnnnnnnnnQn","nQnnnnnnnnnnnnn","nQnnnnnnnnnnnnn","nnnnnnnnnnnnnQn","nnQnnnnnnnnnnnn","nnnQnnnnnnnQnnn","nnnnnQnQnnQnnnn","nnnnnnnnnnnnnnn","knnnnnnnnnnnnnk"],
+  forest:["f.....y.....f..",".WWWWWWWWWWWWW.",".WFFFFFFFFFFFW.",".WFFWWWWWWWFFW.",".WFFWFFFFFWFFW.",".XFFWFFFFFWFFX.",".WFFWWXFXWWFFW.",".WFFFFFFFFFFFW.",".WFFFFFFFFFFFW.",".WFFWFFFFFWFFW.",".WFFFFFFFFFFFW.",".WWWFFWWWFFWWW.","..y.........f..","f.....y........","..f.......y...f"],
   mountain:["bbbbbbbbbbbbbbb","bbbbbbbbbbbbbbb","bbmbbbbbbbbbmmb","bbbbbRbbbRRbbbb","bbbbbRbbbRRbbbb","llbbbbbbbbbbbbl","bbbbbbmmmbbbbbb","bbbbbbmmmbbbbbb","bbbbbbbbbbbbbbb","RRbbbbbbbbbbbbR","RRbbbbbbbbbbbbR","bbbmmbbbbbbmbbb","bbbbbbbbbbbbbbb","bbbbbbbbbbbbbbb","bbbbbbbbbbbbbbb"],
   snow:["ooooooooooooooo","ooooooooooooooo","ooaooojjjoooaao","ooooo^ooo^^oooo","ooooo^ooo^^oooo","jjooooooooooooj","ooooooiiioooooo","ooooooiiioooooo","ooooooooooooooo","^^oooooooooooo^","^^oooooooooooo^","oooaaooooooaooo","ooooooooooooooo","ooooooooooooooo","ooooooooooooooo"],
   cavern:["ccccccccccccccc","ccccccccccccccc","ccecccccccccccu","cccccxcccxxcccc","cccccxcccxxcccc","ppccccccccccccp","cccccceeccccccc","cccccceeccccccc","ccccccccccccccc","xxccccccccccccx","xxccccccccccccx","cccuucccccceccc","ccccccccccccccc","ccccccccccccccc","ccccccccccccccc"]
 };
-for(const k in TOWNS)if(BIOMES[k])MAPS['town_'+k]={n:BIOMES[k].townN,map:TOWNS[k],start:TOWN_START};
-/* settlement height maps (made from the old generated ones, so they look the same; edit them with tools/map-editor.html) */
+/* Defence maps with their own deploy tiles (start) and a villager to protect (villager: [x, y]; lose if they fall) */
+const TOWN_AT={
+  desert:{start:[[7,7],[6,7],[8,7],[7,6],[7,8],[6,8]]},/* the Fallen Colossus: in the middle of the ring of ruins */
+  forest:{start:[[7,8],[6,8],[8,8],[7,9],[6,9],[8,9]],villager:[7,4]}/* the Ruined Fort: in the courtyard, the villager in the inner hall */
+};
+for(const k in TOWNS)if(BIOMES[k])MAPS['town_'+k]={n:BIOMES[k].townN,map:TOWNS[k],start:TOWN_START,...TOWN_AT[k]};
+/* Defence map height maps (made from the old generated ones, so they look the same; edit them with tools/map-editor.html) */
 MAPS.town_swamp.h=["000000111000000", "000000111000000", "001000111000110", "000111111111000", "000111111111000", "000111111111000", "000111001111000", "000111001111000", "000111111111000", "001111001111110", "001111001111110", "000111111111000", "000000000000000", "000000000000000", "000000000000000"];
-MAPS.town_desert.h=["112333222221222", "112333222221222", "113332111111333", "222221000111223", "222221000111223", "222222111111223", "222221000112222", "222221000112222", "222221000112222", "222110001112222", "222110001112222", "111000001111111", "000000000000000", "000000000000000", "000000000000000"];
-MAPS.town_forest.h=["222222222222222", "222222222222222", "222222222222222", "222222222221112", "222222222221112", "222222222221112", "222222222111111", "222222222111111", "222111111111111", "221111111111111", "221111111111111", "111111111111001", "000000000000000", "000000000000000", "000000000000000"];
+MAPS.town_desert.h=["221111111111122", "211111111111112", "111111111111111", "111111111111111", "111111111111111", "111111111111111", "111111111111111", "111111111111111", "111111111111111", "111111111111111", "111111111111111", "111111111111111", "111111111111111", "211111111111112", "221111111111122"];
+MAPS.town_forest.h=["000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000"];
 MAPS.town_mountain.h=["334443223444443", "334443223444443", "223333333334332", "112333332333221", "112333332333221", "001222222222110", "112111111222221", "112111111222221", "222221111222222", "222221111222222", "222221111222222", "111111111111111", "000000000000000", "000000000000000", "000000000000000"];
 MAPS.town_snow.h=["444444444444333", "444444444444333", "333334333443333", "333334222443333", "333334222443333", "222332111223333", "222221000112332", "222221000112332", "111222111222332", "111111111222222", "111111111222222", "000111111111111", "000000000000000", "000000000000000", "000000000000000"];
 MAPS.town_cavern.h=["222222222222222", "222222222222222", "222222222222222", "111112222221112", "111112222221112", "111112222221111", "111111222221111", "111111222221111", "111111111111111", "111111111111111", "111111111111111", "111111111000000", "000000000000000", "000000000000000", "000000000000000"];
+/* great bridges (Cursed Woodland, Frostveil Reaches): a wide bridge from the far ledge over deep water; two islets only fliers reach */
+Object.assign(MAPS,{
+  greatBridge:{n:"Great Bridge",map:["..f........y...","....y........f.","f.........f....",".....w...ww...y",".y..ww...www...","...www===www...","..wwww===wwww..","wwwwww===wwwwww","ww..ww===ww..ww","ww.fww===wwf.ww","wwwwww===wwwwww","..wwww===wwww..","......===...y..","f..............","..............f"],start:[[7,13],[6,13],[8,13],[7,14],[6,14],[8,14]]},
+  frostBridge:{n:"Frozen Span",map:["ooaoooooooojooo","oooojooooooooao","aoooooooooaoooo","ooooowooowwoooj","ojoowwooowwwooo","ooowww===wwwooo","oowwww===wwwwoo","wwwwww===wwwwww","wwooww===wwooww","wwoaww===wwaoww","wwwwww===wwwwww","oowwww===wwwwoo","oooooo===ooojoo","aoooooooooooooo","ooooooooooooooa"],start:[[7,13],[6,13],[8,13],[7,14],[6,14],[8,14]]},
+  /* Sobek's Mire, 20x20: a lily-pad pool ringed by mangroves, an island in the middle and a broken boardwalk */
+  lilyPool:{n:"Lily Pool",map:["nvvnnsssssssssnvnvvv","vvvnsssssssssssnvvvn","vvn==ssssssssssvvvnv","vnvs==sssssssssvvnvv","nvvss===sssssssssnvv","vvvssss==ssssssssnvn","vvnnssss==snnnssssnv","vnnnsssss=nnvnnnssvv","nvnssssssnnvnvnnssvv","vvnssssssnnnvnnnssvn","vvnssssssssnnnssssnv","vnnssssssssss=ssssvv","nvnssssssssss==ssnvv","vvnsssssssssss=sssvn","vvnsssssssssss==ssss","vnnnsssssssssss=ssss","nvnnsssssssssss==sss","vvvnvvnnnnnnnvvn=vvn","vvnvvvnnnnnnnvnv=vnv","vnvvvnnnnnnnnnvv=nvv"],start:[[9,18],[10,18],[8,18],[9,19],[10,19],[8,19]]}
+});
+MAPS.greatBridge.h=["444444444444444", "444444444444444", "444444444444444", "444440444004444", "444400444000444", "444000333000444", "440000333000044", "000000333000000", "002200333002200", "002200333002200", "000000333000000", "330000333000033", "333333333333333", "333333333333333", "333333333333333"];
+MAPS.frostBridge.h=["444444444444444", "444444444444444", "444444444444444", "444440444004444", "444400444000444", "444000333000444", "440000333000044", "000000333000000", "002200333002200", "002200333002200", "000000333000000", "330000333000033", "333333333333333", "333333333333333", "333333333333333"];
+MAPS.lilyPool.h=["11111000000000111111", "11110000000000011111", "11111000000000011111", "11101100000000011111", "11100111000000000111", "11100001100000000111", "11110000110111000011", "11110000011111110011", "11100000011111110011", "11100000011111110011", "11100000000111000011", "11100000000001000011", "11100000000001100111", "11100000000000100011", "11100000000000110000", "11110000000000010000", "11110000000000011000", "11111111111111111111", "11111111111111111111", "11111111111111111111"];
 /* ADJ: adjectives for generated names */
 const ADJ=['Howling','Silent','Broken','Ashen','Bitter','Hollow','Moonlit','Drowned'];
 function spawnTiles(m){
   const out=[];for(let y=0;y<m.map.length;y++)for(let x=0;x<m.map[0].length;x++){const t=TER[m.map[y][x]];if(t.c>=99)continue;const d=Math.min(...m.start.map(([sx,sy])=>Math.abs(sx-x)+Math.abs(sy-y)));if(d>=6)out.push({x,y,d})}
   return shuffle(out);
 }
+/* a Cracked Wall object on every X tile: 20 HP, Def 3, anyone can attack it. Team 'o': it never acts or counters, gives no EXP */
+function wallUnits(map){const out=[];map.forEach((r,y)=>[...r].forEach((c,x)=>{if(c!=='X')return;const u=foe('CrackedWall',1,x,y);u.id='wall'+x+'_'+y;u.team='o';u.wall=1;u.mov=0;out.push(u)}));return out}
+/* a broken Cracked Wall turns its tile to Rubble (called by render) */
+function breakWalls(){if(!state||!BATTLE||!BATTLE.walls)return;let hit=0;
+  MAP.forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='X'&&!state.units.some(u=>u.wall&&u.hp>0&&u.x===x&&u.y===y)){MAP[y]=MAP[y].slice(0,x)+'m'+MAP[y].slice(x+1);hit=1}}));
+  if(hit){BATTLE.map=MAP;sfx('broke');buildBoard()}}
 function actBiome(){const a=run&&run.act||1;if(a>=3)return BIOMES.heart;
   return BIOMES[run&&run.biomes&&run.biomes[a-1]]||BIOMES.forest}
 /* bosses lumber: they move, but only a couple of tiles a turn */
@@ -204,10 +236,11 @@ function genBattle(n,kind){
   while(list.length<count){const c=roll();list.push(c);if(c==='Wolf'&&list.length<count&&rand()<.6)list.push('Wolf')}
   const bossName=B.boss.name,turns=town?ri(5,6):0;
   const goal=bossFight?'boss':town?'defend':'rout';
-  const def={biome:B.id,title:bossFight?(B.boss&&B.boss.name||'Boss Battle'):town?'Defend the Settlement':elite?'Elite Battle':'Battle',/* no map names in titles; bosses go by their own name */goal,turns,map:m.map,h:m.h,v:m.v,start:m.start,gifts:{},
-    intro:bossFight&&B.boss.intro?B.boss.intro:bossFight?`${bossName} waits for you in the ${m.n}. Defeat it to clear ${theN(B)}.`:town?`Crystallised beasts are closing on the ${m.n.toLowerCase()}. Hold them off for ${turns} turns.`:elite?`A pack led by something old and strong holds the ${m.n.toLowerCase()}. Rout them all.`:''};/* ordinary fights: no intro line, the goal says it */
+  const def={biome:B.id,villager:town&&!!m.villager,walls:m.map.some(r=>r.includes('X')),title:bossFight?(B.boss&&B.boss.name||'Boss Battle'):town?'Defence':elite?'Elite Battle':'Battle',/* no map names in titles; bosses go by their own name */goal,turns,map:m.map,h:m.h,v:m.v,start:m.start,gifts:{},
+    intro:bossFight&&B.boss.intro?B.boss.intro:bossFight?`${bossName} waits for you in the ${m.n}. Defeat it to clear ${theN(B)}.`:town?`Crystallised beasts are closing on the ${m.n.toLowerCase()}. Hold them off for ${turns} turns`+(m.villager?', and keep the villager alive.':'.'):elite?`A pack led by something old and strong holds the ${m.n.toLowerCase()}. Rout them all.`:''};/* ordinary fights: no intro line, the goal says it */
   /* drops: 12% of enemies carry something, at most one weapon a battle, and never a weapon the squad already has */
-  def.foes=()=>{const tiles=spawnTiles(m),out=[];let wDrop=0;
+  def.foes=()=>{const H=m.map.length,Wd=m.map[0].length,edge=t=>t.x<=1||t.x>=Wd-2||t.y<=1||t.y>=H-2;/* a Defence fight's first foes come in from the edges, not from inside the fort */
+    const tiles=town?spawnTiles(m).filter(edge):spawnTiles(m),out=[];let wDrop=0;
     list.forEach((c,i)=>{const lv=Math.max(1,lvBase+(rand()<.3?1:0)-(c==='Wolf'?1:0)+(elite?2:0)+(act===2?ACT2_UP.lv:0)),u=mkMon(c,lv),t=tiles[i%tiles.length];u.x=t.x;u.y=t.y;
       if(act===2){u.maxhp+=ACT2_UP.hp;u.hp+=ACT2_UP.hp;if(u.str)u.str+=ACT2_UP.atk;if(u.mag)u.mag+=ACT2_UP.atk}
       if(elite&&i===0){u.name='Elder '+u.name;u.boss=true;const eb=A(2)?2:1;ST.forEach(k=>{if(k==='hp'){u.maxhp+=6*eb;u.hp+=6*eb}else u[k]+=2*eb});u.skill=u.skill||pick(['wrath','steadfast','swiftstrike','bulwark'])}
@@ -228,13 +261,16 @@ function genBattle(n,kind){
           if(best){const u=mkMon(k,1);u.x=best.x;u.y=best.y;u.crystal=1;tk.add(key(best.x,best.y));out.push(u)}})}
     }
     if(A(5))out.forEach(u=>{if(!u.skill)u.skill=pick(['wrath','steadfast','swiftstrike','bulwark','focus'])});
+    out.push(...wallUnits(m.map));
+    if(town&&m.villager){const v=foe('Villager',1,...m.villager);v.id='villager';v.team='g';v.villager=1;out.push(v)}
     return out};
   /* reinforcements are plain data so they survive a save: {turn:[{c,lv,x,y,ifBoss}]} */
   const W={};
-  /* defend maps: waves come in from a few entry points (3 of: top-left, top, top-right, left side, right side), never the cast's side */
-  if(town){const H=m.map.length,Wd=m.map[0].length,mid=Math.floor(Wd/2),sy=Math.floor(H/3);
-    const anchors=[[0,0],[mid,0],[Wd-1,0],[0,sy],[Wd-1,sy]];
-    const zones=shuffle(anchors.map(([ax,ay])=>{const z=[];for(let y=0;y<H/2;y++)for(let x=0;x<Wd;x++)if((x<=1||x>=Wd-2||y<=1)&&Math.abs(x-ax)+Math.abs(y-ay)<=2&&TER[m.map[y][x]].c<99)z.push({x,y});return shuffle(z)}).filter(z=>z.length)).slice(0,3);
+  /* defence maps: waves come in from 3 entry points on the map's edges (corners and the middle of each side), only those at least
+     6 tiles from every deploy tile: from the top and sides when you start at the bottom, from all round when you start in the middle */
+  if(town){const H=m.map.length,Wd=m.map[0].length,mx=Math.floor(Wd/2),my=Math.floor(H/2),far=([x,y])=>Math.min(...m.start.map(([sx,sy])=>Math.abs(sx-x)+Math.abs(sy-y)))>=6;
+    const anchors=[[0,0],[mx,0],[Wd-1,0],[0,my],[Wd-1,my],[0,H-1],[mx,H-1],[Wd-1,H-1]].filter(far);
+    const zones=shuffle(anchors.map(([ax,ay])=>{const z=[];for(let y=0;y<H;y++)for(let x=0;x<Wd;x++)if((x<=1||x>=Wd-2||y<=1||y>=H-2)&&Math.abs(x-ax)+Math.abs(y-ay)<=2&&TER[m.map[y][x]].c<99&&far([x,y]))z.push({x,y});return shuffle(z)}).filter(z=>z.length)).slice(0,3);
     const used=zones.map(()=>0);let e=0;
     for(let t=2;t<=turns;t++)W[t]=Array.from({length:1+(t%2)+(act>=2?1:0)},()=>{const i=(e++)%zones.length,z=zones[i];return{c:roll(),lv:Math.max(1,lvBase-1),...z[(used[i]++)%z.length]}})}
   /* summoning bosses: two more every other turn. summon:'*' picks from the region's pool */
