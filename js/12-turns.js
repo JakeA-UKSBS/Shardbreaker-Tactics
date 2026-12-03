@@ -199,6 +199,17 @@ function spawnWaves(t){const w=BATTLE.waves;if(!w||!w[t])return;const bo=state.u
 /* Troll Blood: trolls regain 3 HP at the start of their turn, unless fire hit them since their last turn or they are burning */
 function trollBlood(){for(const u of state.units){if(u.hp<=0||pasOf(u)!=='trollBlood')continue;u.noRegen=!!(u.scorched||hasSt(u,'burn'));u.scorched=0;if(u.hp>=u.maxhp)continue;
   if(u.noRegen){pop(u,'No regen','miss');continue}const h=Math.min(3,u.maxhp-u.hp);u.hp+=h;pop(u,'+'+h,'heal')}}
+/* Klaus's Flame Wall (state.fire: tile -> enemy turns left): 4 damage to an enemy that starts its turn in the fire or moves through it.
+   Like Burn, it never takes the last HP */
+const FIRE_DMG=4;
+function fireHurt(u){const d=Math.min(FIRE_DMG,u.hp-1);if(d>0){u.hp-=d;pop(u,'Flame Wall -'+d,'crit');sfx('fire')}}
+function fireTick(){if(!state.fire)return;for(const u of state.units)if(u.team==='e'&&u.hp>0&&state.fire[key(u.x,u.y)])fireHurt(u)}
+/* does the cheapest path from where it stands to (tx,ty) cross a fire tile (its start tile not counted)? */
+function fireCrossed(u,tx,ty){if(!state.fire||!Object.keys(state.fire).length)return false;const S=key(u.x,u.y),dist={[S]:0},prev={},q=[[0,u.x,u.y]];
+  while(q.length){q.sort((a,b)=>a[0]-b[0]);const[d,x,y]=q.shift();if(x===tx&&y===ty)break;if(d>dist[key(x,y)])continue;
+    for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=MW||ny>=MH)continue;const c=mcost(u,nx,ny),o=unitAt(nx,ny);if(c>=99||o&&o.team!==u.team)continue;
+      const k=key(nx,ny),nd=d+c;if(dist[k]==null||nd<dist[k]){dist[k]=nd;prev[k]=key(x,y);q.push([nd,nx,ny])}}}
+  for(let k=key(tx,ty);k&&k!==S;k=prev[k])if(state.fire[k])return true;return false}
 function phaseHeal(team){
   for(const u of state.units)if(u.team===team&&u.psn>0){const d=Math.min(2,u.hp-1);if(d>0){u.hp-=d;pop(u,'-'+d,'crit')}u.psn--}
   for(const c of state.units.filter(u=>u.team===team&&has(u,'renewal')))for(const u of state.units)if(u.team===team&&u!==c&&man(u,c)===1&&u.hp<u.maxhp){const a=Math.min(5,u.maxhp-u.hp);u.hp+=a;pop(u,'+'+a,'heal')}
@@ -234,7 +245,7 @@ async function enemyPhase(){
   for(const u of state.units)if(u.team==='p')u.stone=0;
   banner('Enemy Phase','e');await sleep(950);
   for(const u of state.units)if(u.team==='e')for(const k in u.cd||{})if(u.cd[k]>0)u.cd[k]--;
-  phaseHeal('e');trollBlood();tickSt('e','start');burnTick('e');render();await runAI('e');tickSt('e','end');
+  phaseHeal('e');trollBlood();tickSt('e','start');burnTick('e');fireTick();render();await runAI('e');tickSt('e','end');
   busy=false;if(over)return;
   spawnWaves(state.turn+1);
   state.turn++;state.units.forEach(u=>{u.acted=false;u.canto=0});phase='player';phaseHeal('p');abPlayerStart();
@@ -287,7 +298,7 @@ async function runAI(team){
     if(e.boss&&e.cls==='CrystalHeart'&&state.turn%2===0){await crystalStorm(e);if(over)break;continue}const plan=aiPlan(e);
     /* fresh reinforcements can move, but hold off attacking until the next enemy phase */
     if(e.fresh){plan.target=null;plan.abil=null}
-    if(plan.tile&&(plan.tile.x!==e.x||plan.tile.y!==e.y)){if(ensureVisible(plan.tile.x,plan.tile.y))await sleep(300);stepSfx(e,plan.tile.x,plan.tile.y);e.x=plan.tile.x;e.y=plan.tile.y;render();await sleep(330)}
+    if(plan.tile&&(plan.tile.x!==e.x||plan.tile.y!==e.y)){if(ensureVisible(plan.tile.x,plan.tile.y))await sleep(300);const crossed=fireCrossed(e,plan.tile.x,plan.tile.y);stepSfx(e,plan.tile.x,plan.tile.y);e.x=plan.tile.x;e.y=plan.tile.y;render();await sleep(330);if(crossed)fireHurt(e)}
     /* Cover: the protector takes the hit instead, if the attacker can reach them from here */
     if(plan.target&&hasSt(plan.target,'cover')){const cv=byId(plan.target.st.cover.by);if(cv&&cv.hp>0&&cv!==plan.target){const wl=wpnsAt(e,man(e,cv),cv);if(wl.length){pop(cv,'Cover!','heal');plan.target=cv;plan.wi=wl[0];await sleep(250)}}}
     if(plan.abil){if(ensureVisible(plan.aim.x,plan.aim.y))await sleep(300);toast(`${e.name} uses ${ABIL[plan.abil].n}`);await useAbility(e,plan.abil,plan.aim.x,plan.aim.y);busy=true}

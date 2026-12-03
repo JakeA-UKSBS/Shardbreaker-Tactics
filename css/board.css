@@ -427,6 +427,18 @@
     inset 0 0 0 2px #e8faff,
     inset 0 0 0 999px rgba(190, 235, 255, 0.55);
 }
+/* Klaus's Flame Wall */
+.tile.fwall {
+  box-shadow:
+    inset 0 0 0 2px #ffb347,
+    inset 0 0 0 999px rgba(255, 110, 30, 0.5);
+  animation: fwall 0.9s ease-in-out infinite alternate;
+}
+@keyframes fwall {
+  to {
+    filter: brightness(1.25);
+  }
+}
 
 /* the Magma Dragon's fireball (fireball() in 09-fx.js): art/fx/fireball.png at 2x, its head on the flight point */
 .proj-fb {

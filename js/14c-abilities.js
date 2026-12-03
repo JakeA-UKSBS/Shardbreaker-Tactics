@@ -110,7 +110,8 @@ const ABIL={
   mend:{n:'Mend',mp:4,side:'ally',r:[0,3],heal:1.2,d:'Heal an ally up to 3 away (or herself): 1.2× (Mag + 5).'},
   circleOfRest:{n:'Circle of Rest',mp:8,side:'ally',r:[0,3],shape:'cross',aim:'any',heal:.8,cure:1,d:'Heals every ally in a cross for 0.8× (Mag + 5) and cures their bad statuses.'},
   purify:{n:'Purify',mp:3,side:'ally',r:[0,3],cure:1,d:'Cures every bad status on an ally up to 3 away (or herself): Poison and Stone too.'},
-  fireball:{n:'Fireball',tfx:'fire',mp:5,mag:1,el:'fire',side:'foe',r:[1,3],dmg:1.2,st:['burn',2,.5],d:'A fireball at an enemy up to 3 away: 1.2× magic damage, 50% chance to Burn.'},
+  flameWall:{n:'Flame Wall',mp:8,el:'fire',side:'tile',fwall:2,r:[1,3],shape:'wall',d:'Three tiles in a row, up to 3 away, burst into flame for 2 enemy turns. Enemies that move through the fire, or start their turn in it, take 4 damage.'},
+  fireBolt:{n:'Fireball',tfx:'fire',mp:5,mag:1,el:'fire',side:'foe',r:[1,3],dmg:1.2,st:['burn',2,.5],d:'A fireball at an enemy up to 3 away: 1.2× magic damage, 50% chance to Burn.'},
   flameBurst:{n:'Flame Burst',tfx:'fire',mp:7,mag:1,el:'fire',side:'self',shape:'burst1',dmg:1,st:['burn',1],d:'Flames erupt around him: 1.0× magic damage and Burn to every enemy next to him.'},
   meteor:{n:'Meteor',tfx:'fire',mp:12,mag:1,el:'fire',side:'foe',r:[2,5],shape:'area',aim:'any',dmg:1.2,st:['burn',2],d:'A falling star on a 3×3 area 2–5 away: 1.2× magic damage and Burn to every enemy in it.'},
   circleOfFire:{n:'Circle of Fire',tfx:'fire',mp:8,mag:1,el:'fire',side:'foe',r:[1,3],shape:'area',aim:'any',dmg:.9,st:['burn',2],d:'A ring of flame on a 3×3 area up to 3 away: 0.9× magic damage and Burn to every enemy in it.'},
@@ -173,7 +174,7 @@ const KITS={
   drecken:{passive:'twinBolt',mp:28,abil:['spark','chainLightning','thunderclap']},
   aldric:{passive:'plate',mp:0,abil:['sunder','valiantThrust','cover']},
   maelis:{passive:'lastLight',mp:26,abil:['smite','mend','purify','circleOfRest','sanctuary'],add:{Saint:['holyBombardment']}},/* add: abilities gained on ascending */
-  klaus:{mp:28,abil:['fireball','circleOfFire','flameBurst'],add:{Pyrolord:['meteor']}},/* his passive is his personal skill, Ember Heart */
+  klaus:{mp:28,abil:['fireBolt','flameWall','circleOfFire','flameBurst'],add:{Pyrolord:['meteor']}},/* his passive is his personal skill, Ember Heart */
   /* these use their personal skill (PERSONAL) as the passive */
   arthur:{mp:0,abil:['lanceCharge','overrun','warCry']},
   kaya:{mp:0,abil:['quickShot','markPrey','rideOn']},
@@ -352,6 +353,7 @@ async function useAbility(u,id,tx,ty){
   const land=!u.cast&&MON_SHEET[u.cls]&&MON_SHEET[u.cls].land&&MON_SHEET[u.cls].land[id];/* e.g. the Sand Worm surfacing after Burrow */
   pop(u,a.n,'heal');if(anim)await sheetPlay(u,anim,!!land);else await sleep(D(350));
   if(a.wall){(state.ice=state.ice||{});for(const[x,y]of shapeTiles(u,id,tx,ty))if(!unitAt(x,y)&&ter(x,y).c<99)state.ice[key(x,y)]=a.wall;sfx('ice');render();await sleep(D(250))}
+  else if(a.fwall){(state.fire=state.fire||{});const ts=shapeTiles(u,id,tx,ty).filter(([x,y])=>ter(x,y).c<99);for(const[x,y]of ts)state.fire[key(x,y)]=a.fwall;mapPose(u,'swing',{x:tx,y:ty});sfx('fire');await TILE_FX.fire(ts,u);render();await sleep(D(200))}
   else if(a.side==='tile'){stepSfx(u,tx,ty);u.x=tx;u.y=ty;render();await sleep(D(250));if(land)sheetPlay(u,land);sfx('earth');shake();if(id==='leap'){const p=tileTop(tx,ty,vhOf(tx,ty));fxPlay(FX.shockwave,p.x,p.y+TH/2,{k:1.7})}/* the landing's shockwave ring */}
   /* Charge: run up next to the target first (the free tile beside it nearest the charger) */
   if(a.charge){const t=unitAt(tx,ty);if(t&&man(u,t)>1){const opts=DIRS.map(([dx,dy])=>({x:t.x+dx,y:t.y+dy})).filter(p=>p.x>=0&&p.y>=0&&p.x<MW&&p.y<MH&&!unitAt(p.x,p.y)&&mcost(u,p.x,p.y)<99).sort((p,q)=>man(u,p)-man(u,q));
@@ -412,7 +414,7 @@ function abReset(us){for(const u of us){u.mp=mpMax(u);u.cd={};u.st={};delete u.l
 /* your phase starts: MP back, cooldowns tick, your buffs fade, burns hurt, stunned units sit out */
 function freezeWater(ts){let n=0;for(const[x,y]of ts)if(TER[MAP[y][x]].k==='water'){(state.frz=state.frz||{})[key(x,y)]=3;n++}return n}
 function abPlayerStart(){if(state.frz)for(const k in state.frz){const[x,y]=k.split(',').map(Number);if(--state.frz[k]<=0){if(unitAt(x,y))state.frz[k]=1;/* stays frozen while someone stands on it */else delete state.frz[k]}}
-if(state.ice)for(const k in state.ice)if(--state.ice[k]<=0)delete state.ice[k];for(const u of state.units)if(u.team==='p'){if(mpMax(u))u.mp=Math.min(mpMax(u),(u.mp||0)+MP_REGEN);for(const k in u.cd||{})if(u.cd[k]>0)u.cd[k]--}
+if(state.ice)for(const k in state.ice)if(--state.ice[k]<=0)delete state.ice[k];if(state.fire)for(const k in state.fire)if(--state.fire[k]<=0)delete state.fire[k];for(const u of state.units)if(u.team==='p'){if(mpMax(u))u.mp=Math.min(mpMax(u),(u.mp||0)+MP_REGEN);for(const k in u.cd||{})if(u.cd[k]>0)u.cd[k]--}
   tickSt('p','start');burnTick('p');for(const u of state.units)if(u.team==='p'&&hasSt(u,'stun')){u.acted=true;pop(u,'Stunned','miss')}}
 
 /* ---- the Abilities menu, aiming and the forecast ---- */
@@ -437,7 +439,7 @@ function abForecast(u,id,tx,ty){
     if(a.st)txt+=`${txt?' · ':''}${STATUS[a.st[0]].n}${a.st[2]?` (${a.st[2]*100}%)`:''}${a.dmg?'':` · <b>${abVs(u,id,t).hit}%</b>`}`;if(!txt)continue;rows.push(`<div class="abf-r"><span class="ec">${t.name}</span>${txt}</div>`)}
   for(const t of allies){let txt='';if(a.heal)txt=`+<b>${healAmt(u,id,t)}</b> HP → ${t.hp+healAmt(u,id,t)}/${t.maxhp}`;if(a.cure){const c=[...stList(t).filter(k=>STATUS[k].bad).map(k=>STATUS[k].n),...(t.psn?['Poison']:[]),...(t.stone?['Stone']:[])];if(c.length)txt+=`${txt?' · ':''}cures ${c.join(', ')}`;else if(!a.heal)txt='nothing to cure'}if(a.give)txt+=`${txt?' · ':''}${STATUS[a.give[0]].n}`;if(a.encore)txt+=t.acted?'acts again this turn':'hasn’t acted yet';if(!txt&&!a.heal)continue;rows.push(`<div class="abf-r"><span class="pc">${t.name}</span>${txt||'–'}</div>`)}
   for(const[k]of a.self||[])rows.push(`<div class="abf-r"><span class="pc">${u.name}</span>${STATUS[k].n}: ${STATUS[k].d}</div>`);
-  if(a.side==='tile')rows.unshift(`<div class="abf-r"><span class="pc">${u.name}</span>leaps here</div>`);
+  if(a.side==='tile'&&!a.wall&&!a.fwall)rows.unshift(`<div class="abf-r"><span class="pc">${u.name}</span>leaps here</div>`);
   if(a.tumble)rows.push(`<div class="abf-r"><span class="pc">${u.name}</span>moves up to 2 tiles, then can still act</div>`);
   return`<div class="ufc-h"><span class="pc">${u.name}</span><b class="abfn">${a.n}</b><span class="abfc">${abCostTxt(u,id)}</span></div>${rows.join('')||'<div class="abf-r">Nobody is in the area.</div>'}
     <div class="ufc-b"><button class="go" type="button" data-act="abuse">Use</button><button type="button" data-act="abil">Back</button></div>`+(a.dmg?devPanel(foes.map(t=>{const V=abVs(u,id,t);return devBreak(u,t,V.c,{n:a.n,m:V.m,flat:a.flat,dmg:V.dmg,hit:V.hit,hitAdd:a.sure?0:(a.hit||0)+ABIL_HIT,sure:a.sure,hits:a.hits||1})})):'');
@@ -447,7 +449,7 @@ function abPanel(u){
   if(ui==='abil')return{h:card(u)+'<p class="hint">Choose an ability.</p>',fm:abList(u)};
   const a=ABIL[abSel];
   if(abT)return{h:card(u)+`<p class="hint">${a.n}: click the same tile again, or press Use.</p>`,fm:abForecast(u,abSel,abT.x,abT.y)};
-  return{h:card(u)+`<p class="hint">${a.n}: ${a.side==='tile'?'click a tile to leap to':a.aim==='dir'?'click a direction next to '+u.name:a.side==='ally'?'click an ally':a.aim==='any'?'click where to aim it':'click a target'}.</p>`,fm:`<div class="acts"><button type="button" data-act="abil">Back</button></div>`};
+  return{h:card(u)+`<p class="hint">${a.n}: ${a.wall||a.fwall?'click where to put it':a.side==='tile'?'click a tile to leap to':a.aim==='dir'?'click a direction next to '+u.name:a.side==='ally'?'click an ally':a.aim==='any'?'click where to aim it':'click a target'}.</p>`,fm:`<div class="acts"><button type="button" data-act="abil">Back</button></div>`};
 }
 /* the tiles to light up while aiming: range (aimSet) and the area of the chosen tile */
 function abTileCls(k){if(ui!=='aim'||!abSel)return null;const a=ABIL[abSel],out=[];
