@@ -70,6 +70,7 @@ const MON_SHEET={HellHound:{n:6,fw:120,fh:64,x0:20,w:100,disp:64,left:true,windu
   BoulderGolem:{n:6,fw:74,fh:64,x0:0,w:74,disp:64,left:true,windup:[3],swing:4,follow:[5],abil:{eruption:[1,2,2]}},/* Rhi's Magma Golem: idle, fist raised, slams the ground (Eruption), fist drawn back, punch (its attack and Molten Fist), idle */
   CrystalSentinel:{n:6,fw:80,fh:64,x0:0,w:80,disp:64,windup:[3],swing:4,follow:[5]},/* Rhi's gem sentinel: idle, wings folded, idle, wing raised, wing slash, idle */
   BlightedStag:{n:2,fw:64,fh:64,x0:0,w:64,disp:64,left:true,swing:1,abil:{charge:[1,1,1]}},/* the Blighted Stag: standing, head down for the charge */
+  BogLurker:{n:2,fw:74,fh:64,x0:0,w:74,disp:64,left:true,swing:1},/* Rhi's Blighted Croc: idle, then lunging with its jaws open */
   Lamia:{n:4,fw:64,fh:64,x0:0,w:64,disp:64,left:true,swing:2,mouth:[16,15],abil:{stoneGaze:[1,1,1],constrict:[3,3,3]}},/* idle, red-eyed gaze, spit, coiled */
   PyriteColossus:{n:6,fw:150,fh:150,x0:0,w:150,cx:92,cxMap:1,left:true,windup:[1],swing:2,follow:[5],abil:{stalagmite:[3,4,5]},introSlam:[3,4]},/* idle, wind-up, punch, arms raised, slam, recover */
   AmethystTurtle:{n:4,fw:128,fh:128,x0:0,w:128,left:true,swing:1,abil:{hunkerDown:[2,3]},st:{shell:3}},
