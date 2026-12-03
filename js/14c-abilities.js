@@ -228,7 +228,7 @@ Object.assign(ABIL,{
 const MKITS={
   Lamia:['stoneGaze','constrict'],MudMonster:['mudSpit'],
   Wolf:['howl','hamstring'],BlightedTreant:['graspingRoots','barkSkin'],HollowBear:['maul','roar'],
-  FireSprite:['fireball','flicker'],BoulderGolem:['moltenFist','eruption','boulderToss'],MagmaDragon:['searingBreath','wingGust'],
+  MagmaSprite:['fireball','flicker'],BoulderGolem:['moltenFist','eruption','boulderToss'],MagmaDragon:['searingBreath','wingGust'],
   SandWorm:['burrow','sandBlast'],Krondis:['deathRoll'],PyriteColossus:['stalagmite','boulderToss'],GemGolem:['boulderToss'],CaveBat:['screech'],SandstoneGolem:['sandStream','sandBurn','boulderToss'],Yeti:['groundSlam'],BlightedStag:['charge'],AmethystTurtle:['hunkerDown'],FrostWolf:['frostBite','howl'],FrostWorm:['burrow','iceSpray'],HellHound:['flameBite','howl'],IceGolem:['iceBurst','regenerate']
 };
 /* the Moves block on an enemy's Details sheet */
