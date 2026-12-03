@@ -93,7 +93,7 @@ Object.assign(IT,{
   flameSigil:{n:'Flame Sigil',t:'art',kind:'talisman',el:'fire',mt:8,hit:80,crit:5,r:[1,2],uses:30,mag:true,wt:4},
   blizzardSigil:{n:'Blizzard Sigil',t:'art',kind:'talisman',el:'ice',mt:9,hit:80,crit:5,r:[1,2],uses:30,mag:true,wt:5},
   /* signature upgrades: Morrigan's dark seal (drains like the Umbral Sigil) and Maelis's light seal */
-  tenebrousSeal:{n:'Tenebrous Seal',t:'art',kind:'talisman',el:'dark',mt:8,hit:80,crit:5,r:[1,2],uses:30,mag:true,wt:4,drain:true},
+  tenebrousSeal:{n:'Tenebrous Seal',owner:'morrigan',t:'art',kind:'talisman',el:'dark',mt:8,hit:80,crit:5,r:[1,2],uses:30,mag:true,wt:4,drain:true},
   holySeal:{n:'Holy Seal',t:'art',kind:'talisman',el:'light',mt:8,hit:85,crit:0,r:[1,2],uses:30,mag:true,wt:4},
   /* Regen Staff: a normal heal, then the target regains 3 HP at the start of each of its next 3 turns */
   regenStaff:{n:'Regen Staff',t:'spirit',kind:'staff',amt:10,r:[1,2],uses:20,regen:3,tint:'mend'},

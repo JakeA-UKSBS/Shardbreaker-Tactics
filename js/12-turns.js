@@ -67,7 +67,8 @@ function tap(x,y){
 /* ==================================================================
    ENDING AN ACTION: commit the move, finish, prompt to end the turn
    ================================================================== */
-function commit(){const u=byId(sel);if(u)u.acted=true}
+function commit(){const u=byId(sel);if(u){u.acted=true;lastActor=u.id}}/* lastActor stays in colour while its move plays out */
+let lastActor=null;
 /* act, then move: a unit that acts without moving first can still move afterwards, with its full movement (u.canto).
    still = it hadn't moved when it acted. A unit that moved first, was moved by its action, acts again (Momentum, free
    abilities) or fell is done */

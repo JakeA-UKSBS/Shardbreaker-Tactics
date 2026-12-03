@@ -55,11 +55,11 @@ async function allocSkill(k,title){
 const isSummoner=u=>u.cls.startsWith('G.summoner.');
 const canSummon=u=>isSummoner(u)&&(u.sumLeft||0)>0&&summonTile(u);
 /* ---- familiars: a Summoner's bonded spirit (u.familiar). Only the Spirit Frog now (Seren's) ---- */
-const FAMILIARS={spiritFrog:{cls:'SpiritFrog',n:'Spirit Frog',d:'wades through water, spits acid from 1–2 tiles'}};
+const FAMILIARS={spiritFrog:{cls:'SpiritFrog',n:'Spirit Frog',d:'wades through water, lashes its tongue from 1–2 tiles, spits acid'}};
 /* CLS / FOE fields: see the CLASSES and ENEMY STATS keys in 01-data.js */
 Object.assign(CLS,{SpiritFrog:{n:'Spirit Frog',w:['blade'],body:'beast',mov:5,wade:true}});
-IT.tongue={n:'Acid Spew',acid:true,t:'blade',kind:'claw',mt:4,hit:90,crit:5,r:[1,2],uses:99,key:'fangs'};
-Object.assign(FOE,{SpiritFrog:{b:[17,5,0,6,6,3,3,4],g:[.55,.35,0,.35,.35,.2,.15,.2],items:['tongue'],look:{spirit:true}}});
+IT.tongue={n:'Tongue Lash',t:'blade',kind:'claw',mt:5,hit:90,crit:5,r:[1,2],uses:99,key:'fangs'};
+Object.assign(FOE,{SpiritFrog:{b:[21,6,0,7,7,3,4,5],g:[.65,.4,0,.4,.4,.2,.2,.25],items:['tongue'],look:{spirit:true}}});
 const famOf=u=>FAMILIARS[u.familiar]||FAMILIARS.spiritFrog;
 function summonTile(u){const probe={cls:famOf(u).cls};let best=null,bd=1e9;
   for(const[dx,dy]of DIRS){const x=u.x+dx,y=u.y+dy;if(x<0||y<0||x>=MW||y>=MH||unitAt(x,y)||mcost(probe,x,y)>=99)continue;
