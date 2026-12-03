@@ -4,7 +4,7 @@
    stepping up, up-left or up-right without crossing, so rows hold different numbers of rooms and paths split and merge.
    3-4 starting rooms, and at least 2 diamonds (a room that splits in two and joins back up two floors later).
    Fixed floors (FIXED_FL): 1 is a battle, 8 a treasure room, and every TAVERN_EVERY floors a tavern (4 and 12, where one room is an armoury); taverns
-   aren't rolled anywhere else. Every other room is rolled from ROOM_W, with its rules: no elite or camp before floor 6,
+   aren't rolled anywhere else. Every other room is rolled from ROOM_W, with its rules: no camp before floor 4, no elite before floor 6,
    no camp on floor 14 (a camp follows 15), and no elite or camp twice in a row on any path. On top of the odds, every
    route must pass ROUTE_OK: 5-8 fights (elites count) and at least one camp. Act 3 stays a short straight road. */
 const FLOORS = 15,
@@ -45,7 +45,8 @@ function shuffle(a) {
 }
 /* can room t go on floor fl, coming from a room of type prev? */
 function roomOk(t, fl, prev) {
-  if ((t === "elite" || t === "rest") && fl < 6) return false;
+  if (t === "elite" && fl < 6) return false;
+  if (t === "rest" && fl < 4) return false;
   if (t === "rest" && fl === FLOORS - 1) return false;
   return !(prev === t && NO_REPEAT.includes(t));
 }

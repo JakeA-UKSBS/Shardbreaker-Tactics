@@ -22,7 +22,7 @@ Act 2  Volcanic Isle, Frostveil Reaches or Gemstone Caverns.
 
 ## branching
 - Each act is a branching node map (`genMap()` in `js/18-node-map.js`), following Slay the Spire's map: 15 floors on 4 lanes that cross now and then, then the boss on floor 16. Act 3 is a short straight road instead: tavern, elite, event, camp, then the Crystal Heart.
-- Fixed floors: 1 is a battle, 8 a treasure room, 15 a camp (rest) and 16 the boss. Every other floor is rolled. Two random lanes per map are monster lanes and roll from `ROOM_W`; the other two roll from `ROOM_W_LIGHT`:
+- Fixed floors: 1 is a battle, 4 and 12 taverns, 8 a treasure room, 15 a camp (rest) and 16 the boss. Every other room is rolled from `ROOM_W` (one set of odds for the whole map):
 
 Room	Chance	Rules
 Battle	35	
