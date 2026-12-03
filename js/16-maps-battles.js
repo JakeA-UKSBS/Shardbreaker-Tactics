@@ -50,10 +50,12 @@ Object.assign(TER,{
   /* forts and ruins: stone walls (W) and sandstone ruins (Q) stand 2 levels up and block everything, fliers too; a Cracked Wall (X)
      is the same but can be broken (it holds a CrackedWall object with HP: break it and the tile becomes Rubble); Flagstones (F) are a fort's floor */
   'W':{n:'Stone Wall',k:'wall',c:99,av:0,df:0},'X':{n:'Cracked Wall',k:'crackwall',c:99,av:0,df:0},'Q':{n:'Sandstone Ruin',k:'ruin',c:99,av:0,df:0},
-  'F':{n:'Flagstones',k:'flagstone',c:1,av:0,df:0}
+  'F':{n:'Flagstones',k:'flagstone',c:1,av:0,df:0},
+  /* a cobbled Stone Bridge (B) and a Dirt Path (P): plain ground, just drawn differently */
+  'B':{n:'Stone Bridge',k:'stonebridge',c:1,av:0,df:0},'P':{n:'Dirt Path',k:'path',c:1,av:0,df:0}
 });
 texStyle.textContent+=['sandstone','quicksand','snow','deepsnow','agate','ice','cave','cavewall','emerald','ruby','sapphire','scorch','bgem-g','bgem-r','bgem-b','bgem-v','spire'].map(k=>`.t-${k}{background:url(${bioTile2(k)}) 0 0/100% 100%}`).join('');
-texStyle.textContent+=['wall','ruin','flagstone'].map(k=>`.t-${k}{background:url(${bioTile2(k)}) 0 0/100% 100%}`).join('')+`.t-crackwall{background:url(${bioTile2('wall-cracked')}) 0 0/100% 100%}`;
+texStyle.textContent+=['wall','ruin','flagstone'].map(k=>`.t-${k}{background:url(${bioTile2(k)}) 0 0/100% 100%}`).join('')+`.t-crackwall{background:url(${bioTile2('wall-cracked')}) 0 0/100% 100%}.t-stonebridge{background:url(${bioTile2('wall')}) 0 0/100% 100%}.t-path{background:url(${bioTile2('path')}) 0 0/100% 100%}`;
 texStyle.textContent+=`.tile.frz{background:url(${bioTile2('ice')}) 0 0/100% 100% !important}`;/* water frozen by an ice ability */
 /* fields: see the REGIONS key in 15-regions-monsters.js */
 Object.assign(BIOMES,{
@@ -63,7 +65,7 @@ Object.assign(BIOMES,{
     boss:{name:'The Pyrite Colossus',cls:'PyriteColossus',mov:3,s:[42,13,0,5,3,2,12,7],items:['slam'],skill:'steadfast'}},
   snow:{n:'Frostveil Reaches',bg:'#2a3a4e',town:['o','a'],townN:'Hill Village',d:'Snowfields studded with blue agate. Frost wolves hunt the drifts, and ice worms tunnel beneath them.',
     tip:['snow','Deep snow','A unit that starts its turn in deep snow has 1 less Move (snow creatures ignore it). Frozen lakes give −10 Avoid; blue agate gives +10 Avoid and +2 Def.'],
-    maps:['tundra','frozenLake','agateField','frostBridge'],bossMap:'agateSpire',pool:[['FrostWolf',4],['FrostWorm',2,4],['IceGolem',2,5]],elitePool:[['FrostWorm',3],['IceGolem',2],['FrostWolf',2]],
+    maps:['tundra','frozenLake','agateField','frostBridge','frostCrossing'],bossMap:'agateSpire',pool:[['FrostWolf',4],['FrostWorm',2,4],['IceGolem',2,5]],elitePool:[['FrostWorm',3],['IceGolem',2],['FrostWolf',2]],
     boss:{name:'The Yeti',cls:'Yeti',mov:4,s:[42,13,0,6,5,2,9,8],items:['slam'],skill:'wrath'}},
   cavern:{n:'Gemstone Caverns',bg:'#2a2436',town:['c','e'],townN:'Miners’ Camp',d:'Caves glittering with emerald, ruby and sapphire, and golems made of the gems themselves.',
     tip:['cavern','Gem clusters','Gem clusters give +10 Avoid and +2 Def. The cave walls can’t be crossed.'],
@@ -99,7 +101,7 @@ const MAPS={
   lair:{n:'Krondis’s Lair',map:["wwsssnnnnnnsssw","wwsssnnnnnnsssw","sssssnnnnnnnsss","sssvvssssssvsss","sssvvssssssvsss","sssssssssssssss","vvssswwwwwwsssv","vvssswwwwwwsssv","ssssswwwwwwssss","ssnnnssssssnnns","ssnnnssssssnnns","ssnnnssssssnnns","sssssnnnnnnssss","sssssnnnnnnssss","ssssssnnnssssss"],start:[[6,14],[7,14],[5,13],[6,13],[7,13],[8,13]],boss:[7,1]},
   /* Cursed Woodland */
   woodland:{n:'Cursed Woodland',map:[".....y...ff....",".....y...ff....","^^f......yy...f","yy...f...^^^..y","yy...f...^^^..y","...ff...f......","^^......y...ff.","^^......y...ff.","..y..f........y","ff^........f...","ff^........f...","...yy...f...yy.","ff.............","ff.............","..............."],start:[[6,14],[7,14],[5,14],[8,14],[6,13],[7,13]]},
-  brook:{n:'Black Brook',map:["..f......yy....","..f......yy....","yy...fff......f",".....f...yy....",".....f...yy....","ww=wwwwwwwww==w",".....y...ff....",".....y...ff....","ff.......ff...y","...ff.........f","...ff.........f","yy......y......",".....f......ff.",".....f......ff.","..............."],start:[[6,14],[7,14],[5,14],[8,14],[6,13],[7,13]]},
+  brook:{n:'Black Brook',map:["..www.y.....P.y","f.www....f.PP..","..www^...PPP.f.","..www...PP.....",".fwww..BB......","...wwwBB......f","y...wBB.....^..","....BBwww......","....B.wwwww....","f..PP...wwwww..","...P..f...=ww..","..^PP...^..sss.",".f..P....y..www","...PPf....f..ww","...P...f....y.w"],start:[[3,13],[4,13],[3,14],[2,14],[2,13],[4,14]]},
   clearing:{n:'Hunter’s Clearing',map:["ff............f","ff............f","..^ff......f...","..^..^...^^....","..^..^...^^....","ff.............","......yy.......","......yy.......","........^^^...f","...ff......f...","...ff......f...","...............","...............","...............","..............."],start:[[6,14],[7,14],[5,14],[8,14],[6,13],[7,13]]},
   heart:{n:"The Hollow Heart",map:["...............","...............","...............","...............","...............","...............","...............","...............","...............","...............","...............","...............","...............","...............","..............."],start:[[6,14],[7,14],[5,14],[8,14],[6,13],[7,13]],boss:[7,0]},
   /* Volcanic Isle */
@@ -130,7 +132,7 @@ Object.assign(MAPS,{
 
 /* hand-made height maps (greybox): one digit per tile, 0 = ground. Maps without h get hills and rubble at 1. */
 MAPS.woodland.h=["554443221000111", "554443221000111", "444443221000112", "444440000000112", "444440000000112", "000000000000001", "000000000000000", "000000000000000", "000111000000000", "000000000002110", "000000000002110", "000002000001110", "000222000000000", "000222000000000", "000110000000000"];
-MAPS.brook.h=["444333333333444", "444333333333444", "333333333333333", "333333333333333", "333333333333333", "001000000000110", "111111111111111", "111111111111111", "111111111111111", "111222111111111", "111222111111111", "111222111000000", "000000000000000", "000000000000000", "000000000000000"];
+MAPS.brook.h=["222223333333333", "222223333333333", "222223333333333", "220003333333333", "220003333333333", "222000333333333", "222203333333333", "222233000333333", "222232000003333", "222222220000033", "111111111110033", "111111111111112", "111111111111000", "111111111111100", "111111111111110"];
 MAPS.clearing.h=["111111111111111", "111111111111111", "111111222221111", "111112222222111", "111112222222111", "001112333221110", "001112333221000", "001112333221000", "000111222110000", "000001111000000", "000001111000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000"];
 MAPS.heart.h=["000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000"];
 MAPS.heart.v=["222211110003333", "222211110003333", "222211110003333", "222211110003333", "222211110003333", "222211110003333", "222211110003133", "222211110003133", "222211110003333", "222211110003333", "222211110003333", "222211110003333", "222211110003333", "222211110003333", "222211110003333"];
@@ -187,11 +189,14 @@ MAPS.town_cavern.h=["222222222222222", "222222222222222", "222222222222222", "11
 /* great bridges (Cursed Woodland, Frostveil Reaches): a wide bridge from the far ledge over deep water; two islets only fliers reach */
 Object.assign(MAPS,{
   greatBridge:{n:"Great Bridge",map:["..f........y...","....y........f.","f.........f....",".....w...ww...y",".y..ww...www...","...www===www...","..wwww===wwww..","wwwwww===wwwwww","ww..ww===ww..ww","ww.fww===wwf.ww","wwwwww===wwwwww","..wwww===wwww..","......===...y..","f..............","..............f"],start:[[7,13],[6,13],[8,13],[7,14],[6,14],[8,14]]},
+  /* a walled stone bridge over a frozen river (you can walk the ice too), with buttresses, rocky banks and trees */
+  frostCrossing:{n:"Frozen Crossing",map:["fooooooooojoooo","ofojoooooooooof","aoooooooooooojo","oo^iiWoooWo^ooo","ooiiiWoooWiiioo","iiiiiWoooWiiiii","iiiiWWoooWWiiii","iiiiiWoooWiiiii","iiiiWWoooWWiiii","iiiiiWoooWiiiii","iiiiiWoooWioo^i","iioo^WoooWooooo","ooooooooooooooa","fooojoooooojofo","oofooooooooooof"],start:[[7,13],[6,13],[8,13],[7,14],[6,14],[8,14]]},
   frostBridge:{n:"Frozen Span",map:["ooaoooooooojooo","oooojooooooooao","aoooooooooaoooo","ooooowooowwoooj","ojoowwooowwwooo","ooowww===wwwooo","oowwww===wwwwoo","wwwwww===wwwwww","wwooww===wwooww","wwoaww===wwaoww","wwwwww===wwwwww","oowwww===wwwwoo","oooooo===ooojoo","aoooooooooooooo","ooooooooooooooa"],start:[[7,13],[6,13],[8,13],[7,14],[6,14],[8,14]]},
   /* Sobek's Mire, 20x20: a lily-pad pool ringed by mangroves, an island in the middle and a broken boardwalk */
   lilyPool:{n:"Lily Pool",map:["___=nsssssssssnvn___","__v=sssssssssssnvv__","_vn==ssssssssssvvvn_","vnvs==sssssssssvvnvv","nvvss===sssssssssnvv","vvvssss==ssssssssnvn","vvnnssss==snnnssssnv","vnnnsssss=nnvnnnssvv","nvnssssssnnvnvnnssvv","vvnssssssnnnvnnnssvn","vvnssssssssnnnssssnv","vnnssssssssss=ssssvv","nvnssssssssss==ssnvv","vvnsssssssssss=sssvn","vvnsssssssssss==ssss","vnnnsssssssssss=ssss","nvnnsssssssssss==sss","_vvnvvnnnnnnnvvn=vv_","__nvvvnnnnnnnvnv=v__","___vvnnnnnnnnnvv==__"],start:[[9,18],[10,18],[8,18],[9,19],[10,19],[8,19]]}
 });
 MAPS.greatBridge.h=["444444444444444", "444444444444444", "444444444444444", "444440444004444", "444400444000444", "444000333000444", "440000333000044", "000000333000000", "002200333002200", "002200333002200", "000000333000000", "330000333000033", "333333333333333", "333333333333333", "333333333333333"];
+MAPS.frostCrossing.h=["222222222222222", "222222222222222", "222222222222222", "222002222222222", "220002222200022", "000002222200000", "000002222200000", "000002222200000", "000002222200000", "000002222200000", "000002222202220", "002222222222222", "222222222222222", "222222222222222", "222222222222222"];
 MAPS.frostBridge.h=["444444444444444", "444444444444444", "444444444444444", "444440444004444", "444400444000444", "444000333000444", "440000333000044", "000000333000000", "002200333002200", "002200333002200", "000000333000000", "330000333000033", "333333333333333", "333333333333333", "333333333333333"];
 MAPS.lilyPool.h=["11111000000000111111", "11110000000000011111", "11122000000000011111", "11103300000000011111", "11100333000000000111", "11100003300000000111", "11110000330333000011", "11110000033333330011", "11100000033343330011", "11100000033333330011", "11100000000333000011", "11100000000003000011", "11100000000003300111", "11100000000000300011", "11100000000000330000", "11110000000000030000", "11110000000000032000", "11111111111111112111", "11111111111111112111", "11111111111111112111"];
 MAPS.lilyPool.v=["00000000000000000000", "00000000000000000000", "00100000000000000000", "03000000000000000100", "30000000000000000200", "00000000000000000001", "00300000000030000010", "00000000000101230000", "00100000023030300000", "00000000030000000003", "00300000000000000010", "03200000000000000000", "30000000000000000000", "00000000000000000000", "00000000000000000000", "01230000000000000000", "00000000000000000000", "00000003030000000000", "00300032000210300000", "00000121010000000000"];
