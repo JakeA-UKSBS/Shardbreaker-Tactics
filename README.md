@@ -22,26 +22,18 @@ Act 2  Volcanic Isle, Frostveil Reaches or Gemstone Caverns.
 
 ## branching
 - Each act is a branching node map (`genMap()` in `js/18-node-map.js`), following Slay the Spire's map: 15 floors on 4 lanes that cross now and then, then the boss on floor 16. Act 3 is a short straight road instead: tavern, elite, event, camp, then the Crystal Heart.
-- Fixed floors: 1 is a battle, 8 a treasure room, 15 a camp (rest) and 16 the boss. Every other floor is rolled. Two random lanes per map are monster lanes and roll from `ROOM_W`; the other two roll from `ROOM_W_LIGHT`:
+- Fixed floors: 1 is a battle, 4 and 12 taverns, 8 a treasure room, 15 a camp (rest) and 16 the boss. Every other room is rolled from `ROOM_W` (one set of odds for the whole map):
 
-  | Room | Monster lanes | Event lanes | Rules |
-  | --- | --- | --- | --- |
-  | Battle | 45 | 35 | |
-  | Event | 23 | 30 | |
-  | Camp (rest) | 12 | 12 | Not before floor 6, not on floor 14, never twice in a row |
-  | Elite | 10 | 10 | Not before floor 6, never twice in a row; shown as a horned skull |
-  | Tavern | 10 | 13 | Never twice in a row |
+  | Room | Chance | Rules |
+  | --- | --- | --- |
+  | Battle | 35 | |
+  | Event | 35 | |
+  | Camp (rest) | 12 | Not before floor 4, not on floor 14, never twice in a row |
+  | Elite | 18 | Not before floor 6, never twice in a row; shown as a horned skull |
 
-testing
-Room	Heavy side Light side 
-Battle	47 36
-Event	31	42
-Camp	12 12
-Elite	10 10
+  Taverns aren't rolled: floors 4 and 12 are always taverns (one room on each is an armoury when the floor has 2+ rooms). Every route must also have 5–8 fights (elites count) and at least one camp.
 
-
-
-  A roll that breaks a rule is rolled again, so on floors where a room isn't allowed (camps and elites before floor 6, say) the others come up a little more often.
+  A roll that breaks a rule is rolled again, so on floors where a room isn't allowed (camps before floor 4, elites before floor 6, say) the others come up a little more often.
 - On top of the odds, every route through floors 1-14 must have 6-9 fights (elites count) and at least one camp before the fixed one on 15 (`FIGHTS`, `routeOk()`). A lane that fails is rolled again. On top of that, the event lanes have 6-8 fights and at most two battles on floors 2-5.
 - Each map gets 6-8 crossings between neighbouring lanes, never on the same or neighbouring floors, and only where every route still passes those checks.
 - Nodes: Battle; Elite (Elder leader, always drops a relic (1 of 2) and a jade weapon for a unit you choose); Recruit (pick 1 of 3; team caps at 6, `TEAM_CAP`); Rest (train one unit +1 level); Treasure (pick 1 of 3 items); Event (`EVENTS`); Tavern; Boss.
