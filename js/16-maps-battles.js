@@ -15,7 +15,7 @@ Object.assign(CLS,{
   Sage:{n:'Sage',w:['art'],body:'robe',mov:0}
 });
 /* elemental resistances (half damage): the monsters 5e would call immune */
-for(const[k,e]of Object.entries({HellHound:'fire',MagmaDragon:'fire',FireSprite:'fire',BoulderGolem:'fire',FrostWolf:'ice',FrostWorm:'ice',Yeti:'ice'}))if(CLS[k])CLS[k].res=e;
+for(const[k,e]of Object.entries({HellHound:'fire',MagmaDragon:'fire',MagmaSprite:'fire',BoulderGolem:'fire',FrostWolf:'ice',FrostWorm:'ice',Yeti:'ice'}))if(CLS[k])CLS[k].res=e;
 IT.batBite={n:'Bite',t:'blade',kind:'claw',mt:4,hit:90,crit:5,r:[1,1],uses:99,key:'bite'};/* the Cave Bat's bite: weaker than the big Bite */
 IT.crystalBall={n:'Crystal Ball',t:'item',kind:'orb',uses:1,key:'crystalBall'};
 IT.crystalShards={n:'Crystal Shards',t:'art',kind:'talisman',el:'earth',mt:7,hit:80,crit:10,r:[1,2],uses:99,mag:true,key:'crystalShards'};
@@ -221,7 +221,12 @@ function genBattle(n,kind){
       if(b.hp)bu.maxhp=bu.hp=b.hp+(A(2)?16:0);/* a set HP (the Crystal Heart: 200 at Normal, the same Ascension 2 bonus as before) */
       const bc=new Set(cellsOf(bx,by,bsz).map(c=>key(...c))),tk=new Set([...bc,...out.map(u=>key(u.x,u.y))]);
       for(const u of out)if(bc.has(key(u.x,u.y))){let t=null;for(const s of spawnTiles(m))if(!tk.has(key(s.x,s.y))){t=s;break}if(t){u.x=t.x;u.y=t.y;tk.add(key(t.x,t.y))}}
-      out.push(bu)}
+      out.push(bu);
+      /* the Crystal Heart's six shields: spread round it, about 3 tiles out */
+      if(b.crystals){const cx=bx+(bsz-1)/2,cy=by+(bsz-1)/2,c=[];for(let y=0;y<m.map.length;y++)for(let x=0;x<m.map[0].length;x++){const d=Math.max(Math.abs(x-cx),Math.abs(y-cy));if(d>=2.5&&d<=3.5&&TER[m.map[y][x]].c<99&&!tk.has(key(x,y)))c.push({x,y,a:Math.atan2(y-cy,x-cx)})}
+        HEART_CRYSTALS.forEach((k,i)=>{const want=-Math.PI+i*Math.PI/3+Math.PI/6;let best=null,bd=9;for(const t of c){const d=Math.abs(Math.atan2(Math.sin(t.a-want),Math.cos(t.a-want)));if(d<bd&&!tk.has(key(t.x,t.y))){bd=d;best=t}}
+          if(best){const u=mkMon(k,1);u.x=best.x;u.y=best.y;u.crystal=1;tk.add(key(best.x,best.y));out.push(u)}})}
+    }
     if(A(5))out.forEach(u=>{if(!u.skill)u.skill=pick(['wrath','steadfast','swiftstrike','bulwark','focus'])});
     return out};
   /* reinforcements are plain data so they survive a save: {turn:[{c,lv,x,y,ifBoss}]} */
