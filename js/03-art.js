@@ -59,9 +59,10 @@ const MON_SHEET={HellHound:{n:6,fw:120,fh:64,x0:20,w:100,disp:64,left:true,windu
   Wolf:{n:5,fw:100,fh:64,x0:0,w:100,disp:64,left:true,windup:[1,2],swing:3,follow:[4]},
   FrostWolf:{n:4,fw:100,fh:64,x0:0,w:92,disp:64,left:true,abil:{howl:[1,2,3]}},
   BlightedTreant:{n:3,fw:74,fh:64,x0:0,w:74,disp:64,left:true,windup:[1],swing:2,follow:[1]},/* Rhi's treant: idle, claw raised, the swipe */
-  IceTroll:{n:6,fw:74,fh:74,x0:0,w:74,disp:74,left:true,swing:1,abil:{iceBurst:[3,4,5]}},/* Rhi's Ice Troll: idle, slam (its attack), idle, then Ice Burst: breaks apart, explodes into spikes, pulls back together */
+  IceGolem:{n:6,fw:74,fh:74,x0:0,w:74,disp:74,left:true,swing:1,abil:{iceBurst:[3,4,5]}},/* Rhi's Ice Golem: idle, slam (its attack), idle, then Ice Burst: breaks apart, explodes into spikes, pulls back together */
   SandWorm:{n:11,fw:64,fh:64,x0:0,w:64,disp:64,left:true,windup:[1],swing:2,follow:[3],abil:{burrow:[4,5,6,7,8,9]},land:{burrow:[10]}},/* Rhi's Sand Worm: idle, bite, then Burrow: curls, rises, dives into the sand, a mound; land: bursts out at the new tile */
   SpiritFrog:{n:8,fw:64,fh:64,x0:0,w:64,disp:64,idle:3,windup:[3],swing:6,swingFar:4,follow:[7],spawn:[0,1,2]},/* Rhi's frog: 3 frames through the summon portal, idle, acid spit (range 2), idle, tongue lash (range 1), idle */
+  FrostWorm:{n:10,fw:64,fh:64,x0:0,w:64,disp:64,left:true,windup:[1],swing:2,follow:[3],abil:{burrow:[4,5,6,7,8]},land:{burrow:[9]}},/* Rhi's Frost Worm: idle, rears back, bites; Burrow: curls, rises, dives into the snow, a mound; bursts out */
   CaveBat:{n:5,fw:74,fh:64,x0:0,w:74,disp:64,left:true,windup:[2],swing:3,follow:[4],abil:{screech:[2,2,4]}},/* Rhi's cave bat: perched (2), wings up, swoop, wings up */
   BlightedStag:{n:2,fw:64,fh:64,x0:0,w:64,disp:64,left:true,swing:1,abil:{charge:[1,1,1]}},/* the Blighted Stag: standing, head down for the charge */
   Lamia:{n:4,fw:64,fh:64,x0:0,w:64,disp:64,left:true,swing:2,mouth:[16,15],abil:{stoneGaze:[1,1,1],constrict:[3,3,3]}},/* idle, red-eyed gaze, spit, coiled */
