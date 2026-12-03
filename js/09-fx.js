@@ -171,6 +171,7 @@ const FX={
   axeSmear:{src:'art/fx/axe-smear.png',fw:128,fh:104,n:8,ax:65,ay:55,ms:50},/* axes (Vaar's hatchet): a big overhead arc */
   spearThrust:{src:'art/fx/spear-thrust.png',fw:72,fh:32,n:9,ax:58,ay:18,ms:45},/* spears: a stab, its tip on the target */
   arrow:{src:'art/fx/arrow.png',fw:64,fh:32,n:6,ax:44,ay:18,ms:60},/* bows: frames 1-2 in flight (tip at 44,18), 3-5 it thunks in (tip at 53) */
+  vineLeaves:{src:'art/fx/vine-leaves.png',fw:80,fh:56,n:4,ax:24,ay:40,ms:90},/* Grasping Roots: leaves swirl in round the target */
   tendrils:{src:'art/fx/dark-tendrils.png',fw:64,fh:56,n:20,ax:31,ay:51,ms:60,hit:7},/* Morrigan's Hex: dark tendrils rise round the target, then sink away */
   levelUp:{src:'art/fx/level-up.png',fw:64,fh:96,n:9,ax:32,ay:80,ms:80},/* levelling up on the map: stars and chevrons rise round the unit */
   sanctuary:{src:'art/fx/sanctuary.png',fw:72,fh:88,n:16,ax:36,ay:82,ms:60},/* Sanctuary: a shimmering shield bubble round each guarded ally */
@@ -213,6 +214,7 @@ const TILE_FX={
       b=uBox(u),toL=ex<b.l+b.w/2,sx=b.l+b.w/2+(toL?-10:10),sy=b.t+b.h*.45,L=Math.max(...ps.map(([x,y])=>Math.hypot(x-sx,y-sy)))+20;
     return fxPlay(FX.frostBreath,sx,sy,{rot:Math.atan2(ey-sy,ex-sx)*180/Math.PI,k:1.5,sx:L/(92*1.5)})},
   tendrils:tiles=>Promise.all(tiles.map(([x,y])=>{const p=tileTop(x,y,vhOf(x,y));return fxPlay(FX.tendrils,p.x,p.y+TH/2+4,{k:1.4})})),
+  leaves:tiles=>Promise.all(tiles.map(([x,y])=>{const p=tileTop(x,y,vhOf(x,y));return fxPlay(FX.vineLeaves,p.x,p.y+TH/2-6,{k:1.4})})),
   spike:tiles=>Promise.all(tiles.map(([x,y])=>{const p=tileTop(x,y,vhOf(x,y));return fxPlay(FX.earthSpike,p.x,p.y+TH/2+2,{k:.75})})),
   smoke:(tiles,u)=>{const[x,y]=fxMid(u);return fxPlay(FX.smoke,x,y+8,{k:2.6})},
   holy:tiles=>Promise.all(tiles.map(([x,y])=>sleep(D(Math.random()*260)).then(()=>{const p=tileTop(x,y,vhOf(x,y));return fxPlay(FX.holyBeam,p.x,p.y+TH/2,{k:1.4})})))};
