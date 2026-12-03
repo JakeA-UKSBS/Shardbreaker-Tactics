@@ -67,16 +67,19 @@ const BIOMES={
     boss:{name:'Pyraxis, the Magma Dragon',cls:'MagmaDragon',sz:3,s:[42,12,10,6,4,2,10,9],items:['magmaBreath'],skill:'steadfast'}},
   /* Act 3, the end of every run: not in the region draw (biomeIds). Its monsters are the Heart's own crystal creatures */
   heart:{n:'The Heart of the Blight',noThe:1,bg:'#3a1018',d:'Scorched ground split by veins of glowing gem. Every crystal in these lands grew from what waits here.',
-    tip:['heart','The Crystal Heart','Six Blight Crystals shield the Heart: it can’t be hurt until they’re all shattered. The Heart never moves, but it strikes from 2 to 6 tiles away. Get next to it: it can’t hit what’s beside it. On even turns it hurls a Crystal Storm at your toughest unit and everyone next to them, so spread out. It calls more blighted monsters on turns 3, 5 and 7.'],
+    tip:['heart','The Crystal Heart','Two Blight Crystals, in the colours of the bosses you’ve beaten, each give the Heart +3 Def and +3 Res until they’re shattered, and a Gem Sentinel guards each one. The Heart never moves, but it strikes from 2 to 6 tiles away. Get next to it: it can’t hit what’s beside it. On even turns it hurls a Crystal Storm at your toughest unit and everyone next to them, so spread out.'],
     maps:['heartHall'],bossMap:'heartCore',pool:[['GemSentinel',2]],elitePool:[['GemSentinel',3]],
-    boss:{name:'The Crystal Heart',cls:'CrystalHeart',crystals:1,hp:200,sz:3,mov:0,s:[56,0,8,8,0,0,8,11],items:['shatter','crystalSpikes'],skill:'focus',summon:'*',bars:3,summonTxt:'The Crystal Heart calls the blighted!',intro:'The Crystal Heart beats at the centre of the chamber, and every crystal in these lands beats with it. Shatter it to end the blight.'}}
+    boss:{name:'The Crystal Heart',cls:'CrystalHeart',crystals:1,hp:200,sz:3,mov:0,s:[56,0,8,8,0,0,8,11],items:['shatter','crystalSpikes'],skill:'focus',bars:3,intro:'The Crystal Heart beats at the centre of the chamber, and every crystal in these lands beats with it. Shatter it to end the blight.'}}
 };
 
 /* PNG art (art/<key>.png, see art() in 03-art.js) */
 function bioTile(k){return art('tiles/'+k)}
 
-/* the Blight Crystals: six floating crystals round the Crystal Heart, one in each boss's colour. They don't move or attack, and the
-   Heart can't be hurt until all six are shattered. 20 HP, tough (Def 6, Res 6) */
+/* the Blight Crystals: floating crystals round the Crystal Heart, one in each boss's colour (two in the fight: see BOSS_GEM).
+   They don't move or attack; each one standing gives the Heart +3 Def and +3 Res. 20 HP, tough (Def 6, Res 6) */
 const HEART_CRYSTALS=['CrystalRed','CrystalBlue','CrystalOrange','CrystalGold','CrystalPurple','CrystalTeal'];
 for(const c of HEART_CRYSTALS){CLS[c]={n:'Blight Crystal',w:[],body:'crystal',mov:0};FOE[c]={b:[20,0,0,0,0,0,6,6],g:[0,0,0,0,0,0,0,0],items:[]}}
-const heartShielded=()=>typeof state!=='undefined'&&state.units.some(o=>o.crystal&&o.hp>0);
+/* the Blight Crystals still standing: each gives the Heart +3 Def and +3 Res */
+const crystalsUp=()=>typeof state==='undefined'?0:state.units.filter(o=>o.crystal&&o.hp>0).length;
+/* each region's boss gem: the Heart's two crystals are the colours of the act 1 and act 2 bosses */
+const BOSS_GEM={swamp:'CrystalTeal',forest:'CrystalOrange',mountain:'CrystalRed',desert:'CrystalGold',snow:'CrystalBlue',cavern:'CrystalPurple'};
