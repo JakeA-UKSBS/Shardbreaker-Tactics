@@ -15,9 +15,9 @@ Act 2  Volcanic Isle, Frostveil Reaches or Gemstone Caverns.
 | --- | --- | --- | --- |
 | Sobek’s Mire | Blighted Crocs, Lamias, Swamp Oozes | Starting a turn in ankle-deep water or mangrove roots costs 1 Move; sand is solid | Krondis the alligator |
 | Cursed Woodland | Wolves, Blighted Stags, Blighted Treants | Cursed thickets: +10 Avoid, 2 Move to enter | The Hollow Bear |
-| Volcanic Isle | Hell Hounds, Magma Golems, Fire Sprites (Hell Hound art is a placeholder) | Magma blocks foot units; fliers and fire creatures cross it | Pyraxis, the Magma Dragon |
+| Volcanic Isle | Hell Hounds, Magma Golems, Magma Sprites (Hell Hound art is a placeholder) | Magma blocks foot units; fliers and fire creatures cross it | Pyraxis, the Magma Dragon |
 | Sandstone Desert | Sand Worms, Sandstone Golems | Quicksand costs 1 Move next turn; sandstone outcrops (cream feldspar with smoky quartz) give cover | The Pyrite Colossus |
-| Frostveil Reaches | Frost Wolves, Ice Worms, Ice Trolls  | Deep snow costs 1 Move next turn (snow creatures ignore it); frozen lakes −10 Avoid; blue agate gives cover | The Yeti  |
+| Frostveil Reaches | Frost Wolves, Frost Worms, Ice Golems  | Deep snow costs 1 Move next turn (snow creatures ignore it); frozen lakes −10 Avoid; blue agate gives cover | The Yeti  |
 | Gemstone Caverns | Gem Golems | Emerald, ruby and sapphire clusters give cover; walls are iridescent rock | Amethyra, the Amethyst Turtle |
 
 ## branching

@@ -19,8 +19,8 @@ const M=id=>!!(run&&run.meals&&run.meals.some(m=>m.id===id&&m.n>0));
 function afterFightMeals(){if(!run)return;if(run.meals){run.meals.forEach(m=>m.n--);run.meals=run.meals.filter(m=>m.n>0)}}
 
 /* ---- the tavern ---- */
-/* KEEPER: the innkeeper's name and sprite colours */
-const KEEPER={name:'Marla',look:{style:'bun',hair:'#8a2a22',skin:'#e8b98f',cloth:'#5a6a3a',sash:'#7a5230',eye:'#3a5a8a',apron:true}};
+/* KEEPER: the innkeeper's name (she's drawn into Rhi's tavern scene) */
+const KEEPER={name:'Marla'};
 /* p = price in gold, d = effect, all = affects the whole squad, st = which stat(s) the chosen unit gains */
 const DRINKS={
   ale:{n:'A round of ale',p:25,d:'Every unit gains 15 EXP.',all:true},
@@ -41,9 +41,8 @@ function tavShow(text,opts){
 /* Innkeeper's Token: tavern prices 10g less */
 const tp=n=>Math.max(0,n-(R('token')?10:0));
 function spend(n){run.gold=gold()-n;sfx('buy')}
-function keeperArt(){return art('npcs/innkeeper')}
 async function tavernNode(){
-  const look={...KEEPER.look},keeper=keeperArt(),bought=new Set(),done={},B=actBiome();
+  const bought=new Set(),done={},B=actBiome();
   const hires=castOffer(3,Math.max(1,Math.round(run.roster.reduce((a,u)=>a+u.lv,0)/run.roster.length))+(R('lantern')?1:0),'tavern');
   /* hires who join already advanced (Lv 1 but strong: and the after-Act-1 cast) cost 45 more */
   const price=u=>tp(40+15*u.lv+(CLS[u.cls].tier===2?45:0));

@@ -73,15 +73,15 @@ An effective hit multiplies weapon Mt ×2. Only your side deals them for now.
 | Armoured | Magma Golem, Crystal Sentinel, Sandstone Golem, Pyrite Colossus, Gem Golem, Amethyst Turtle, Yeti | War Hammer, Stonebane |
 | Beast | Wolf, Blighted Stag, Hell Hound, Frost Wolf, Hollow Bear, Spirit Frog, Cave Bat | Hunting Spear, bows, Wolfsbane |
 | Colossal | Every 2×2 or 3×3 boss | Giantslayer |
-| Infernal | Hell Hound, Magma Dragon (Pyraxis), Fire Sprite | Light (Dawn Sigil, light abilities), Holy Sword, Fiendbane |
+| Infernal | Hell Hound, Magma Dragon (Pyraxis), Magma Sprite | Light (Dawn Sigil, light abilities), Holy Sword, Fiendbane |
 | Plant | Blighted Treant | Fire |
 | Ooze | Swamp Ooze | Lightning |
-| Ice | Ice Troll, Ice Worm | Fire |
+| Ice | Ice Golem, Frost Worm | Fire |
 | Scaled | Alligator (Krondis), Blighted Croc, Lamia | Ice |
 
 The Holy Sword counts as light.
 
-**Elemental resistances** (half damage from your attacks of that element): Hell Hound, Magma Dragon, Fire Sprite, Magma Golem: fire · Frost Wolf, Ice Worm, Yeti: ice. The in-game chart (What beats what) lists every monster each row covers on hover.
+**Elemental resistances** (half damage from your attacks of that element): Hell Hound, Magma Dragon, Magma Sprite, Magma Golem: fire · Frost Wolf, Frost Worm, Yeti: ice. The in-game chart (What beats what) lists every monster each row covers on hover.
 
 ## Skills
 
@@ -173,11 +173,13 @@ Learned skills cost capacity (base 20, +5 when promoted). Personal skills are fr
 | Region | Monsters (weight; from floor) | Elite pack | Boss |
 |---|---|---|---|
 | Sobek’s Mire | Swamp Ooze, Blighted Croc 3, Lamia 3 (fl 2+),  | Swamp Ooze, Lamia, Blighted Croc | Krondis |
-| Cursed Woodland | Wolf 2 (often in pairs), Blighted Stag 3, Blighted Treant 3 | Blighted Treant, Blighted Stag, Wolf | The Hollow Bear |
-| Volcanic Isle | Hell Hound 4, Fire Sprite 2 (fl 2+), Magma Golem 3 (fl 3+) | Magma Golem, Hell Hound, Fire Sprite | Pyraxis, the Magma Dragon |
+| Cursed Woodland | Wolf 4, Blighted Stag 3 (fl 2+), Blighted Treant 2 (fl 5+) | Blighted Treant, Blighted Stag, Wolf | The Hollow Bear |
+| Volcanic Isle | Hell Hound 4, Magma Sprite 2 (fl 2+), Magma Golem 3 (fl 3+) | Magma Golem, Hell Hound, Magma Sprite | Pyraxis, the Magma Dragon |
 | The Heart of the Blight | Floating Crystals(4), Gem Golem | Crystal Sentinel, Shardling, Prism | The Crystal Heart |
+
+**The Crystal Heart fight:** six **Blight Crystals** float about 3 tiles round the Heart, one in each boss's colour. Each has 20 HP, Def 6 and Res 6, and they don't move or attack. The Heart takes no damage until all six are shattered.
 | Sandstone Desert | Sand Worm 4, Sandstone Golem 2 (fl 4+) | Sandstone Golem, Sand Worm | The Pyrite Colossus |
-| Frostveil Reaches | Frost Wolf 4, Ice Worm 2 (fl 4+), Ice Troll 2 (fl 5+) | Ice Worm, Ice Troll, Frost Wolf | The Yeti |
+| Frostveil Reaches | Frost Wolf 4, Frost Worm 2 (fl 4+), Ice Golem 2 (fl 5+) | Frost Worm, Ice Golem, Frost Wolf | The Yeti |
 | Gemstone Caverns | Cave Bat 4, Gem Golem 3 (fl 2+) | Gem Golem, Cave Bat | Amethyra, the Amethyst Turtle |
 
 ## Monster moves
@@ -191,14 +193,14 @@ Each monster has 2 moves on cooldowns (no MP). On its turn it scores every ready
 | Wolf | Howl (CD 4): allies within 2 Rallied 2 turns | Hamstring (CD 3): melee 0.8×, Slow |
 | Blighted Treant | Grasping Roots (CD 3): range 1–3, Root | Bark Skin (CD 4): Guard self |
 | The Hollow Bear | Maul (CD 3): melee 1.5×, Sunder 2 turns | Roar (CD 4): enemies within 2 Weak |
-| Fire Sprite | Fireball (CD 3): single target at range 2–3, 0.8× magic, Burn | Flicker (CD 3): blink up to 4 tiles (when hurt and next to a foe) |
+| Magma Sprite | Fireball (CD 3): single target at range 2–3, 0.8× magic, Burn | Flicker (CD 3): blink up to 4 tiles (when hurt and next to a foe) |
 | Magma Golem | Molten Fist (CD 3): melee 1.2×, Burn | Eruption (CD 4): 0.8× to every enemy around it |
 | Pyraxis | Searing Breath (CD 3): cone, 1.0× magic, Burn | Wing Gust (CD 4): 0.5× and push 1 within 2 |
 | Sand Worm | Burrow (CD 3): tunnel up to 4 tiles, 1.0× to every enemy around the exit | Sand Blast (CD 3): cone, 0.8×, Blind |
 | Frost Wolf | Frost Bite (CD 3): melee 1.0×, Slow | Howl (CD 4) |
-| Ice Worm | Burrow (CD 3) | Ice Spray (CD 3): 4-tile cone, 0.8×, Slow |
+| Frost Worm | Burrow (CD 3) | Ice Spray (CD 3): 4-tile cone, 0.8×, Slow |
 | Hell Hound | Flame Bite (CD 3): melee 1.0×, Burn | Howl (CD 4) |
-| Ice Troll | Ice Burst (CD 4): 1.0× ice damage to every enemy around it | Regenerate (CD 4): heal 30% (below 60% HP; not while scorched or burning) |
+| Ice Golem | Ice Burst (CD 4): 1.0× ice damage to every enemy around it | Regenerate (CD 4): heal 30% (below 60% HP; not while scorched or burning) |
 | Krondis | Death Roll (CD 3): melee, 3 hits of 0.5× (Rhi's roll animation) | |
 | The Pyrite Colossus | Stalagmite (CD 3): range 1–3, 5 flat damage, Slow | |
 | Sandstone Golem | Sand Stream (CD 3): range 1–3, −10 Hit for 2 turns | Sand Burn (CD 3): range 1–2, 0.6×, Burn |
@@ -213,7 +215,7 @@ Each monster has 2 moves on cooldowns (no MP). On its turn it scores every ready
 |---|---|---|
 | Pack Tactics | Wolf, Frost Wolf | +10 Hit when next to another wolf |
 | Heavy | Magma, Sandstone and Gem Golems | Can't be pushed or pulled |
-| Troll Blood | Ice Troll | Regains 3 HP at the start of each enemy turn. A fire hit (attack, counter or ability) or Burn stops it, and blocks Regenerate, for that turn |
+| Refreeze | Ice Golem | Regains 3 HP at the start of each enemy turn. A fire hit (attack, counter or ability) or Burn stops it, and blocks Regenerate, for that turn |
 | Swamp Swimmer | Blighted Croc | +1 Spd while in water or mangrove roots |
 
 

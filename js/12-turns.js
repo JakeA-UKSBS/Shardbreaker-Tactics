@@ -141,7 +141,7 @@ async function act(a){
 async function fight(a,ai,d){
   busy=true;render();if(ensureVisible(d.x,d.y))await sleep(380);
   const res=resolve(a,ai,d);
-  /* Troll Blood: a fire hit stops regeneration next turn */
+  /* Refreeze: a fire hit stops regeneration next turn */
   {const el=(u,i)=>i>=0&&u.items[i]?(IT[u.items[i].k]||{}).el:null;for(const e of res.ev)if(e.dmg>0){const[by,i,t]=e.by==='a'?[a,ai,d]:[d,res.f.di,a];if(el(by,i)==='fire')t.scorched=1}}
   await quickPlay(a,d,res);
   a.hp=res.hpA;d.hp=res.hpD;
@@ -196,14 +196,14 @@ function spawnWaves(t){const w=BATTLE.waves;if(!w||!w[t])return;const bo=state.u
   if(!fs.length)return;const taken=new Set(state.units.filter(u=>u.hp>0).flatMap(u=>cellsOf(u.x,u.y,u.sz).map(c=>key(...c))));
   for(const f of fs)f.fresh=1;/* reinforcements can't attack on the enemy phase after they arrive */
   for(const f of fs){const p=freeNear(f.x,f.y,taken,f);f.x=p.x;f.y=p.y;taken.add(key(p.x,p.y));state.units.push(f)}render();toast(bo&&BATTLE.waves[t][0]?.ifBoss?BATTLE.summonTxt||`${bo.name} raises the dead!`:'Enemy reinforcements!')}
-/* Troll Blood: trolls regain 3 HP at the start of their turn, unless fire hit them since their last turn or they are burning */
-function trollBlood(){for(const u of state.units){if(u.hp<=0||pasOf(u)!=='trollBlood')continue;u.noRegen=!!(u.scorched||hasSt(u,'burn'));u.scorched=0;if(u.hp>=u.maxhp)continue;
+/* Refreeze: Ice Golems regain 3 HP at the start of their turn, unless fire hit them since their last turn or they are burning */
+function refreeze(){for(const u of state.units){if(u.hp<=0||pasOf(u)!=='refreeze')continue;u.noRegen=!!(u.scorched||hasSt(u,'burn'));u.scorched=0;if(u.hp>=u.maxhp)continue;
   if(u.noRegen){pop(u,'No regen','miss');continue}const h=Math.min(3,u.maxhp-u.hp);u.hp+=h;pop(u,'+'+h,'heal')}}
 /* Klaus's Flame Wall (state.fire: tile -> enemy turns left): 4 damage to an enemy that starts its turn in the fire or moves through it.
-   Like Burn, it never takes the last HP */
+   It can kill: the dead are cleared and the fight checked straight away */
 const FIRE_DMG=4;
-function fireHurt(u){const d=Math.min(FIRE_DMG,u.hp-1);if(d>0){u.hp-=d;pop(u,'Flame Wall -'+d,'crit');sfx('fire')}}
-function fireTick(){if(!state.fire)return;for(const u of state.units)if(u.team==='e'&&u.hp>0&&state.fire[key(u.x,u.y)])fireHurt(u)}
+function fireHurt(u){const d=Math.min(FIRE_DMG,u.hp);u.hp-=d;pop(u,'Flame Wall -'+d,'crit');sfx('fire');if(u.hp<=0){render();state.units=state.units.filter(o=>o.hp>0);checkEnd()}}
+function fireTick(){if(!state.fire)return;for(const u of state.units.slice())if(u.team==='e'&&u.hp>0&&state.fire[key(u.x,u.y)])fireHurt(u)}
 /* does the cheapest path from where it stands to (tx,ty) cross a fire tile (its start tile not counted)? */
 function fireCrossed(u,tx,ty){if(!state.fire||!Object.keys(state.fire).length)return false;const S=key(u.x,u.y),dist={[S]:0},prev={},q=[[0,u.x,u.y]];
   while(q.length){q.sort((a,b)=>a[0]-b[0]);const[d,x,y]=q.shift();if(x===tx&&y===ty)break;if(d>dist[key(x,y)])continue;
@@ -245,7 +245,7 @@ async function enemyPhase(){
   for(const u of state.units)if(u.team==='p')u.stone=0;
   banner('Enemy Phase','e');await sleep(950);
   for(const u of state.units)if(u.team==='e')for(const k in u.cd||{})if(u.cd[k]>0)u.cd[k]--;
-  phaseHeal('e');trollBlood();tickSt('e','start');burnTick('e');fireTick();render();await runAI('e');tickSt('e','end');
+  phaseHeal('e');refreeze();tickSt('e','start');burnTick('e');fireTick();render();await runAI('e');tickSt('e','end');
   busy=false;if(over)return;
   spawnWaves(state.turn+1);
   state.turn++;state.units.forEach(u=>{u.acted=false;u.canto=0});phase='player';phaseHeal('p');abPlayerStart();
@@ -295,10 +295,11 @@ let acting=null;/* the unit whose turn it is during the enemy phase, shown in th
 async function runAI(team){
   for(const e of state.units.filter(u=>u.team===team)){
     if(e.hp<=0||over)continue;acting=e;render();if(e.stone){e.stone=0;render();continue}if(hasSt(e,'stun')){pop(e,'Stunned','miss');await sleep(300);continue}
+    if(e.crystal)continue;/* Blight Crystals just float there */
     if(e.boss&&e.cls==='CrystalHeart'&&state.turn%2===0){await crystalStorm(e);if(over)break;continue}const plan=aiPlan(e);
     /* fresh reinforcements can move, but hold off attacking until the next enemy phase */
     if(e.fresh){plan.target=null;plan.abil=null}
-    if(plan.tile&&(plan.tile.x!==e.x||plan.tile.y!==e.y)){if(ensureVisible(plan.tile.x,plan.tile.y))await sleep(300);const crossed=fireCrossed(e,plan.tile.x,plan.tile.y);stepSfx(e,plan.tile.x,plan.tile.y);e.x=plan.tile.x;e.y=plan.tile.y;render();await sleep(330);if(crossed)fireHurt(e)}
+    if(plan.tile&&(plan.tile.x!==e.x||plan.tile.y!==e.y)){if(ensureVisible(plan.tile.x,plan.tile.y))await sleep(300);const crossed=fireCrossed(e,plan.tile.x,plan.tile.y);stepSfx(e,plan.tile.x,plan.tile.y);e.x=plan.tile.x;e.y=plan.tile.y;render();await sleep(330);if(crossed){fireHurt(e);if(e.hp<=0){await sleep(400);continue}}}
     /* Cover: the protector takes the hit instead, if the attacker can reach them from here */
     if(plan.target&&hasSt(plan.target,'cover')){const cv=byId(plan.target.st.cover.by);if(cv&&cv.hp>0&&cv!==plan.target){const wl=wpnsAt(e,man(e,cv),cv);if(wl.length){pop(cv,'Cover!','heal');plan.target=cv;plan.wi=wl[0];await sleep(250)}}}
     if(plan.abil){if(ensureVisible(plan.aim.x,plan.aim.y))await sleep(300);toast(`${e.name} uses ${ABIL[plan.abil].n}`);await useAbility(e,plan.abil,plan.aim.x,plan.aim.y);busy=true}
