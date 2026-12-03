@@ -70,7 +70,7 @@ An effective hit multiplies weapon Mt ×2. Only your side deals them for now.
 
 | Monster type | Who has it | Beaten by |
 |---|---|---|
-| Armoured | Magma Golem, Gem Sentinel, Sandstone Golem, Pyrite Colossus, Gem Golem, Amethyst Turtle, Yeti | War Hammer, Stonebane |
+| Armoured | Magma Golem, Gem Sentinel, Sandstone Golem, Pyrite Colossus, Amethyst Golem, Amethyst Turtle, Yeti | War Hammer, Stonebane |
 | Beast | Wolf, Blighted Stag, Hell Hound, Frost Wolf, Hollow Bear, Spirit Frog, Cave Bat | Hunting Spear, bows, Wolfsbane |
 | Colossal | Every 2×2 or 3×3 boss | Giantslayer |
 | Infernal | Hell Hound, Magma Dragon (Pyraxis), Magma Sprite | Light (Dawn Sigil, light abilities), Holy Sword, Fiendbane |
@@ -175,12 +175,12 @@ Learned skills cost capacity (base 20, +5 when promoted). Personal skills are fr
 | Sobek’s Mire | Swamp Ooze, Blighted Croc 3, Lamia 3 (fl 2+),  | Swamp Ooze, Lamia, Blighted Croc | Krondis |
 | Cursed Woodland | Wolf 4, Blighted Stag 3 (fl 2+), Blighted Treant 2 (fl 5+) | Blighted Treant, Blighted Stag, Wolf | The Hollow Bear |
 | Volcanic Isle | Hell Hound 4, Magma Sprite 2 (fl 2+), Magma Golem 3 (fl 3+) | Magma Golem, Hell Hound, Magma Sprite | Pyraxis, the Magma Dragon |
-| The Heart of the Blight | Floating Crystals(4), Gem Golem | Gem Sentinel | The Crystal Heart |
+| The Heart of the Blight | Floating Crystals(4), Amethyst Golem | Gem Sentinel | The Crystal Heart |
 
 **The Crystal Heart fight:** six **Blight Crystals** float about 3 tiles round the Heart, one in each boss's colour. Each has 20 HP, Def 6 and Res 6, and they don't move or attack. The Heart takes no damage until all six are shattered.
 | Sandstone Desert | Sand Worm 4, Sandstone Golem 2 (fl 4+) | Sandstone Golem, Sand Worm | The Pyrite Colossus |
 | Frostveil Reaches | Frost Wolf 4, Frost Worm 2 (fl 4+), Ice Golem 2 (fl 5+) | Frost Worm, Ice Golem, Frost Wolf | The Yeti |
-| Gemstone Caverns | Cave Bat 4, Gem Golem 3 (fl 2+) | Gem Golem, Cave Bat | Amethyra, the Amethyst Turtle |
+| Gemstone Caverns | Cave Bat 4, Amethyst Golem 3 (fl 2+) | Amethyst Golem, Cave Bat | Amethyra, the Amethyst Turtle |
 
 **Defence fights:** hold out for 5–6 turns while waves arrive from the map edges furthest from your deploy tiles. Each region has one Defence map. The Sandstone Desert's (the Fallen Colossus) starts you in the middle of a ring of ruins, so waves come from every side. The Cursed Woodland's (the Ruined Fort) starts you in the courtyard with a **villager** in the inner hall: the villager can't move or fight back, and the fight is lost if they fall.
 
@@ -200,7 +200,9 @@ Each monster has 2 moves on cooldowns (no MP). On its turn it scores every ready
 | Monster | Move 1 | Move 2 |
 |---|---|---|
 | Lamia | Stone Gaze (CD 4): melee, 0.5× magic, Stone | Constrict (CD 3): melee 0.8×, Root + Poison |
-| Swamp Ooze | Mud Spit (CD 3): range 2–3, 0.8×, Slow | Engulf (CD 3): melee 1.0×, Blind 2 turns |
+| Swamp Ooze | Gunk Shot (CD 3): flings a lump of itself, range 2–3, 0.8×, Slow | Mud Heal (CD 4): heals 10 HP (below 60% HP) |
+| Blighted Croc | Grip (CD 3): melee 0.5×, Root 1 turn | |
+| Amethyst Golem | Boulder Toss | Shield Bash (CD 2): melee 1.0×, push 1 |
 | Wolf | Howl (CD 4): allies within 2 Rallied 2 turns | Hamstring (CD 3): melee 0.8×, Slow |
 | Blighted Treant | Grasping Roots (CD 3): range 1–3, Root | Bark Skin (CD 4): Guard self |
 | The Hollow Bear | Maul (CD 3): melee 1.5×, Sunder 2 turns | Roar (CD 4): enemies within 2 Weak |
@@ -225,7 +227,7 @@ Each monster has 2 moves on cooldowns (no MP). On its turn it scores every ready
 | Passive | Monsters | Effect |
 |---|---|---|
 | Pack Tactics | Wolf, Frost Wolf | +10 Hit when next to another wolf |
-| Heavy | Magma, Sandstone and Gem Golems | Can't be pushed or pulled |
+| Heavy | Magma, Sandstone and Amethyst Golems | Can't be pushed or pulled |
 | Refreeze | Ice Golem | Regains 3 HP at the start of each enemy turn. A fire hit (attack, counter or ability) or Burn stops it, and blocks Regenerate, for that turn |
 | Swamp Swimmer | Blighted Croc | +1 Spd while in water or mangrove roots |
 

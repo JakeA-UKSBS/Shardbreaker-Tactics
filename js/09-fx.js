@@ -185,7 +185,8 @@ const FX={
   acidSplash:{src:'art/fx/acid-splash.png',fw:56,fh:40,n:13,ax:37,ay:20,ms:60}/* ...that splashes and drips off the target */
 };
 /* one FX element at board point (x,y): k = scale, rot = degrees, sx = extra horizontal stretch */
-function fxEl(f,x,y,k=1,rot=0,sx=1){const d=document.createElement('div');d.className='fx-strip';
+let FX_TINT='';/* a CSS filter put on effects made while it's set (the Gunk Shot's brown mud) */
+function fxEl(f,x,y,k=1,rot=0,sx=1){const d=document.createElement('div');d.className='fx-strip';if(FX_TINT)d.style.filter=FX_TINT;
   Object.assign(d.style,{width:f.fw+'px',height:f.fh+'px',backgroundImage:`url(${f.src})`,backgroundSize:`${f.n*f.fw}px ${f.fh}px`,transformOrigin:`${f.ax}px ${f.ay}px`,
     transform:`translate(${x-f.ax}px,${y-f.ay}px) rotate(${rot}deg) scale(${k*sx},${k})`});boardEl.appendChild(d);return d}
 const fxFrame=(d,f,i)=>d.style.backgroundPosition=`${-i*f.fw}px 0`;
@@ -216,6 +217,9 @@ const TILE_FX={
     return fxPlay(FX.frostBreath,sx,sy,{rot:Math.atan2(ey-sy,ex-sx)*180/Math.PI,k:1.5,sx:L/(92*1.5)})},
   /* the Frost Worm's Ice Spray: a frost burst on each tile, rolling out from the worm, turned to face the way it sprays */
   frostSpray:(tiles,u)=>{const o=scrC(u.x,u.y,u.sz);return Promise.all(tiles.map(([x,y])=>[x,y,Math.abs(x-u.x)+Math.abs(y-u.y)]).map(([x,y,d])=>sleep(D((d-1)*90)).then(()=>{const p=tileTop(x,y,vhOf(x,y));return fxPlay(FX.frostSpray,p.x,p.y+TH/2-6,{k:1.3,sx:p.x<o.x?-1:1})})))},
+  /* the Swamp Ooze's Gunk Shot: a lump of mud (the acid glob, tinted brown) flies to the target and splats */
+  gunk:async(tiles,u)=>{const[x,y]=tiles[0]||[u.x,u.y],o=unitAt(x,y)||{x,y,sz:1},b=uBox(u),[ex,ey]=fxMid(o);FX_TINT='sepia(1) saturate(1.6) hue-rotate(-15deg) brightness(.62)';
+    try{await fxFly(FX.acidGlob,b.l+b.w/2,b.t+b.h*.5,ex,ey,1.3);fxPlay(FX.acidSplash,ex,ey,{k:1.4})}finally{setTimeout(()=>FX_TINT='',D(400))}},
   tendrils:tiles=>Promise.all(tiles.map(([x,y])=>{const p=tileTop(x,y,vhOf(x,y));return fxPlay(FX.tendrils,p.x,p.y+TH/2+4,{k:1.4})})),
   leaves:tiles=>Promise.all(tiles.map(([x,y])=>{const p=tileTop(x,y,vhOf(x,y));return fxPlay(FX.vineLeaves,p.x,p.y+TH/2-6,{k:1.4})})),
   spike:tiles=>Promise.all(tiles.map(([x,y])=>{const p=tileTop(x,y,vhOf(x,y));return fxPlay(FX.earthSpike,p.x,p.y+TH/2+2,{k:.75})})),

@@ -153,7 +153,6 @@ const ABIL={
   layOnHands:{n:'Lay on Hands',cd:3,side:'ally',r:[0,1],heal:.8,cure:1,d:'Heals an adjacent ally (or herself) 0.8× (Mag + 5) and cures their bad statuses.'},
   auraOfLight:{n:'Aura of Light',cd:4,side:'self',shape:'burst1',give:['shell',2],d:'She and allies around her get +2 Def and +2 Res for 2 turns.'},
   /* Seren (Summoner) */
-  spiritBolt:{n:'Spirit Bolt',mp:4,mag:1,side:'foe',r:[1,3],dmg:1,d:'1.0× magic damage up to 3 away.'},
   bondMend:{n:'Bond Mend',mp:4,side:'ally',r:[0,3],heal:1,d:'Heal an ally (or her familiar) up to 3 away: 1.0× (Mag + 5).'},
   spiritWard:{n:'Spirit Ward',mp:5,side:'ally',r:[0,3],give:['shell',2],d:'An ally up to 3 away gets +2 Def and +2 Res for 2 turns.'},
   /* Zwei (Mercenary) */
@@ -180,7 +179,7 @@ const KITS={
   kaya:{mp:0,abil:['quickShot','markPrey','rideOn']},
   jun:{mp:0,abil:['flashStep','twinSlash','counterStance']},
   celestine:{mp:0,abil:['radiantThrust','layOnHands','auraOfLight']},
-  seren:{mp:22,abil:['spiritBolt','bondMend','spiritWard']},
+  seren:{mp:22,abil:['bondMend','spiritWard']},
   zwei:{mp:0,abil:['heavyBlow','whirlwind','battleFocus']},
   rook:{passive:'slippery',mp:0,abil:['backstab','smokeBomb','tumble']},
   rhyn:{passive:'heroic',mp:0,abil:['shieldBash','challenge','holdTheLine']},
@@ -194,12 +193,14 @@ const PERSONAL={arthur:'charger',kaya:'outrider',jun:'iaido',klaus:'emberHeart',
 const abilOf=u=>{if(u&&(u.team==='e'||u.summon)&&MKITS[u.cls])return MKITS[u.cls];/* summons (Seren's frog) use their monster kit too */const k=kitOf(u);if(!k)return[];const cn=CLS[u.cls].n,sw=k.asc&&k.asc[cn],l=sw?k.abil.map(id=>sw[id]||id):k.abil;return k.add&&k.add[cn]?[...l,...k.add[cn]]:l};
 
 /* ---- monster moves: 2 per monster, cooldowns only (no MP). Extra fields: stone (Stone, bosses immune), psn (Poison),
-   solo (a self move that only affects the user), healPct (heals this share of max HP). The enemy AI picks between
+   solo (a self move that only affects the user), healPct (heals this share of max HP), healFlat (heals this many HP). The enemy AI picks between
    these and a normal attack by score (aiAbil in 12-turns.js). Monsters not listed here still only attack. */
 Object.assign(ABIL,{
   stoneGaze:{n:'Stone Gaze',cd:5,mag:1,side:'foe',r:[1,1],dmg:.5,stone:.5,d:'0.5× magic damage, and a 50% chance the target is turned to Stone: it skips its next turn and can’t counter. Bosses are immune.'},
   constrict:{n:'Constrict',cd:2,mag:1,side:'foe',r:[1,1],dmg:.8,st:['root',1],psn:1,d:'0.8× magic damage; the target is Rooted and Poisoned.'},
-  mudSpit:{n:'Mud Spit',cd:3,side:'foe',r:[2,3],dmg:.8,st:['chill',1],d:'0.8× damage from 2–3 tiles away, and the target is Slowed.'},
+  gunkShot:{n:'Gunk Shot',tfx:'gunk',cd:3,side:'foe',r:[2,3],dmg:.8,st:['chill',1],d:'Flings a lump of itself 2–3 tiles: 0.8× damage, and the target is Slowed.'},
+  mudHeal:{n:'Mud Heal',cd:4,side:'self',solo:1,healFlat:10,d:'Soaks up the swamp: heals 10 HP.'},
+  grip:{n:'Grip',cd:3,side:'foe',r:[1,1],dmg:.5,st:['root',1],d:'Clamps its jaws on: 0.5× damage, and the target is Rooted (can’t move) for a turn.'},
   howl:{n:'Howl',cd:4,side:'self',shape:'burst2',give:['rally',2],others:1,d:'Allies within 2 tiles are Rallied (+2 Str, +2 Def) for 2 turns.'},
   hamstring:{n:'Hamstring',cd:3,side:'foe',r:[1,1],dmg:.8,st:['chill',1],d:'0.8× damage, and the target is Slowed.'},
   frostBite:{n:'Frost Bite',cd:3,side:'foe',r:[1,1],dmg:1,st:['chill',1],d:'1.0× damage, and the target is Slowed.'},
@@ -231,10 +232,10 @@ Object.assign(ABIL,{
   regenerate:{n:'Regenerate',cd:4,side:'self',solo:1,healPct:.3,d:'Heals 30% of its max HP.'}
 });
 const MKITS={
-  Lamia:['stoneGaze','constrict'],MudMonster:['mudSpit'],
+  Lamia:['stoneGaze','constrict'],MudMonster:['gunkShot','mudHeal'],BogLurker:['grip'],
   Wolf:['howl','hamstring'],BlightedTreant:['graspingRoots','barkSkin'],HollowBear:['maul','roar'],
   MagmaSprite:['fireball','flicker'],BoulderGolem:['moltenFist','eruption','boulderToss'],MagmaDragon:['searingBreath','wingGust'],
-  SandWorm:['burrow','sandBlast'],Krondis:['deathRoll'],PyriteColossus:['stalagmite','boulderToss'],GemGolem:['boulderToss'],CaveBat:['screech'],SandstoneGolem:['sandStream','sandBurn','boulderToss'],Yeti:['groundSlam'],BlightedStag:['charge'],AmethystTurtle:['hunkerDown'],FrostWolf:['frostBite','howl'],FrostWorm:['burrow','iceSpray'],HellHound:['flameBite','howl'],IceGolem:['iceBurst','regenerate']
+  SandWorm:['burrow','sandBlast'],Krondis:['deathRoll'],PyriteColossus:['stalagmite','boulderToss'],AmethystGolem:['boulderToss','shieldBash'],CaveBat:['screech'],SandstoneGolem:['sandStream','sandBurn','boulderToss'],Yeti:['groundSlam'],BlightedStag:['charge'],AmethystTurtle:['hunkerDown'],FrostWolf:['frostBite','howl'],FrostWorm:['burrow','iceSpray'],HellHound:['flameBite','howl'],IceGolem:['iceBurst','regenerate']
 };
 /* the Moves block on an enemy's Details sheet */
 function monSheet(u){const l=u.team==='e'?MKITS[u.cls]:null,P=PASSIVE[pasOf(u)],ph=P?`<div class="skr"><b>${P.n}</b><span class="tag">Passive</span><small>${P.d}</small></div>`:'';if(!l)return P?`<div class="sskill"><div class="skh"><span class="sl">Passive</span></div><div class="skl">${ph}</div></div>`:'';
@@ -324,7 +325,7 @@ function abVs(u,id,t,mult){
 }
 /* an ability's damage bonus for the forecast: relics / skills / statuses, plus what its multiplier adds when it's over 1× */
 function abBonus(u,id,V){const src=dmgBonus(V.c).src.slice(),x=Math.round(V.c.pow*V.m)-V.c.pow;if(V.m>1&&x>0)src.push([ABIL[id].n,x]);return bonusChip(src)}
-function healAmt(u,id,t){const a=ABIL[id];let h=a.healPct?Math.round(t.maxhp*a.healPct):Math.round((u.mag+5)*a.heal);if(has(u,'lastLight')&&t.hp*2<t.maxhp)h=Math.round(h*1.5);return Math.min(h,t.maxhp-t.hp)}
+function healAmt(u,id,t){const a=ABIL[id];let h=a.healFlat?a.healFlat:a.healPct?Math.round(t.maxhp*a.healPct):Math.round((u.mag+5)*a.heal);if(has(u,'lastLight')&&t.hp*2<t.maxhp)h=Math.round(h*1.5);return Math.min(h,t.maxhp-t.hp)}
 /* who Chain Lightning jumps to */
 function chainTo(u,id,t){const a=ABIL[id],out=[];let at=t;for(let i=0;i<a.chain[0];i++){const n=state.units.filter(o=>o!==t&&!out.includes(o)&&o.hp>0&&hostile(o,u)&&man(o,at)<=2).sort((p,q)=>man(p,at)-man(q,at))[0];if(!n)break;out.push(n);at=n}return out}
 
@@ -388,12 +389,12 @@ async function useAbility(u,id,tx,ty){
   /* healing, buffs, cures (casters raise their staff: the swing pose) */
   const posed=allies.length&&u.cast&&!a.dmg&&buffPose(u);if(posed){mapPose(u,posed,allies.find(t=>t!==u)||u);await sleep(D(260))}
   for(const t of allies){
-    if(a.heal||a.healPct){const h=healAmt(u,id,t);if(h){t.hp+=h;pop(t,'+'+h,'heal');healFx(t)}exp+=12}
+    if(a.heal||a.healPct||a.healFlat){const h=Math.min(healAmt(u,id,t),t.maxhp-t.hp);if(h){t.hp+=h;pop(t,'+'+h,'heal');healFx(t)}exp+=12}
     if(a.cure){let c=0;if(t.st)for(const k of Object.keys(t.st))if(STATUS[k]&&STATUS[k].bad){delete t.st[k];c=1}if(t.psn){t.psn=0;c=1}if(t.stone){t.stone=0;c=1}if(c){pop(t,'Cured','heal');exp+=6}}
     if(a.give){addSt(t,a.give[0],a.give[1],u);pop(t,STATUS[a.give[0]].n,'heal');exp+=6}
     if(a.encore){t.acted=false;pop(t,'Encore!','heal');exp+=10}
   }
-  if((a.heal||a.healPct||a.give||a.cure||a.encore)&&id!=='cover')sfx('heal');/* Cover: no heal chime */
+  if((a.heal||a.healPct||a.healFlat||a.give||a.cure||a.encore)&&id!=='cover')sfx('heal');/* Cover: no heal chime */
   for(const[k,n]of a.self||[]){addSt(u,k,n,u);pop(u,STATUS[k].n,'heal')}
   render();if(posed){mapPose(u,posed,allies.find(t=>t!==u)||u);setTimeout(()=>mapPose(u,'idle'),D(550))}/* staff still raised while the cross plays */await sleep(D(300));
   /* defeated enemies: relic heal, drops and gold, as in a normal fight */
