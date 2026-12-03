@@ -28,7 +28,7 @@ Object.assign(CLS,{
   HellHound:{n:'Hell Hound',w:['blade'],body:'beast',mov:6,lava:true},
   CrystalHeart:{n:'Crystal Heart',w:['art'],body:'crystal',mov:0},
   /* the Heart's own creatures (Act 3) */
-  Shardling:{n:'Shardling',w:['blade'],body:'shardling',mov:5},Prism:{n:'Prism',w:['art'],body:'prism',mov:4},CrystalSentinel:{n:'Crystal Sentinel',w:['heavy'],body:'sentinel',mov:3},
+  Shardling:{n:'Shardling',w:['blade'],body:'shardling',mov:5},Prism:{n:'Prism',w:['art'],body:'prism',mov:4},GemSentinel:{n:'Gem Sentinel',w:['heavy'],body:'sentinel',mov:3},
   /* Sobek's Mire */
   Lamia:{n:'Lamia',w:['art'],body:'serpent',mov:5,wade:true},
   BogLurker:{n:'Blighted Croc',w:['blade'],body:'gator',mov:4,wade:true},BlightedTreant:{n:'Blighted Treant',w:['heavy'],body:'golem',mov:3}
@@ -43,7 +43,7 @@ Object.assign(FOE,{
   HellHound:{b:[16,6,0,4,7,1,2,1],g:[.55,.4,0,.3,.45,.1,.15,.1],items:['fangs']},
   Shardling:{b:[16,6,0,5,8,0,3,1],g:[.55,.4,0,.35,.4,0,.2,.1],items:['claws']},
   Prism:{b:[15,0,6,5,4,0,2,6],g:[.5,0,.4,.3,.25,0,.1,.35],items:['crystalShards']},
-  CrystalSentinel:{b:[24,7,0,3,2,0,9,2],g:[.8,.4,0,.25,.1,0,.4,.1],items:['slam']},
+  GemSentinel:{b:[24,7,0,3,2,0,9,2],g:[.8,.4,0,.25,.1,0,.4,.1],items:['slam']},
   BogLurker:{b:[18,6,0,4,5,1,4,0],g:[.65,.4,0,.3,.3,.1,.2,.05],items:['fangs']},
   BlightedTreant:{b:[24,6,0,3,1,0,6,3],g:[.8,.4,0,.25,.1,0,.3,.15],items:['slam']}
 });
@@ -70,7 +70,7 @@ const BIOMES={
   /* Act 3, the end of every run: not in the region draw (biomeIds). Its monsters are the Heart's own crystal creatures */
   heart:{n:'The Heart of the Blight',noThe:1,bg:'#3a1018',d:'Scorched ground split by veins of glowing gem. Every crystal in these lands grew from what waits here.',
     tip:['heart','The Crystal Heart','Six Blight Crystals shield the Heart: it can’t be hurt until they’re all shattered. The Heart never moves, but it strikes from 2 to 6 tiles away. Get next to it: it can’t hit what’s beside it. On even turns it hurls a Crystal Storm at your toughest unit and everyone next to them, so spread out. It calls more blighted monsters on turns 3, 5 and 7.'],
-    maps:['heartHall'],bossMap:'heartCore',pool:[['Shardling',4],['Prism',3],['CrystalSentinel',2]],elitePool:[['CrystalSentinel',3],['Shardling',2],['Prism',2]],
+    maps:['heartHall'],bossMap:'heartCore',pool:[['Shardling',4],['Prism',3],['GemSentinel',2]],elitePool:[['GemSentinel',3],['Shardling',2],['Prism',2]],
     boss:{name:'The Crystal Heart',cls:'CrystalHeart',crystals:1,hp:200,sz:3,mov:0,s:[56,0,8,8,0,0,8,11],items:['shatter','crystalSpikes'],skill:'focus',summon:'*',bars:3,summonTxt:'The Crystal Heart calls the blighted!',intro:'The Crystal Heart beats at the centre of the chamber, and every crystal in these lands beats with it. Shatter it to end the blight.'}}
 };
 
