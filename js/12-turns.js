@@ -153,7 +153,7 @@ async function fight(a,ai,d){
   for(const e of res.ev)if(e.stone){const t=e.by==='a'?d:a;if(t.hp>0&&!stImmune(t,'stone')){t.stone=1;pop(t,'Stone!','crit');sfx('earth');toast(`${t.name} is turned to stone and loses ${t.team==='p'?'their':'its'} next turn`)}}
   /* a summon's EXP goes to the unit that summoned it */
   const ep=p&&p.summon?state.units.find(x=>x.id===p.owner&&x.hp>0):p;
-  if(p&&p.hp>0&&ep){const dealt=res.ev.some(e=>(e.by==='a')===(p===a)&&e.dmg>0);const g=gainExp(ep,Math.min(100,Math.round(expFor(ep,o,dealt,o.hp<=0)*EXP_RATE*(R('tome')?1.5:1)*(has(ep,'quickStudy')?2:1))));if(ep!==p&&g)toast(`${ep.name} gains ${g.amt} EXP`);await showExp(ep,g);if(g&&g.gains)await levelUp(ep,g)}
+  if(p&&p.hp>0&&ep&&!o.wall){const dealt=res.ev.some(e=>(e.by==='a')===(p===a)&&e.dmg>0);const g=gainExp(ep,Math.min(100,Math.round(expFor(ep,o,dealt,o.hp<=0)*EXP_RATE*(R('tome')?1.5:1)*(has(ep,'quickStudy')?2:1))));if(ep!==p&&g)toast(`${ep.name} gains ${g.amt} EXP`);await showExp(ep,g);if(g&&g.gains)await levelUp(ep,g)}
   if(p&&o.hp<=0&&p.hp>0&&R('fang')){const h=Math.min(5,p.maxhp-p.hp);if(h){p.hp+=h;pop(p,'+'+h,'heal')}}
   if(p&&o.hp<=0&&p.hp>0)/* enemy drops go to the spoils: after the win the Found picker asks who takes each one */
     for(const it of o.items.filter(i=>i.d)){(state.loot=state.loot||[]).push(it.k);sfx('item');notify(`${IT[it.k].n} dropped`,'Added to the spoils: choose who takes it after the fight.',icon(it.k))}
@@ -183,9 +183,9 @@ function goalShort(){const c=BATTLE,g=c.goal||'boss',b=state.units.find(u=>u.bos
   if(g==='rout')return`Rout · ${foesLeft()} left`;
   if(g==='defend')return`Hold · turn ${Math.min(state.turn,c.turns)}/${c.turns}`;
   return`Defeat ${b?b.name.replace(/^(The|Captain|Matron) /,'').replace(/ the .*/,''):'boss'}`}
-function loseText(){return'Every unit falls'}
+function loseText(){return BATTLE.villager?'Every unit falls, or the villager does':'Every unit falls'}
 function checkEnd(){if(over)return;
-  if(!state.units.some(u=>u.team==='p'&&!u.summon)){over='lose';render();loseScreen();return}
+  if(!state.units.some(u=>u.team==='p'&&!u.summon)||BATTLE.villager&&!state.units.some(u=>u.villager&&u.hp>0)){over='lose';render();loseScreen();return}
   if(goalWon()){over='win';render();winScreen()}}
 
 /* ==================================================================
@@ -224,11 +224,11 @@ function phaseHeal(team){
 function field(ts,u){
   const dist={},q=[];for(const p of ts){dist[key(p.x,p.y)]=0;q.push([p.x,p.y])}
   while(q.length){q.sort((a,b)=>dist[key(...a)]-dist[key(...b)]);const[x,y]=q.shift(),d=dist[key(x,y)];
-    for(const[dx,dy]of DIRS){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=MW||ny>=MH)continue;const c=u?mcost(u,nx,ny):ter(nx,ny).c;if(c>=99)continue;const nd=d+c,k=key(nx,ny);if(dist[k]===undefined||nd<dist[k]){dist[k]=nd;q.push([nx,ny])}}}
+    for(const[dx,dy]of DIRS){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=MW||ny>=MH)continue;let c=u?mcost(u,nx,ny):ter(nx,ny).c;if(c>=99&&ter(nx,ny).k==='crackwall')c=4;/* a Cracked Wall is a way through, once it's broken */if(c>=99)continue;const nd=d+c,k=key(nx,ny);if(dist[k]===undefined||nd<dist[k]){dist[k]=nd;q.push([nx,ny])}}}
   return dist;
 }
 function aiPlan(e){
-  const tiles=[...reach(e)].map(k=>k.split(',').map(Number));let ps=state.units.filter(u=>u.hp>0&&hostile(u,e)),best=null;
+  const tiles=[...reach(e)].map(k=>k.split(',').map(Number));let ps=state.units.filter(u=>u.hp>0&&!u.wall&&hostile(u,e)),best=null;
   /* Challenged: only the challenger counts as a target, if it can be reached this turn */
   if(hasSt(e,'challenged')){const ch=byId(e.st.challenged.by);if(ch&&ch.hp>0&&tiles.some(([x,y])=>wpnsAt({...e,x,y},man({x,y,sz:e.sz},ch),ch).length))ps=[ch]}
   for(const[x,y]of tiles)for(const p of ps){const d=man({x,y,sz:e.sz},p);
@@ -237,7 +237,11 @@ function aiPlan(e){
       if(!best||s>best.s)best={s,tile:{x,y},target:p,wi}}}
   const ab=aiAbil(e,tiles,ps,!!best);if(ab&&(!best||ab.s>=best.s))return ab;
   if(best||e.hold||e.mov===0)return best||{};
-  const F=field(ps,e);let bt=null,bv=1e9;for(const[x,y]of tiles){const v=(F[key(x,y)]??999)-ter(x,y).av/100;if(v<bv){bv=v;bt={x,y}}}
+  const F=field(ps,e);
+  /* nobody to hit: break the Cracked Wall in reach that's nearest the foes (a monster walled out of a fort batters its way in) */
+  if(e.team==='e'){let wb=null;for(const w of state.units.filter(o=>o.wall&&o.hp>0)){const fw=F[key(w.x,w.y)]??999;if(wb&&fw>=wb.f)continue;
+      for(const[x,y]of tiles){const wi=wpnsAt({...e,x,y},man({x,y,sz:e.sz},w),w)[0];if(wi!==undefined){wb={f:fw,tile:{x,y},target:w,wi};break}}}
+    if(wb)return wb}let bt=null,bv=1e9;for(const[x,y]of tiles){const v=(F[key(x,y)]??999)-ter(x,y).av/100;if(v<bv){bv=v;bt={x,y}}}
   return{tile:bt};
 }
 async function enemyPhase(){

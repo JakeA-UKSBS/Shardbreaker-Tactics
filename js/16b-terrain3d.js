@@ -15,7 +15,7 @@ const propGround=(k,gk)=>OVER_T.includes(k)||k==='boulder'||k==='curse'||k==='ca
 texStyle.textContent+=Object.keys(PROPS).filter(k=>!OVER_T.includes(k)&&k!=='boulder'&&k!=='cactus').map(k=>`.t-g-${k}{background:url(${propGroundArt(k)}) 0 0/100% 100%}`).join('');
 /* stand a prop on tile x,y (called by buildBoard). Its base sits a little below the tile's centre */
 /* other regions' boulders: CraftPix rocks (art/props/<name>.png, padded square, scale × the boulder's size). Regions not listed keep the plain boulder */
-const REGION_ROCKS={desert:[['sand-rock',1.1]],snow:[['ice-block',.9],['snow-peaks',1.1]],forest:[['moss-rock',1.1]],swamp:[['moss-rock',1.1]],mountain:[['red-spire',1.1]],heart:[['red-spire',1.1]]};
+const REGION_ROCKS={desert:[['sand-rock',1.1]],snow:[['ice-block',.9],['snow-peaks',1.1]],forest:[['moss-rock',1.1]],swamp:[['moss-rock',1.1]],mountain:[['red-spire',1.1],['magma-rocks-1',1],['magma-rocks-2',1],['magma-rocks-3',.75]],/* the Volcanic Isle: red spires and smouldering mini-volcano rocks */heart:[['red-spire',1.1]]};
 /* tile kinds drawn with CraftPix rocks in every region: the desert's Sandstone Rocks (k) are the upright sand rock, mirrored on every other tile
    (the pale stone piles were drawn from above, so they looked like they were lying flat) */
 /* ROCK_W: widest a single rock prop is drawn, in px (a tile is 68 wide) */
@@ -26,6 +26,8 @@ const KIND_ROCKS={sandstone:[['sand-rock',1.1]],
   curse:[['wood-bush',.8],['wood-shroom-1',.9],['wood-shroom-2',.9],['wood-shroom-3',.9]],
   /* the desert's Cactus (C): tall, branching and small (the art's own sizes), picked by tile */
   cactus:[['cactus-1',1],['cactus-2',1],['cactus-3',1]],
+  /* the Volcanic Isle's crags (Rubble there): a mix of mini-volcano rocks and the plain crag ('' keeps the crag's own art) */
+  crag:[['magma-rocks-1',1],['magma-rocks-2',1],['',1],['magma-rocks-3',.75],['',1]],
   /* the swamp's Mangrove Roots: rooted swamp trees */
   mangrove:[['swamp-tree-1',1.25],['swamp-tree-2',1.25],['swamp-tree-3',1.3],['swamp-tree-4',1.3]]};
 /* decoration on shallow water: reeds and lily pads on some tiles (no effect on play). [art, share of tiles, size × a tile] */

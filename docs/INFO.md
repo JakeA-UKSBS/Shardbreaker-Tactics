@@ -182,6 +182,12 @@ Learned skills cost capacity (base 20, +5 when promoted). Personal skills are fr
 | Frostveil Reaches | Frost Wolf 4, Frost Worm 2 (fl 4+), Ice Golem 2 (fl 5+) | Frost Worm, Ice Golem, Frost Wolf | The Yeti |
 | Gemstone Caverns | Cave Bat 4, Gem Golem 3 (fl 2+) | Gem Golem, Cave Bat | Amethyra, the Amethyst Turtle |
 
+**Defence fights:** hold out for 5–6 turns while waves arrive from the map edges furthest from your deploy tiles. Each region has one Defence map. The Sandstone Desert's (the Fallen Colossus) starts you in the middle of a ring of ruins, so waves come from every side. The Cursed Woodland's (the Ruined Fort) starts you in the courtyard with a **villager** in the inner hall: the villager can't move or fight back, and the fight is lost if they fall.
+
+**Cracked Walls (X):** a stone wall with 20 HP and Def 3. Your units and monsters can both attack it (no counter, no EXP, immune to statuses). Monsters that can't reach anyone batter the wall nearest their target. When it breaks, the tile becomes Rubble.
+
+**New maps (Dec 2026):** Oasis (redone: a stream falls into a pool that spills into two rivers), Great Bridge (Cursed Woodland) and Frozen Span (Frostveil Reaches): a wide bridge over deep water with two islets only fliers reach, and the Lily Pool (Sobek's Mire, 20x20).
+
 ## Monster moves
 
 Each monster has 2 moves on cooldowns (no MP). On its turn it scores every ready move from every tile it can reach (expected damage, +40 for a kill, plus a value for each status it lands) against its best normal attack, and uses whichever scores higher. Moves can't be countered. Its info card lists the moves and when they're ready.

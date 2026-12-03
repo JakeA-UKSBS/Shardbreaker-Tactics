@@ -33,7 +33,7 @@ const STATUS={
 };
 const hasSt=(u,k)=>!!(u&&u.st&&u.st[k]&&u.st[k].n>0);
 /* status immunities: Rook (Slippery) can't be Rooted; bosses can't be turned to Stone */
-function stImmune(u,k){if(!u)return false;if(k==='root'&&has(u,'slippery'))return true;if(k==='stone')return!!u.boss;return false}
+function stImmune(u,k){if(!u)return false;if(u.wall)return true;if(k==='root'&&has(u,'slippery'))return true;if(k==='stone')return!!u.boss;return false}
 function addSt(u,k,n,by){if(stImmune(u,k))return;if(by&&k==='burn'&&has(by,'emberHeart'))n++;if(k==='blind'&&u.team==='p'&&R('Tinted_glasses')&&--n<=0)return;if(!u.st)u.st={};const o=u.st[k];u.st[k]={n:Math.max(n,o?o.n:0),by:by?by.id:(o&&o.by)};if(k==='stun'&&u.team==='p')u.acted=true}
 function tickSt(team,when){for(const u of state.units)if(u.team===team&&u.st){for(const k in u.st)if(STATUS[k]&&STATUS[k].tick===when){u.st[k].n--;if(u.st[k].n<=0)delete u.st[k]}}}
 /* at the start of a team's phase: burns hurt (but don't kill), water puts them out */
@@ -270,7 +270,7 @@ function stCalc(x,xw,y){
 }
 const eagle=()=>0;/* Eagle Eye (Kili's old +1 bow range) is gone: every bow is 2-3 now */
 /* zone of control: starting next to a hostile unit costs 1 Move (Slippery ignores it). Doesn't stack with Slow: the bigger penalty applies */
-const zoc=u=>!has(u,'slippery')&&!has(u,'outrider')&&state.units.some(o=>o.hp>0&&hostile(o,u)&&man(o,u)===1);
+const zoc=u=>!has(u,'slippery')&&!has(u,'outrider')&&state.units.some(o=>o.hp>0&&!o.wall&&hostile(o,u)&&man(o,u)===1);
 const stMov=u=>Math.max(hasSt(u,'chill')?2:0,zoc(u)?1:0);
 
 /* ---- shapes and targets ---- */
