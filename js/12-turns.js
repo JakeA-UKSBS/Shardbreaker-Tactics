@@ -283,6 +283,7 @@ let acting=null;/* the unit whose turn it is during the enemy phase, shown in th
 async function runAI(team){
   for(const e of state.units.filter(u=>u.team===team)){
     if(e.hp<=0||over)continue;acting=e;render();if(e.stone){e.stone=0;render();continue}if(hasSt(e,'stun')){pop(e,'Stunned','miss');await sleep(300);continue}
+    if(e.crystal)continue;/* Blight Crystals just float there */
     if(e.boss&&e.cls==='CrystalHeart'&&state.turn%2===0){await crystalStorm(e);if(over)break;continue}const plan=aiPlan(e);
     /* fresh reinforcements can move, but hold off attacking until the next enemy phase */
     if(e.fresh){plan.target=null;plan.abil=null}

@@ -10,7 +10,7 @@ function dropGone(o){if(!o||typeof o!=='object')return;
   if(o.skill==='bulwarkAura')o.skill='heroic';/* Rhyn's old personal skill (Nov 2026) */
   if(o.cast==='vaar'&&o.skill==='ironBody')o.skill='outlander';/* Vaar's old personal skill (Nov 2026) */
   if(o.cls==='CursedStag')o.cls='BlightedStag';/* renamed (Nov 2026) */
-  if(o.cls==='IceTroll')o.cls='IceGolem';if(o.cls==='IceWorm')o.cls='FrostWorm';/* renamed (Dec 2026) */
+  if(o.cls==='FireSprite')o.cls='MagmaSprite';if(o.cls==='IceTroll')o.cls='IceGolem';if(o.cls==='IceWorm')o.cls='FrostWorm';/* renamed (Dec 2026) */
   if(o.cast==='yvera'&&o.name==='Corvin')o.name='Yvera';/* renamed (Nov 2026) */
   if(o.cast==='trent'){o.cast='arthur';if(o.name==='Trent')o.name='Arthur'}/* renamed (Nov 2026) */
   if(Array.isArray(o.roster))o.roster=o.roster.filter(u=>!u||u.cast!=='holt');/* Holt cut (Nov 2026) */

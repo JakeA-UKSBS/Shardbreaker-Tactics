@@ -73,7 +73,7 @@ An effective hit multiplies weapon Mt ×2. Only your side deals them for now.
 | Armoured | Magma Golem, Crystal Sentinel, Sandstone Golem, Pyrite Colossus, Gem Golem, Amethyst Turtle, Yeti | War Hammer, Stonebane |
 | Beast | Wolf, Blighted Stag, Hell Hound, Frost Wolf, Hollow Bear, Spirit Frog, Cave Bat | Hunting Spear, bows, Wolfsbane |
 | Colossal | Every 2×2 or 3×3 boss | Giantslayer |
-| Infernal | Hell Hound, Magma Dragon (Pyraxis), Fire Sprite | Light (Dawn Sigil, light abilities), Holy Sword, Fiendbane |
+| Infernal | Hell Hound, Magma Dragon (Pyraxis), Magma Sprite | Light (Dawn Sigil, light abilities), Holy Sword, Fiendbane |
 | Plant | Blighted Treant | Fire |
 | Ooze | Swamp Ooze | Lightning |
 | Ice | Ice Golem, Frost Worm | Fire |
@@ -81,7 +81,7 @@ An effective hit multiplies weapon Mt ×2. Only your side deals them for now.
 
 The Holy Sword counts as light.
 
-**Elemental resistances** (half damage from your attacks of that element): Hell Hound, Magma Dragon, Fire Sprite, Magma Golem: fire · Frost Wolf, Frost Worm, Yeti: ice. The in-game chart (What beats what) lists every monster each row covers on hover.
+**Elemental resistances** (half damage from your attacks of that element): Hell Hound, Magma Dragon, Magma Sprite, Magma Golem: fire · Frost Wolf, Frost Worm, Yeti: ice. The in-game chart (What beats what) lists every monster each row covers on hover.
 
 ## Skills
 
@@ -174,8 +174,10 @@ Learned skills cost capacity (base 20, +5 when promoted). Personal skills are fr
 |---|---|---|---|
 | Sobek’s Mire | Swamp Ooze, Blighted Croc 3, Lamia 3 (fl 2+),  | Swamp Ooze, Lamia, Blighted Croc | Krondis |
 | Cursed Woodland | Wolf 4, Blighted Stag 3 (fl 2+), Blighted Treant 2 (fl 5+) | Blighted Treant, Blighted Stag, Wolf | The Hollow Bear |
-| Volcanic Isle | Hell Hound 4, Fire Sprite 2 (fl 2+), Magma Golem 3 (fl 3+) | Magma Golem, Hell Hound, Fire Sprite | Pyraxis, the Magma Dragon |
+| Volcanic Isle | Hell Hound 4, Magma Sprite 2 (fl 2+), Magma Golem 3 (fl 3+) | Magma Golem, Hell Hound, Magma Sprite | Pyraxis, the Magma Dragon |
 | The Heart of the Blight | Floating Crystals(4), Gem Golem | Crystal Sentinel, Shardling, Prism | The Crystal Heart |
+
+**The Crystal Heart fight:** six **Blight Crystals** float about 3 tiles round the Heart, one in each boss's colour. Each has 20 HP, Def 6 and Res 6, and they don't move or attack. The Heart takes no damage until all six are shattered.
 | Sandstone Desert | Sand Worm 4, Sandstone Golem 2 (fl 4+) | Sandstone Golem, Sand Worm | The Pyrite Colossus |
 | Frostveil Reaches | Frost Wolf 4, Frost Worm 2 (fl 4+), Ice Golem 2 (fl 5+) | Frost Worm, Ice Golem, Frost Wolf | The Yeti |
 | Gemstone Caverns | Cave Bat 4, Gem Golem 3 (fl 2+) | Gem Golem, Cave Bat | Amethyra, the Amethyst Turtle |
@@ -191,7 +193,7 @@ Each monster has 2 moves on cooldowns (no MP). On its turn it scores every ready
 | Wolf | Howl (CD 4): allies within 2 Rallied 2 turns | Hamstring (CD 3): melee 0.8×, Slow |
 | Blighted Treant | Grasping Roots (CD 3): range 1–3, Root | Bark Skin (CD 4): Guard self |
 | The Hollow Bear | Maul (CD 3): melee 1.5×, Sunder 2 turns | Roar (CD 4): enemies within 2 Weak |
-| Fire Sprite | Fireball (CD 3): single target at range 2–3, 0.8× magic, Burn | Flicker (CD 3): blink up to 4 tiles (when hurt and next to a foe) |
+| Magma Sprite | Fireball (CD 3): single target at range 2–3, 0.8× magic, Burn | Flicker (CD 3): blink up to 4 tiles (when hurt and next to a foe) |
 | Magma Golem | Molten Fist (CD 3): melee 1.2×, Burn | Eruption (CD 4): 0.8× to every enemy around it |
 | Pyraxis | Searing Breath (CD 3): cone, 1.0× magic, Burn | Wing Gust (CD 4): 0.5× and push 1 within 2 |
 | Sand Worm | Burrow (CD 3): tunnel up to 4 tiles, 1.0× to every enemy around the exit | Sand Blast (CD 3): cone, 0.8×, Blind |

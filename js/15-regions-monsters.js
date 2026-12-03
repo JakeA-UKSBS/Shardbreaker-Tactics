@@ -24,7 +24,7 @@ SKILLS.venom={n:'Venom',cost:15,d:'On a hit, poisons the target: it loses 2 HP a
 Object.assign(CLS,{
   MudMonster:{n:'Swamp Ooze',w:['heavy'],body:'mud',mov:4,wade:true},Krondis:{n:'Alligator',w:['heavy'],body:'gator',mov:4,wade:true},
   BlightedStag:{n:'Blighted Stag',w:['pole'],body:'beast',mov:6},
-  BoulderGolem:{n:'Magma Golem',w:['heavy'],body:'golem',mov:4},FireSprite:{n:'Fire Sprite',w:['art'],body:'flame',mov:5,lava:true},MagmaDragon:{n:'Magma Dragon',w:['art','heavy'],body:'dragon',mov:0,lava:true},
+  BoulderGolem:{n:'Magma Golem',w:['heavy'],body:'golem',mov:4},MagmaSprite:{n:'Magma Sprite',w:['art'],body:'flame',mov:5,lava:true},MagmaDragon:{n:'Magma Dragon',w:['art','heavy'],body:'dragon',mov:0,lava:true},
   HellHound:{n:'Hell Hound',w:['blade'],body:'beast',mov:6,lava:true},
   CrystalHeart:{n:'Crystal Heart',w:['art'],body:'crystal',mov:0},
   /* the Heart's own creatures (Act 3) */
@@ -39,7 +39,7 @@ Object.assign(FOE,{
   MudMonster:{b:[23,6,0,2,1,0,5,0],g:[.9,.4,0,.2,.1,0,.3,0],items:['slam']},
   BlightedStag:{b:[17,6,0,5,8,2,2,2],g:[.6,.4,0,.35,.45,.15,.1,.15],items:['antlers']},
   BoulderGolem:{b:[24,7,0,2,1,0,10,0],g:[.8,.4,0,.2,.05,0,.4,0],items:['slam']},
-  FireSprite:{b:[14,0,4,5,7,2,1,4],g:[.5,0,.4,.35,.45,.15,.05,.3],items:['fireSigil']},
+  MagmaSprite:{b:[14,0,4,5,7,2,1,4],g:[.5,0,.4,.35,.45,.15,.05,.3],items:['fireSigil']},
   HellHound:{b:[16,6,0,4,7,1,2,1],g:[.55,.4,0,.3,.45,.1,.15,.1],items:['fangs']},
   Shardling:{b:[16,6,0,5,8,0,3,1],g:[.55,.4,0,.35,.4,0,.2,.1],items:['claws']},
   Prism:{b:[15,0,6,5,4,0,2,6],g:[.5,0,.4,.3,.25,0,.1,.35],items:['crystalShards']},
@@ -63,16 +63,22 @@ const BIOMES={
     tip:['woods','Cursed thickets','Cursed thickets give +10 Avoid and +1 Def, but cost 2 Move to enter. Stags are fast: keep your back line covered.'],
     maps:['woodland','brook','clearing'],bossMap:'heart',pool:[['Wolf',4],['BlightedStag',3,2],['BlightedTreant',2,5]],elitePool:[['BlightedTreant',3],['BlightedStag',3],['Wolf',2]],
     boss:{name:'The Hollow Bear',cls:'HollowBear',mov:4,s:[38,13,0,6,5,3,8,7],items:['slam'],skill:'wrath'}},
-  mountain:{n:'Volcanic Isle',bg:'#3a2420',d:'Basalt slopes cut by rivers of magma. Hell hounds run the slopes, golems block the passes, and fire sprites float over the lava.',
+  mountain:{n:'Volcanic Isle',bg:'#3a2420',d:'Basalt slopes cut by rivers of magma. Hell hounds run the slopes, golems block the passes, and magma sprites float over the lava.',
     tip:['lava','Magma','Magma can’t be crossed on foot. Fliers and fire creatures move over it freely.'],
-    maps:['fields','caldera','ridge'],bossMap:'crater',pool:[['HellHound',4],['FireSprite',2,2],['BoulderGolem',3,3]],elitePool:[['BoulderGolem',3],['HellHound',2],['FireSprite',2]],
+    maps:['fields','caldera','ridge'],bossMap:'crater',pool:[['HellHound',4],['MagmaSprite',2,2],['BoulderGolem',3,3]],elitePool:[['BoulderGolem',3],['HellHound',2],['MagmaSprite',2]],
     boss:{name:'Pyraxis, the Magma Dragon',cls:'MagmaDragon',sz:3,s:[42,12,10,6,4,2,10,9],items:['magmaBreath'],skill:'steadfast'}},
   /* Act 3, the end of every run: not in the region draw (biomeIds). Its monsters are the Heart's own crystal creatures */
   heart:{n:'The Heart of the Blight',noThe:1,bg:'#3a1018',d:'Scorched ground split by veins of glowing gem. Every crystal in these lands grew from what waits here.',
-    tip:['heart','The Crystal Heart','The Heart never moves, but it strikes from 2 to 6 tiles away. Get next to it: it can’t hit what’s beside it. On even turns it hurls a Crystal Storm at your toughest unit and everyone next to them, so spread out. It calls more blighted monsters on turns 3, 5 and 7.'],
+    tip:['heart','The Crystal Heart','Six Blight Crystals shield the Heart: it can’t be hurt until they’re all shattered. The Heart never moves, but it strikes from 2 to 6 tiles away. Get next to it: it can’t hit what’s beside it. On even turns it hurls a Crystal Storm at your toughest unit and everyone next to them, so spread out. It calls more blighted monsters on turns 3, 5 and 7.'],
     maps:['heartHall'],bossMap:'heartCore',pool:[['Shardling',4],['Prism',3],['CrystalSentinel',2]],elitePool:[['CrystalSentinel',3],['Shardling',2],['Prism',2]],
-    boss:{name:'The Crystal Heart',cls:'CrystalHeart',hp:200,sz:3,mov:0,s:[56,0,8,8,0,0,8,11],items:['shatter','crystalSpikes'],skill:'focus',summon:'*',bars:3,summonTxt:'The Crystal Heart calls the blighted!',intro:'The Crystal Heart beats at the centre of the chamber, and every crystal in these lands beats with it. Shatter it to end the blight.'}}
+    boss:{name:'The Crystal Heart',cls:'CrystalHeart',crystals:1,hp:200,sz:3,mov:0,s:[56,0,8,8,0,0,8,11],items:['shatter','crystalSpikes'],skill:'focus',summon:'*',bars:3,summonTxt:'The Crystal Heart calls the blighted!',intro:'The Crystal Heart beats at the centre of the chamber, and every crystal in these lands beats with it. Shatter it to end the blight.'}}
 };
 
 /* PNG art (art/<key>.png, see art() in 03-art.js) */
 function bioTile(k){return art('tiles/'+k)}
+
+/* the Blight Crystals: six floating crystals round the Crystal Heart, one in each boss's colour. They don't move or attack, and the
+   Heart can't be hurt until all six are shattered. 20 HP, tough (Def 6, Res 6) */
+const HEART_CRYSTALS=['CrystalRed','CrystalBlue','CrystalOrange','CrystalGold','CrystalPurple','CrystalTeal'];
+for(const c of HEART_CRYSTALS){CLS[c]={n:'Blight Crystal',w:[],body:'crystal',mov:0};FOE[c]={b:[20,0,0,0,0,0,6,6],g:[0,0,0,0,0,0,0,0],items:[]}}
+const heartShielded=()=>typeof state!=='undefined'&&state.units.some(o=>o.crystal&&o.hp>0);
