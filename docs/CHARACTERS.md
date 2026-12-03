@@ -279,6 +279,7 @@ A lamplighter's son who set his first fire by accident and every one since on pu
 - **Look:** red robes with gold trim, fire in his hand; orange hem stripes as a Pyrolord.
 - **Passive: Ember Heart.** His fire attacks have a 30% chance to Burn, and Burn he causes lasts 1 turn longer.
 - **Fireball** (single, range 1–3 · 5 MP): 1.2× Mag, 50% chance to Burn.
+- **Flame Wall** (3 tiles in a row up to 3 away · 8 MP): the tiles burn for 2 enemy turns; an enemy that moves through the fire or starts its turn in it takes 4 damage, which can kill.
 - **Circle of Fire** (3×3 area up to 3 away · 8 MP): 0.9× Mag and Burn to every enemy in it.
 - **Flame Burst** (around him · 7 MP): 1.0× Mag and Burn to every enemy next to him.
 - **Meteor** (Pyrolord only; 3×3 area 2–5 away · 12 MP): 1.2× Mag and Burn to every enemy in it.
