@@ -225,7 +225,7 @@ Object.assign(ABIL,{
   sandBurn:{n:'Sand Burn',cd:3,side:'foe',r:[1,2],dmg:.6,st:['burn',2],d:'Scalding sand from up to 2 away: 0.6× damage and Burn.'},
   groundSlam:{n:'Ground Slam',cd:3,side:'self',shape:'burst1',dmg:.7,d:'0.7× damage to every enemy around it.'},
   charge:{n:'Charge',cd:3,side:'foe',r:[1,2],dmg:1.2,charge:1,d:'Charges a target up to 2 away (one tile further than it can reach): 1.2× damage.'},
-  iceSpray:{n:'Ice Spray',snd:'ice',cd:3,side:'foe',r:[1,1],shape:'cone',aim:'dir',dmg:.8,st:['chill',1],d:'A cone of ice (4 tiles): 0.8× damage and Slow.'},
+  iceSpray:{n:'Ice Spray',tfx:'frostSpray',snd:'ice',cd:3,side:'foe',r:[1,1],shape:'cone',aim:'dir',dmg:.8,st:['chill',1],d:'A cone of ice (4 tiles): 0.8× damage and Slow.'},
   flameBite:{n:'Flame Bite',cd:3,side:'foe',r:[1,1],dmg:1,st:['burn',2],d:'1.0× damage and Burn.'},
   hunkerDown:{n:'Hunker Down',once:1,side:'self',solo:1,self:[['shell',99]],when:u=>u.hp*2<u.maxhp,d:'Below half HP: withdraws into her shell and her amethysts grow, +2 Def and +2 Res for the rest of the fight.'},
   regenerate:{n:'Regenerate',cd:4,side:'self',solo:1,healPct:.3,d:'Heals 30% of its max HP.'}

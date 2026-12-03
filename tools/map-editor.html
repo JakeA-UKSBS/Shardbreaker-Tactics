@@ -54,7 +54,7 @@
   </div>
   <div id="terrainTools" hidden><h2>Terrain brush</h2><div id="tpal"></div></div>
   <div id="variantTools" hidden><h2>Tile art</h2><div id="vpal"></div><p class="msg">Pick which version of a ground tile goes where. Paints only tiles of that terrain; painting terrain puts the main tile back.</p></div>
-  <div id="deployTools" hidden><h2>Deploy tiles</h2><p class="msg">Click a tile to add or remove it as a deploy tile (up to 6; the first listed is where the first unit stands).</p></div>
+  <div id="deployTools" hidden><h2>Deploy tiles</h2><div class="row" id="dbtns"></div><p class="msg">Pick a unit number, then click the tile where that unit starts (unit 1 is the first in your party). Clicking a tile that already has a number swaps the two. Right-click removes one. Keys <kbd>1</kbd>–<kbd>6</kbd> pick the number.</p></div>
   <div><h2>Checks</h2><p class="msg" id="checks"></p></div>
   <div class="row">
     <button id="undo">Undo</button>
@@ -82,7 +82,7 @@ const KCOL={void:'#0b0b10',cactus:'#5a9a3a',plain:'#7a8060',forest:'#3a5234',cur
   cave:'#5a5068',emerald:'#3aa868',ruby:'#c83a4a',sapphire:'#3a5ac8',cavewall:'#2a2236',chest:'#c89a3a',
   grave:'#4a4656',tent:'#b89a6a',tomb:'#8a8494',floor:'#8a8478',light:'#fff2b0',carpet:'#8a2a3a',wall:'#2a2830',
   shallow:'#3a6a6a',mangrove:'#3a5a2a',mud:'#4a3a2a',basalt:'#4a3a3a',lava:'#e8582a',hill:'#7a6a5a',cliff:'#3a2a2a'};
-let TER={},MAPS={},HSET={},VSET={},TILE_VARS={},have=new Set(),vk=null,vi=0,REG=[],cur=null,tool='height',brush=1,tbrush=null,undo=[],drag=false;
+let dslot=1,TER={},MAPS={},HSET={},VSET={},TILE_VARS={},have=new Set(),vk=null,vi=0,REG=[],cur=null,tool='height',brush=1,tbrush=null,undo=[],drag=false;
 const $=id=>document.getElementById(id);
 const S=40;/* tile size on the top-down grid */
 const TEX={};/* tile name -> loaded image (art/tiles/<name>.png): each terrain key's main tile and its variants, drawn as each square's texture */
@@ -196,7 +196,12 @@ function apply(e,first){const p=cell(e);if(!p)return;const[x,y]=p;
   if(tool==='height'){let v=e.button===2?hh(x,y)-1:e.shiftKey?hh(x,y)+1:brush;if(!first&&(e.button===2||e.shiftKey))return;v=Math.max(0,Math.min(6,v));if(v===hh(x,y))return;setStr(cur.h,x,y,String(v))}
   else if(tool==='terrain'){if(ch(x,y)===tbrush)return;setStr(cur.map,x,y,tbrush);setStr(cur.v,x,y,'0');buildPalette()}
   else if(tool==='variant'){if(!vk||(TER[ch(x,y)]||{}).k!==vk||+cur.v[y][x]===vi)return;setStr(cur.v,x,y,String(vi))}
-  else if(tool==='deploy'){if(!first||MAPS[cur.id].town)return;const i=cur.start.findIndex(s=>s[0]===x&&s[1]===y);if(i>=0)cur.start.splice(i,1);else if(cur.start.length<6&&!solid(x,y))cur.start.push([x,y]);else return}
+  else if(tool==='deploy'){if(!first||MAPS[cur.id].town)return;const S0=cur.start,i=S0.findIndex(s=>s[0]===x&&s[1]===y);
+    /* right-click: remove that tile (the numbers after it move down one). Otherwise put unit dslot here: an empty tile takes it (a number past the
+       end becomes the next one), a numbered tile swaps with it; then the brush moves on to the next number */
+    if(e.button===2){if(i<0)return;S0.splice(i,1)}
+    else{const n=Math.min(dslot-1,i>=0?S0.length-1:S0.length);if(i===n)return;if(i>=0)[S0[i],S0[n]]=[S0[n],S0[i]];else if(solid(x,y))return;else S0[n]=[x,y];dslot=Math.min(6,n+2)}
+    dbtns()}
   save();draw()}
 $('grid').addEventListener('contextmenu',e=>e.preventDefault());
 $('grid').addEventListener('mousedown',e=>{snap();drag=true;apply(e,true)});
@@ -204,8 +209,9 @@ $('grid').addEventListener('mousemove',e=>{if(drag)apply(e,false)});
 addEventListener('mouseup',()=>drag=false);
 document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{tool=b.dataset.tool;document.querySelectorAll('[data-tool]').forEach(o=>o.classList.toggle('on',o===b));
   $('heightTools').hidden=tool!=='height';$('terrainTools').hidden=tool!=='terrain';$('variantTools').hidden=tool!=='variant';$('deployTools').hidden=tool!=='deploy'});
+function dbtns(){$('dbtns').innerHTML=[1,2,3,4,5,6].map(v=>`<button class="hb${v===dslot?' on':''}" data-d="${v}">${v}</button>`).join('');$('dbtns').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{dslot=+b.dataset.d;dbtns()})}dbtns();
 function hbtns(){$('hbtns').innerHTML=[0,1,2,3,4,5,6].map(v=>`<button class="hb${v===brush?' on':''}" data-h="${v}">${v}</button>`).join('');$('hbtns').querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{brush=+b.dataset.h;hbtns()})}hbtns();
-addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA')return;if(/^[0-6]$/.test(e.key)){brush=+e.key;hbtns()}if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();$('undo').click()}});
+addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA')return;if(/^[0-6]$/.test(e.key)){if(tool==='deploy'){if(e.key!=='0'){dslot=+e.key;dbtns()}}else{brush=+e.key;hbtns()}}if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();$('undo').click()}});
 $('undo').onclick=()=>{if(!undo.length)return;cur=JSON.parse(undo.pop());save();draw()};
 $('reset').onclick=()=>{if(!confirm('Throw away your edits to this map?'))return;try{localStorage.removeItem('sbmap:'+cur.id)}catch(e){}snap();cur=gameVersion(cur.id);draw()};
 $('copy').onclick=()=>{navigator.clipboard.writeText($('out').value).then(()=>{$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy',1200)})};
