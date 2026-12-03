@@ -293,8 +293,7 @@ function genBattle(n,kind){
   const bossName=B.boss.name,turns=town?ri(5,6):0;
   const goal=bossFight?'boss':town?'defend':'rout';
     if(m.rising)m={...m,map:shrinkPool(m.map)};
-  const def={biome:B.id,rising:!!m.rising,villager:town&&!!m.villager,walls:m.map.some(r=>r.includes('X')),title:bossFight?(B.boss&&B.boss.name||'Boss Battle'):town?'Defence':elite?'Elite Battle':'Battle',/* no map names in titles; bosses go by their own name */goal,turns,map:m.map,h:m.h,v:m.v,start:m.start,gifts:{},
-  const def={biome:B.id,villager:town&&!!m.villager,walls:m.map.some(r=>r.includes('X')||r.includes('T')),title:bossFight?(B.boss&&B.boss.name||'Boss Battle'):town?'Defence':elite?'Elite Battle':'Battle',/* no map names in titles; bosses go by their own name */goal,turns,map:m.map,h:m.h,v:m.v,start:m.start,gifts:{},
+  const def={biome:B.id,rising:!!m.rising,villager:town&&!!m.villager,walls:m.map.some(r=>r.includes('X')||r.includes('T')),title:bossFight?(B.boss&&B.boss.name||'Boss Battle'):town?'Defence':elite?'Elite Battle':'Battle',/* no map names in titles; bosses go by their own name */goal,turns,map:m.map,h:m.h,v:m.v,start:m.start,gifts:{},
     intro:bossFight&&B.boss.intro?B.boss.intro:bossFight?`${bossName} waits for you in the ${m.n}. Defeat it to clear ${theN(B)}.`:town?`Crystallised beasts are closing on the ${m.n.toLowerCase()}. Hold them off for ${turns} turns`+(m.villager?', and keep the villager alive.':'.'):elite?`A pack led by something old and strong holds the ${m.n.toLowerCase()}. Rout them all.`:''};/* ordinary fights: no intro line, the goal says it */
   /* drops: 12% of enemies carry something, at most one weapon a battle, and never a weapon the squad already has */
   def.foes=()=>{const H=m.map.length,Wd=m.map[0].length,edge=t=>t.x<=1||t.x>=Wd-2||t.y<=1||t.y>=H-2;/* a Defence fight's first foes come in from the edges, not from inside the fort */
