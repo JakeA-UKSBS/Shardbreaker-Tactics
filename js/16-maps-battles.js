@@ -15,6 +15,8 @@ Object.assign(CLS,{
   Sage:{n:'Sage',w:['art'],body:'robe',mov:0},
   /* a Cracked Wall (X tile): an object anyone can attack (team 'o', see wallUnits); when it breaks the tile turns to rubble */
   CrackedWall:{n:'Cracked Wall',w:[],body:'wall',mov:0},
+  /* a Great Tree (T tile): the same kind of object, 25 HP, a Plant (fire burns it at double damage) */
+  GreatTree:{n:'Great Tree',w:[],body:'wall',mov:0},
   /* the villager you protect in some Defence fights (team 'g'): stays put, can't fight back; lose the fight if they fall */
   Villager:{n:'Villager',w:[],body:'robe',mov:0}
 });
@@ -26,6 +28,7 @@ IT.crystalShards={n:'Crystal Shards',t:'art',kind:'talisman',el:'earth',mt:7,hit
 /* fields: see the ENEMY STATS key in 01-data.js (b/g order: HP, Str, Mag, Skl, Spd, Lck, Def, Res) */
 Object.assign(FOE,{
   CrackedWall:{b:[20,0,0,0,0,0,3,0],g:[0,0,0,0,0,0,0,0],items:[]},
+  GreatTree:{b:[25,0,0,0,0,0,2,0],g:[0,0,0,0,0,0,0,0],items:[]},
   Villager:{b:[24,0,0,0,3,0,4,4],g:[0,0,0,0,0,0,0,0],items:[]},
   SandWorm:{b:[20,6,0,4,4,1,4,1],g:[.7,.4,0,.3,.25,.1,.2,.05],items:['bite']},
   SandstoneGolem:{b:[24,7,0,2,2,0,9,1],g:[.8,.4,0,.2,.1,0,.35,.05],items:['slam']},
@@ -50,10 +53,15 @@ Object.assign(TER,{
   /* forts and ruins: stone walls (W) and sandstone ruins (Q) stand 2 levels up and block everything, fliers too; a Cracked Wall (X)
      is the same but can be broken (it holds a CrackedWall object with HP: break it and the tile becomes Rubble); Flagstones (F) are a fort's floor */
   'W':{n:'Stone Wall',k:'wall',c:99,av:0,df:0},'X':{n:'Cracked Wall',k:'crackwall',c:99,av:0,df:0},'Q':{n:'Sandstone Ruin',k:'ruin',c:99,av:0,df:0},
-  'F':{n:'Flagstones',k:'flagstone',c:1,av:0,df:0}
+  'F':{n:'Flagstones',k:'flagstone',c:1,av:0,df:0},
+  /* a cobbled Stone Bridge (B) and a Dirt Path (P): plain ground, just drawn differently */
+  'B':{n:'Stone Bridge',k:'stonebridge',c:1,av:0,df:0},'P':{n:'Dirt Path',k:'path',c:1,av:0,df:0},
+  /* a Great Tree (T) blocks the way and holds a GreatTree object with HP; fell it and it crashes over in the direction with the most
+     water ahead (fallDir), turning up to 4 tiles into a Fallen Log (L): a bridge over water, cover on land */
+  'T':{n:'Great Tree',k:'greattree',c:99,av:0,df:0},'L':{n:'Fallen Log',k:'log',c:1,av:10,df:0}
 });
 texStyle.textContent+=['sandstone','quicksand','snow','deepsnow','agate','ice','cave','cavewall','emerald','ruby','sapphire','scorch','bgem-g','bgem-r','bgem-b','bgem-v','spire'].map(k=>`.t-${k}{background:url(${bioTile2(k)}) 0 0/100% 100%}`).join('');
-texStyle.textContent+=['wall','ruin','flagstone'].map(k=>`.t-${k}{background:url(${bioTile2(k)}) 0 0/100% 100%}`).join('')+`.t-crackwall{background:url(${bioTile2('wall-cracked')}) 0 0/100% 100%}`;
+texStyle.textContent+=['wall','ruin','flagstone'].map(k=>`.t-${k}{background:url(${bioTile2(k)}) 0 0/100% 100%}`).join('')+`.t-log{background:url(${bioTile2('log')}) 0 0/100% 100%}.t-crackwall{background:url(${bioTile2('wall-cracked')}) 0 0/100% 100%}.t-stonebridge{background:url(${bioTile2('wall')}) 0 0/100% 100%}.t-path{background:url(${bioTile2('path')}) 0 0/100% 100%}`;
 texStyle.textContent+=`.tile.frz{background:url(${bioTile2('ice')}) 0 0/100% 100% !important}`;/* water frozen by an ice ability */
 /* fields: see the REGIONS key in 15-regions-monsters.js */
 Object.assign(BIOMES,{
@@ -63,7 +71,7 @@ Object.assign(BIOMES,{
     boss:{name:'The Pyrite Colossus',cls:'PyriteColossus',mov:3,s:[42,13,0,5,3,2,12,7],items:['slam'],skill:'steadfast'}},
   snow:{n:'Frostveil Reaches',bg:'#2a3a4e',town:['o','a'],townN:'Hill Village',d:'Snowfields studded with blue agate. Frost wolves hunt the drifts, and ice worms tunnel beneath them.',
     tip:['snow','Deep snow','A unit that starts its turn in deep snow has 1 less Move (snow creatures ignore it). Frozen lakes give −10 Avoid; blue agate gives +10 Avoid and +2 Def.'],
-    maps:['tundra','frozenLake','agateField','frostBridge'],bossMap:'agateSpire',pool:[['FrostWolf',4],['FrostWorm',2,4],['IceGolem',2,5]],elitePool:[['FrostWorm',3],['IceGolem',2],['FrostWolf',2]],
+    maps:['tundra','frozenLake','agateField','frostBridge','frostCrossing'],bossMap:'agateSpire',pool:[['FrostWolf',4],['FrostWorm',2,4],['IceGolem',2,5]],elitePool:[['FrostWorm',3],['IceGolem',2],['FrostWolf',2]],
     boss:{name:'The Yeti',cls:'Yeti',mov:4,s:[42,13,0,6,5,2,9,8],items:['slam'],skill:'wrath'}},
   cavern:{n:'Gemstone Caverns',bg:'#2a2436',town:['c','e'],townN:'Miners’ Camp',d:'Caves glittering with emerald, ruby and sapphire, and golems made of the gems themselves.',
     tip:['cavern','Gem clusters','Gem clusters give +10 Avoid and +2 Def. The cave walls can’t be crossed.'],
@@ -99,9 +107,9 @@ const MAPS={
   lair:{n:'Krondis’s Lair',map:["wwsssnnnnnnsssw","wwsssnnnnnnsssw","sssssnnnnnnnsss","sssvvssssssvsss","sssvvssssssvsss","sssssssssssssss","vvssswwwwwwsssv","vvssswwwwwwsssv","ssssswwwwwwssss","ssnnnssssssnnns","ssnnnssssssnnns","ssnnnssssssnnns","sssssnnnnnnssss","sssssnnnnnnssss","ssssssnnnssssss"],start:[[6,14],[7,14],[5,13],[6,13],[7,13],[8,13]],boss:[7,1]},
   /* Cursed Woodland */
   woodland:{n:'Cursed Woodland',map:[".....y...ff....",".....y...ff....","^^f......yy...f","yy...f...^^^..y","yy...f...^^^..y","...ff...f......","^^......y...ff.","^^......y...ff.","..y..f........y","ff^........f...","ff^........f...","...yy...f...yy.","ff.............","ff.............","..............."],start:[[6,14],[7,14],[5,14],[8,14],[6,13],[7,13]]},
-  brook:{n:'Black Brook',map:["..f......yy....","..f......yy....","yy...fff......f",".....f...yy....",".....f...yy....","ww=wwwwwwwww==w",".....y...ff....",".....y...ff....","ff.......ff...y","...ff.........f","...ff.........f","yy......y......",".....f......ff.",".....f......ff.","..............."],start:[[6,14],[7,14],[5,14],[8,14],[6,13],[7,13]]},
+  brook:{n:'Black Brook',map:["..www.y.....P.y","f.www....f.PP..",".Twww....PPP.f.","..www...PP.....",".fwww..BB......","...wwwBB......f","y...wBB.....^..","....BBwww......","....B.wwwww....","f..PP...wwwww..","...P..f...=ww..","..^PP...^..sss.",".f..P....y..www","...PPf....f..ww","...P...f....y.w"],start:[[3,13],[4,13],[3,14],[2,14],[2,13],[4,14]]},
   clearing:{n:'Hunter’s Clearing',map:["ff............f","ff............f","..^ff......f...","..^..^...^^....","..^..^...^^....","ff.............","......yy.......","......yy.......","........^^^...f","...ff......f...","...ff......f...","...............","...............","...............","..............."],start:[[6,14],[7,14],[5,14],[8,14],[6,13],[7,13]]},
-  heart:{n:'The Hollow Heart',map:["ff...f.....f..f","ff...f.....f..f","^^^yy.......yy.","......ff.ff....","......ff.ff....","...yy.......yy.","ff^...yy.yy...f","ff^...yy.yy...f","...ff......^ff.","yy.............","yy.............",".....f.....f...","...............","...............","..............."],start:[[6,14],[7,14],[5,14],[8,14],[6,13],[7,13]],boss:[7,0]},
+  heart:{n:"The Hollow Heart",map:["...............","...............","...............","...............","...............","...............","...............","...............","...............","...............","...............","...............","...............","...............","..............."],start:[[6,14],[7,14],[5,14],[8,14],[6,13],[7,13]],boss:[7,0]},
   /* Volcanic Isle */
   fields:{n:'Magma Fields',map:["bbbbblllbbbbbbR","bbbbblllbbbbbbR","mmbbbblllbbbbbb","bbbbbbbblllbmmb","bbbbbbbblllbmmb","bbbbbbbbbllbbbb","bbmbbbbbbbbbbbb","bbmbbbbbbbbbbbb","bbblllbbbbbmbbb","bbbbbllllbbbbbb","bbbbbllllbbbbbb","mmbbbbbbbbbbbbm","bbbbbbbbbbbbbbb","bbbbbbbbbbbbbbb","bbbbbbbbbbbbbbb"],start:[[6,14],[7,14],[5,14],[8,14],[6,13],[7,13]]},
   caldera:{n:"Volcano Edge",map:["bbbbbbbbbbbbbbb","bbbbbbbbbbbbbbb","bbbbbbbbbbbbbbb","bbbbbllllbbbbbb","bbbbllllllbbbbm","bbbllllllllbbbb","bbbllllllllbbbb","bbbllllllllbbbb","bbbblllllllbbbb","bbbblllllllbbbb","bbbbbllllllbbbb","bbbbbblllbbbbbb","bbbbbbbbbbbbbbb","bbbbbbbbbbbbbbb","bbbbbbbbbbbbbbb"],start:[[6,14],[7,14],[5,14],[8,14],[5,13],[7,13]]},
@@ -130,9 +138,10 @@ Object.assign(MAPS,{
 
 /* hand-made height maps (greybox): one digit per tile, 0 = ground. Maps without h get hills and rubble at 1. */
 MAPS.woodland.h=["554443221000111", "554443221000111", "444443221000112", "444440000000112", "444440000000112", "000000000000001", "000000000000000", "000000000000000", "000111000000000", "000000000002110", "000000000002110", "000002000001110", "000222000000000", "000222000000000", "000110000000000"];
-MAPS.brook.h=["444333333333444", "444333333333444", "333333333333333", "333333333333333", "333333333333333", "001000000000110", "111111111111111", "111111111111111", "111111111111111", "111222111111111", "111222111111111", "111222111000000", "000000000000000", "000000000000000", "000000000000000"];
+MAPS.brook.h=["222223333333333", "222223333333333", "222223333333333", "220003333333333", "220003333333333", "222000333333333", "222203333333333", "222233000333333", "222232000003333", "222222220000033", "111111111110033", "111111111111112", "111111111111000", "111111111111100", "111111111111110"];
 MAPS.clearing.h=["111111111111111", "111111111111111", "111111222221111", "111112222222111", "111112222222111", "001112333221110", "001112333221000", "001112333221000", "000111222110000", "000001111000000", "000001111000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000"];
-MAPS.heart.h=["222113333331222", "222113333331222", "222113333331222", "111112222221111", "111112222221111", "000001111110000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000"];
+MAPS.heart.h=["000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000"];
+MAPS.heart.v=["222211110003333", "222211110003333", "222211110003333", "222211110003333", "222211110003333", "222211110003333", "222211110003133", "222211110003133", "222211110003333", "222211110003333", "222211110003333", "222211110003333", "222211110003333", "222211110003333", "222211110003333"];
 /* Sandstone Desert */
 MAPS.dunes.h=["111110000111111", "111110000111111", "111111000111111", "111222000001111", "111222000001111", "111111000001114", "220000000000223", "220000000000223", "111000000000223", "000001110001111", "000001110001111", "111112222221111", "222223333332222", "222223333332222", "222223333332222"];
 MAPS.oasis.h=["555555544555555", "555555544555555", "444433333333444", "444333333333344", "444333333333334", "444333344333334", "444333444433344", "333211333331133", "333111333331113", "222111122211112", "222211222221122", "222211222222112", "111100111111001", "111111111111001", "111100111111001"];
@@ -189,13 +198,17 @@ MAPS.town_cavern.h=["222222222222222", "222222222222222", "222222222222222", "11
 /* great bridges (Cursed Woodland, Frostveil Reaches): a wide bridge from the far ledge over deep water; two islets only fliers reach */
 Object.assign(MAPS,{
   greatBridge:{n:"Great Bridge",map:["..f........y...","....y........f.","f.........f....",".....w...ww...y",".y..ww...www...","...www===www...","..wwww===wwww..","wwwwww===wwwwww","ww..ww===ww..ww","ww.fww===wwf.ww","wwwwww===wwwwww","..wwww===wwww..","......===...y..","f..............","..............f"],start:[[7,13],[6,13],[8,13],[7,14],[6,14],[8,14]]},
+  /* a walled stone bridge over a frozen river (you can walk the ice too), with buttresses, rocky banks and trees */
+  frostCrossing:{n:"Frozen Crossing",map:["fooooooooojoooo","ofojoooooooooof","aoooooooooooojo","oo^iiWoooWo^ooo","ooiiiWoooWiiioo","iiiiiWoooWiiiii","iiiiWWoooWWiiii","iiiiiWoooWiiiii","iiiiWWoooWWiiii","iiiiiWoooWiiiii","iiiiiWoooWioo^i","iioo^WoooWooooo","ooooooooooooooa","fooojoooooojofo","oofooooooooooof"],start:[[7,13],[6,13],[8,13],[7,14],[6,14],[8,14]]},
   frostBridge:{n:"Frozen Span",map:["ooaoooooooojooo","oooojooooooooao","aoooooooooaoooo","ooooowooowwoooj","ojoowwooowwwooo","ooowww===wwwooo","oowwww===wwwwoo","wwwwww===wwwwww","wwooww===wwooww","wwoaww===wwaoww","wwwwww===wwwwww","oowwww===wwwwoo","oooooo===ooojoo","aoooooooooooooo","ooooooooooooooa"],start:[[7,13],[6,13],[8,13],[7,14],[6,14],[8,14]]},
   /* Sobek's Mire, 20x20: a lily-pad pool ringed by mangroves, an island in the middle and a broken boardwalk */
-  lilyPool:{n:"Lily Pool",map:["nvvnnsssssssssnvnvvv","vvvnsssssssssssnvvvn","vvn==ssssssssssvvvnv","vnvs==sssssssssvvnvv","nvvss===sssssssssnvv","vvvssss==ssssssssnvn","vvnnssss==snnnssssnv","vnnnsssss=nnvnnnssvv","nvnssssssnnvnvnnssvv","vvnssssssnnnvnnnssvn","vvnssssssssnnnssssnv","vnnssssssssss=ssssvv","nvnssssssssss==ssnvv","vvnsssssssssss=sssvn","vvnsssssssssss==ssss","vnnnsssssssssss=ssss","nvnnsssssssssss==sss","vvvnvvnnnnnnnvvn=vvn","vvnvvvnnnnnnnvnv=vnv","vnvvvnnnnnnnnnvv=nvv"],start:[[9,18],[10,18],[8,18],[9,19],[10,19],[8,19]]}
+  lilyPool:{n:"Lily Pool",map:["___=nsssssssssnvn___","__v=sssssssssssnvv__","_vn==ssssssssssvvvn_","vnvs==sssssssssvvnvv","nvvss===sssssssssnvv","vvvssss==ssssssssnvn","vvnnssss==snnnssssnv","vnnnsssss=nnvnnnssvv","nvnssssssnnvnvnnssvv","vvnssssssnnnvnnnssvn","vvnssssssssnnnssssnv","vnnssssssssss=ssssvv","nvnssssssssss==ssnvv","vvnsssssssssss=sssvn","vvnsssssssssss==ssss","vnnnsssssssssss=ssss","nvnnsssssssssss==sss","_vvnvvnnnnnnnvvn=vv_","__nvvvnnnnnnnvnv=v__","___vvnnnnnnnnnvv==__"],start:[[9,18],[10,18],[8,18],[9,19],[10,19],[8,19]]}
 });
 MAPS.greatBridge.h=["444444444444444", "444444444444444", "444444444444444", "444440444004444", "444400444000444", "444000333000444", "440000333000044", "000000333000000", "002200333002200", "002200333002200", "000000333000000", "330000333000033", "333333333333333", "333333333333333", "333333333333333"];
+MAPS.frostCrossing.h=["222222222222222", "222222222222222", "222222222222222", "222002222222222", "220002222200022", "000002222200000", "000002222200000", "000002222200000", "000002222200000", "000002222200000", "000002222202220", "002222222222222", "222222222222222", "222222222222222", "222222222222222"];
 MAPS.frostBridge.h=["444444444444444", "444444444444444", "444444444444444", "444440444004444", "444400444000444", "444000333000444", "440000333000044", "000000333000000", "002200333002200", "002200333002200", "000000333000000", "330000333000033", "333333333333333", "333333333333333", "333333333333333"];
-MAPS.lilyPool.h=["11111000000000111111", "11110000000000011111", "11111000000000011111", "11101100000000011111", "11100111000000000111", "11100001100000000111", "11110000110111000011", "11110000011111110011", "11100000011111110011", "11100000011111110011", "11100000000111000011", "11100000000001000011", "11100000000001100111", "11100000000000100011", "11100000000000110000", "11110000000000010000", "11110000000000011000", "11111111111111111111", "11111111111111111111", "11111111111111111111"];
+MAPS.lilyPool.h=["11111000000000111111", "11110000000000011111", "11122000000000011111", "11103300000000011111", "11100333000000000111", "11100003300000000111", "11110000330333000011", "11110000033333330011", "11100000033343330011", "11100000033333330011", "11100000000333000011", "11100000000003000011", "11100000000003300111", "11100000000000300011", "11100000000000330000", "11110000000000030000", "11110000000000032000", "11111111111111112111", "11111111111111112111", "11111111111111112111"];
+MAPS.lilyPool.v=["00000000000000000000", "00000000000000000000", "00100000000000000000", "03000000000000000100", "30000000000000000200", "00000000000000000001", "00300000000030000010", "00000000000101230000", "00100000023030300000", "00000000030000000003", "00300000000000000010", "03200000000000000000", "30000000000000000000", "00000000000000000000", "00000000000000000000", "01230000000000000000", "00000000000000000000", "00000003030000000000", "00300032000210300000", "00000121010000000000"];
 /* ADJ: adjectives for generated names */
 const ADJ=['Howling','Silent','Broken','Ashen','Bitter','Hollow','Moonlit','Drowned'];
 function spawnTiles(m){
@@ -203,7 +216,7 @@ function spawnTiles(m){
   return shuffle(out);
 }
 /* a Cracked Wall object on every X tile: 20 HP, Def 3, anyone can attack it. Team 'o': it never acts or counters, gives no EXP */
-function wallUnits(map){const out=[];map.forEach((r,y)=>[...r].forEach((c,x)=>{if(c!=='X')return;const u=foe('CrackedWall',1,x,y);u.id='wall'+x+'_'+y;u.team='o';u.wall=1;u.mov=0;out.push(u)}));return out}
+function wallUnits(map){const out=[];map.forEach((r,y)=>[...r].forEach((c,x)=>{if(c!=='X'&&c!=='T')return;const u=foe(c==='T'?'GreatTree':'CrackedWall',1,x,y);u.id='wall'+x+'_'+y;u.team='o';u.wall=1;u.mov=0;out.push(u)}));return out}
 /* a broken Cracked Wall turns its tile to Rubble (called by render) */
 /* ---- rising magma (maps with rising:1, the Volcano Edge) ----
    The fight starts with only the middle of the map's magma (within ~1.5 tiles of its centre); the rest is basalt. At the start of
@@ -226,9 +239,28 @@ function magmaTurn(){if(!BATTLE.rising)return;const t=state.turn;
   const taken=new Set(state.units.filter(u=>u.hp>0).map(u=>key(u.x,u.y)));
   for(const u of state.units)if(u.hp>0&&!u.wall&&ter(u.x,u.y).k==='lava'&&!CLS[u.cls].lava){taken.delete(key(u.x,u.y));const p=freeNear(u.x,u.y,taken,u);u.x=p.x;u.y=p.y;taken.add(key(p.x,p.y));const d=Math.min(4,u.hp-1);if(d>0){u.hp-=d;pop(u,'-'+d,'dmg')}}
   sfx('fire');toast(t<MAGMA_TURNS?`The magma rises (turn ${t} of ${MAGMA_TURNS})`:'The magma is at the rim. The volcano will erupt next turn!');buildBoard();render()}
+const setTile=(x,y,c)=>{MAP[y]=MAP[y].slice(0,x)+c+MAP[y].slice(x+1)};
 function breakWalls(){if(!state||!BATTLE||!BATTLE.walls)return;let hit=0;
-  MAP.forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='X'&&!state.units.some(u=>u.wall&&u.hp>0&&u.x===x&&u.y===y)){MAP[y]=MAP[y].slice(0,x)+'m'+MAP[y].slice(x+1);hit=1}}));
+  MAP.forEach((r,y)=>[...r].forEach((c,x)=>{if((c==='X'||c==='T')&&!state.units.some(u=>u.wall&&u.hp>0&&u.x===x&&u.y===y)){if(c==='T')fellTree(x,y);else{setTile(x,y,'m');hit=1}}}));
   if(hit){BATTLE.map=MAP;sfx('broke');buildBoard()}}
+/* which way a felled tree falls: the side with the most water (then mud, magma or void) in the next 4 tiles; ties go towards you (down the map) */
+const FALL_LEN=4;
+function fallDir(x,y){let best=[0,1],bs=-1;for(const[dx,dy]of[[0,1],[1,0],[-1,0],[0,-1]]){let s=0,wet=0;
+    for(let i=1;i<=FALL_LEN;i++){const t=TER[(MAP[y+dy*i]||'')[x+dx*i]];if(!t)break;if(['water','mud','lava'].includes(t.k)||t.v){s++;wet=1}else if(t.c>=99)break;else if(wet){s+=2;break}/* reaches the far bank: a real crossing */}
+    if(s>bs){bs=s;best=[dx,dy]}}
+  return best}
+/* a Great Tree comes down: the stump becomes ground, up to FALL_LEN tiles ahead become a Fallen Log (over water at the stump's height,
+   so you can walk across). Anyone where it lands takes 8 damage (never fatal). The tree tips over, dust, a shake, then the board redraws */
+function fellTree(x,y){const[dx,dy]=fallDir(x,y),H=HM,h0=H[y][x],gk=(MAP[y].replace(/[TL]/g,'')[0])||'.',cells=[];
+  setTile(x,y,TER[gk]&&TER[gk].c<99?gk:'.');
+  for(let i=1;i<=FALL_LEN;i++){const cx=x+dx*i,cy=y+dy*i,t=TER[(MAP[cy]||'')[cx]];if(!t||t.v||(t.c>=99&&!['water','mud','lava'].includes(t.k)))break;
+    const wet=t.c>=99;setTile(cx,cy,'L');if(wet)H[cy][cx]=Math.max(H[cy][cx],h0-(i>2?1:0));cells.push([cx,cy])}
+  BATTLE.map=MAP;BATTLE.h=H.map(r=>r.join(''));
+  for(const u of state.units)if(u.hp>0&&!u.wall&&cells.some(([a,b])=>a===u.x&&b===u.y)){const d=Math.min(8,u.hp-1);if(d>0){u.hp-=d;pop(u,'-'+d,'dmg')}}
+  sfx('earth');toast('The Great Tree comes crashing down!');
+  const pr=boardEl.querySelector(`.prop[data-k="${key(x,y)}"]`),right=dx>0||dy<0;
+  if(pr){pr.style.transformOrigin='50% 92%';pr.animate([{rotate:'0deg'},{rotate:(right?78:-78)+'deg'}],{duration:D(560),easing:'cubic-bezier(.55,0,1,.45)',fill:'forwards'})}
+  setTimeout(()=>{shake();for(const[cx,cy]of cells){const p=tileTop(cx,cy,vhOf(cx,cy));fxPlay(FX.smoke,p.x,p.y+TH/2,{k:1.6})}buildBoard();render()},D(560))}
 function actBiome(){const a=run&&run.act||1;if(a>=3)return BIOMES.heart;
   return BIOMES[run&&run.biomes&&run.biomes[a-1]]||BIOMES.forest}
 /* bosses lumber: they move, but only a couple of tiles a turn */
@@ -262,6 +294,7 @@ function genBattle(n,kind){
   const goal=bossFight?'boss':town?'defend':'rout';
     if(m.rising)m={...m,map:shrinkPool(m.map)};
   const def={biome:B.id,rising:!!m.rising,villager:town&&!!m.villager,walls:m.map.some(r=>r.includes('X')),title:bossFight?(B.boss&&B.boss.name||'Boss Battle'):town?'Defence':elite?'Elite Battle':'Battle',/* no map names in titles; bosses go by their own name */goal,turns,map:m.map,h:m.h,v:m.v,start:m.start,gifts:{},
+  const def={biome:B.id,villager:town&&!!m.villager,walls:m.map.some(r=>r.includes('X')||r.includes('T')),title:bossFight?(B.boss&&B.boss.name||'Boss Battle'):town?'Defence':elite?'Elite Battle':'Battle',/* no map names in titles; bosses go by their own name */goal,turns,map:m.map,h:m.h,v:m.v,start:m.start,gifts:{},
     intro:bossFight&&B.boss.intro?B.boss.intro:bossFight?`${bossName} waits for you in the ${m.n}. Defeat it to clear ${theN(B)}.`:town?`Crystallised beasts are closing on the ${m.n.toLowerCase()}. Hold them off for ${turns} turns`+(m.villager?', and keep the villager alive.':'.'):elite?`A pack led by something old and strong holds the ${m.n.toLowerCase()}. Rout them all.`:''};/* ordinary fights: no intro line, the goal says it */
   /* drops: 12% of enemies carry something, at most one weapon a battle, and never a weapon the squad already has */
   def.foes=()=>{const H=m.map.length,Wd=m.map[0].length,edge=t=>t.x<=1||t.x>=Wd-2||t.y<=1||t.y>=H-2;/* a Defence fight's first foes come in from the edges, not from inside the fort */
