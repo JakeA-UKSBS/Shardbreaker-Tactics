@@ -26,12 +26,8 @@ const KIND_ROCKS={sandstone:[['desert-rock-1',1.2],['desert-rock-2',1.2],['deser
   curse:[['wood-bush',.8],['wood-shroom-1',.9],['wood-shroom-2',.9],['wood-shroom-3',.9]],
   /* the desert's Cactus (C): tall, branching and small (the art's own sizes), picked by tile */
   cactus:[['cactus-1',1],['cactus-2',1],['cactus-3',1]],
-  /* the Great Tree: the woodland's dead tree at twice the size (placeholder until it has its own art) */
-  greattree:[['wood-deadtree-2',1]],
   /* the Great Tree: a big gnarled dead tree (felled, it leaves great-tree-stump) */
   greattree:[['great-tree',1]],
-  /* the Volcanic Isle's crags (Rubble there): a mix of mini-volcano rocks and the plain crag ('' keeps the crag's own art) */
-  crag:[['magma-rocks-1',1],['magma-rocks-2',1],['',1],['magma-rocks-3',.75],['',1]],
   /* the swamp's Mangrove Roots: rooted swamp trees */
   mangrove:[['swamp-tree-1',1.25],['swamp-tree-2',1.25],['swamp-tree-3',1.3],['swamp-tree-4',1.3]]};
 /* decoration on shallow water: reeds and lily pads on some tiles (no effect on play). [art, share of tiles, size × a tile] */
