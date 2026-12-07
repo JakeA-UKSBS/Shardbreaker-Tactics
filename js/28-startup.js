@@ -64,7 +64,7 @@ function previewMode(){
   initCam=()=>{cam.s=fitS();centerOn((MW-1)/2,(MH-1)/2,false)};renderPanel=()=>{};/* no side panel */
   addEventListener('message',e=>{const d=e.data;if(!d||!d.map)return;
     run={seed:1,n:1,uid:1,roster:[],act:d.biome==='heart'?3:1,asc:0,relics:[],rr:{},biomes:[d.biome,d.biome],gold:0,meals:[]};
-    BATTLE={biome:d.biome,goal:'rout',map:d.map,h:d.h,v:d.v,start:d.start||[],foes:()=>[]};
+    BATTLE={biome:d.biome,goal:'rout',map:d.map,h:d.h,v:d.v,d:d.d,start:d.start||[],foes:()=>[]};
     const keep={...cam};setMap();state={turn:1,units:[]};phase='player';clearSel();
     /* deploy tiles shown like a move range */moveSet=new Set(BATTLE.start.map(([x,y])=>key(x,y)));fringe=new Set();ui='move';buildBoard();render();
     if(first){initCam();first=false}else{Object.assign(cam,keep);applyCam(false)}});

@@ -30,12 +30,13 @@ const KIND_ROCKS={sandstone:[['desert-rock-1',1.2],['desert-rock-2',1.2],['deser
   greattree:[['great-tree',1]],
   /* the swamp's Mangrove Roots: rooted swamp trees */
   mangrove:[['swamp-tree-1',1.25],['swamp-tree-2',1.25],['swamp-tree-3',1.3],['swamp-tree-4',1.3]]};
-/* decoration on shallow water: reeds and lily pads on some tiles (no effect on play). [art, share of tiles, size × a tile] */
-const WATER_DECOR=[['reeds-1',.12,.55],['reeds-2',.12,.65],['reeds-3',.1,.65],['lilypad-1',.1,.4],['lilypad-2',.08,.4]];
-/* decoration by tile kind: reeds and lilies on shallow water, the odd cow skull or jaw bone on sand */
-const DECOR={shallow:WATER_DECOR,sand:[['bone-skull',.04,.55],['bone-jaw',.05,.5]]};
-function placeDecor(x,y,tk){const h=((Math.imul(x+3,2654435761)^Math.imul(y+7,40503))>>>0)%1000/1000;let acc=0;
-  for(const[n,share,sz]of DECOR[tk]){acc+=share;if(h>=acc)continue;placeArt(x,y,n,sz,/^(lily|bone)/.test(n));return}}
+/* items placed by the map (MAPS.<id>.d, painted with the map editor's Items tool), one character a tile ('0' none, then ITEM_CODES):
+   on a feature tile (boulder, tree, cactus...) the nth art from its list (KIND_ROCKS / REGION_ROCKS; none set: picked by tile);
+   on any other tile the nth DECOR_ITEMS, which is only decoration. [art, size × a tile, lies flat] */
+const ITEM_CODES='123456789abcdefghijklmnopqrstuvwxyz';
+const DECOR_ITEMS=[['bone-skull',.55,1],['bone-jaw',.5,1],['reeds-1',.55,0],['reeds-2',.65,0],['reeds-3',.65,0],['lilypad-1',.4,1],['lilypad-2',.4,1],['great-tree-stump',1,0]];
+function itemAt(x,y){const D=BATTLE&&BATTLE.d,c=D&&D[y]&&D[y][x];return c?ITEM_CODES.indexOf(c)+1:0}
+function placeDecor(x,y){const it=DECOR_ITEMS[itemAt(x,y)-1];if(it)placeArt(x,y,...it)}
 /* a flat piece (lily pad, bone) lies on the tile's centre; an upright one stands with its base just below it */
 function placeArt(x,y,n,sz,flat){if(!ART_PNG.has('props/'+n))return;
   const im=document.createElement('img'),c=scrC(x,y),w=Math.round(T*sz);im.className='prop';im.alt='';im.dataset.k=key(x,y);im.dataset.p='decor';im.src='art/props/'+n+'.png';
@@ -44,12 +45,12 @@ function placeArt(x,y,n,sz,flat){if(!ART_PNG.has('props/'+n))return;
 const REGION_BIG={desert:'sand-rock',forest:'moss-rock',swamp:'moss-rock'};
 let bigRocks=null,bigFor=null;
 /* pairs adjacent boulders, scanning row by row: {anchor key: partner [x,y]}, and each partner key -> 'skip' */
-function boulderPairs(){if(bigFor===MAP)return bigRocks;bigFor=MAP;bigRocks={};const isB=(x,y)=>MAP[y]&&TER[MAP[y][x]]&&TER[MAP[y][x]].k==='boulder';
+function boulderPairs(){if(bigFor===MAP)return bigRocks;bigFor=MAP;bigRocks={};const isB=(x,y)=>MAP[y]&&TER[MAP[y][x]]&&TER[MAP[y][x]].k==='boulder'&&!itemAt(x,y);/* a boulder with its art chosen stands alone */
   for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){if(!isB(x,y)||bigRocks[key(x,y)])continue;
     for(const[px,py]of[[x+1,y],[x,y+1]])if(isB(px,py)&&!bigRocks[key(px,py)]&&hOf(px,py)===hOf(x,y)){bigRocks[key(x,y)]=[px,py];bigRocks[key(px,py)]='skip';break}}
   return bigRocks}
 function placeProp(x,y,k){const im=document.createElement('img'),c=scrC(x,y);let w=Math.round(T*PROPS[k]),src=propArt(k);
-  if(k==='boulder'&&REGION_ROCKS[actBiome().id]||KIND_ROCKS[k]){const rs=KIND_ROCKS[k]||REGION_ROCKS[actBiome().id],[n,sc]=rs[(x*7+y*13)%rs.length];if(ART_PNG.has('props/'+n)){src='art/props/'+n+'.png';w=Math.round(w*sc)}}
+  if(k==='boulder'&&REGION_ROCKS[actBiome().id]||KIND_ROCKS[k]){const rs=KIND_ROCKS[k]||REGION_ROCKS[actBiome().id],[n,sc]=rs[(itemAt(x,y)||(x*7+y*13)%rs.length+1)-1]||rs[0];if(ART_PNG.has('props/'+n)){src='art/props/'+n+'.png';w=Math.round(w*sc)}}
   let cx=c.x,cy=c.y,z=(x+y)*4+3;
   /* single rocks sit inside their own diamond: no wider than ROCK_W and based nearer the tile's centre, so wide ones don't hang off the map's edge */
   const rock=((k==='boulder'||k==='sandstone')&&src.startsWith('art/props/'));let base=8;if(rock){w=Math.min(w,ROCK_W);base=3}
