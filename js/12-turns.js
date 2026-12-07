@@ -227,6 +227,7 @@ function field(ts,u,shut){/* shut: Cracked Walls stay shut (no way through them)
     for(const[dx,dy]of DIRS){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=MW||ny>=MH)continue;let c=u?mcost(u,nx,ny):ter(nx,ny).c;if(c>=99&&!shut&&ter(nx,ny).k==='crackwall')c=4;/* a Cracked Wall is a way through, once it's broken */if(c>=99)continue;const nd=d+c,k=key(nx,ny);if(dist[k]===undefined||nd<dist[k]){dist[k]=nd;q.push([nx,ny])}}}
   return dist;
 }
+const WALL_SHORTCUT=4;
 function aiPlan(e){
   const tiles=[...reach(e)].map(k=>k.split(',').map(Number));let ps=state.units.filter(u=>u.hp>0&&!u.wall&&hostile(u,e)),best=null;
   /* Challenged: only the challenger counts as a target, if it can be reached this turn */
@@ -237,8 +238,9 @@ function aiPlan(e){
       if(!best||s>best.s)best={s,tile:{x,y},target:p,wi}}}
   const ab=aiAbil(e,tiles,ps,!!best);if(ab&&(!best||ab.s>=best.s))return ab;
   if(best||e.hold||e.mov===0)return best||{};
-  /* head for the foes the open way if there is one; only a monster walled off from them counts a Cracked Wall as a way through */
-  const Fo=field(ps,e,true),open=Fo[key(e.x,e.y)]!==undefined,F=open?Fo:field(ps,e);
+  /* head for the foes the open way, unless breaking through a Cracked Wall is a shortcut (the way round is WALL_SHORTCUT+ moves longer)
+     or the only way in: then it goes for the wall and batters it */
+  const Fo=field(ps,e,true),Fw=field(ps,e),ko=Fo[key(e.x,e.y)],kw=Fw[key(e.x,e.y)],open=ko!==undefined&&!(kw!==undefined&&ko-kw>=WALL_SHORTCUT),F=open?Fo:Fw;
   /* walled off and nobody to hit: break the Cracked Wall in reach that's nearest the foes (it batters its way into the fort) */
   if(e.team==='e'&&!open){let wb=null;for(const w of state.units.filter(o=>o.wall&&o.hp>0)){const fw=F[key(w.x,w.y)]??999;if(wb&&fw>=wb.f)continue;
       for(const[x,y]of tiles){const wi=wpnsAt({...e,x,y},man({x,y,sz:e.sz},w),w)[0];if(wi!==undefined){wb={f:fw,tile:{x,y},target:w,wi};break}}}

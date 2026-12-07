@@ -28,14 +28,22 @@ const KIND_ROCKS={sandstone:[['desert-rock-1',1.2],['desert-rock-2',1.2],['deser
   cactus:[['cactus-1',1],['cactus-2',1],['cactus-3',1]],
   /* the Great Tree: the woodland's dead tree at twice the size (placeholder until it has its own art) */
   greattree:[['wood-deadtree-2',1]],
+  /* the Great Tree: a big gnarled dead tree (felled, it leaves great-tree-stump) */
+  greattree:[['great-tree',1]],
+  /* the Volcanic Isle's crags (Rubble there): a mix of mini-volcano rocks and the plain crag ('' keeps the crag's own art) */
+  crag:[['magma-rocks-1',1],['magma-rocks-2',1],['',1],['magma-rocks-3',.75],['',1]],
   /* the swamp's Mangrove Roots: rooted swamp trees */
   mangrove:[['swamp-tree-1',1.25],['swamp-tree-2',1.25],['swamp-tree-3',1.3],['swamp-tree-4',1.3]]};
 /* decoration on shallow water: reeds and lily pads on some tiles (no effect on play). [art, share of tiles, size × a tile] */
 const WATER_DECOR=[['reeds-1',.12,.55],['reeds-2',.12,.65],['reeds-3',.1,.65],['lilypad-1',.1,.4],['lilypad-2',.08,.4]];
-function placeDecor(x,y){const h=((Math.imul(x+3,2654435761)^Math.imul(y+7,40503))>>>0)%1000/1000;let acc=0;
-  for(const[n,share,sz]of WATER_DECOR){acc+=share;if(h>=acc)continue;if(!ART_PNG.has('props/'+n))return;
-    const im=document.createElement('img'),c=scrC(x,y),w=Math.round(T*sz),lily=n.startsWith('lily');im.className='prop';im.alt='';im.dataset.k=key(x,y);im.dataset.p='decor';im.src='art/props/'+n+'.png';
-    Object.assign(im.style,{left:c.x-w/2+(lily?((x*5+y*3)%7-3)*2:0)+'px',top:c.y+(lily?w/2:6)-w+'px',width:w+'px',height:w+'px',zIndex:(x+y)*4+2});boardEl.appendChild(im);return}}
+/* decoration by tile kind: reeds and lilies on shallow water, the odd cow skull or jaw bone on sand */
+const DECOR={shallow:WATER_DECOR,sand:[['bone-skull',.04,.55],['bone-jaw',.05,.5]]};
+function placeDecor(x,y,tk){const h=((Math.imul(x+3,2654435761)^Math.imul(y+7,40503))>>>0)%1000/1000;let acc=0;
+  for(const[n,share,sz]of DECOR[tk]){acc+=share;if(h>=acc)continue;placeArt(x,y,n,sz,/^(lily|bone)/.test(n));return}}
+/* a flat piece (lily pad, bone) lies on the tile's centre; an upright one stands with its base just below it */
+function placeArt(x,y,n,sz,flat){if(!ART_PNG.has('props/'+n))return;
+  const im=document.createElement('img'),c=scrC(x,y),w=Math.round(T*sz);im.className='prop';im.alt='';im.dataset.k=key(x,y);im.dataset.p='decor';im.src='art/props/'+n+'.png';
+  Object.assign(im.style,{left:c.x-w/2+(flat?((x*5+y*3)%7-3)*2:0)+'px',top:c.y+(flat?w/2:6)-w+'px',width:w+'px',height:w+'px',zIndex:(x+y)*4+2});boardEl.appendChild(im)}
 /* two boulders side by side are drawn as one big rock across both tiles (REGION_BIG: the wide rock per region) */
 const REGION_BIG={desert:'sand-rock',forest:'moss-rock',swamp:'moss-rock'};
 let bigRocks=null,bigFor=null;
