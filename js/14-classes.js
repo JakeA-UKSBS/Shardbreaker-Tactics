@@ -65,7 +65,7 @@ IT.fangs={n:'Fangs',t:'blade',kind:'claw',mt:5,hit:85,crit:5,r:[1,1],uses:99,key
 IT.talons={n:'Talons',t:'blade',kind:'claw',mt:4,hit:90,crit:5,r:[1,1],uses:99,key:'talons'};
 /* fields: see the ENEMY STATS key in 01-data.js (b/g order: HP, Str, Mag, Skl, Spd, Lck, Def, Res) */
 Object.assign(FOE,{
-  Wolf:{b:[15,5,0,3,7,1,2,0],g:[.3,.5,0,.3,.3,.3,.3,.3],items:['fangs']}
+  Wolf:{b:[15,5,0,3,7,1,2,0],g:[.35,.5,0,.35,.35,.35,.35,.35],items:['fangs']}
 });
 function mkMon(c,lv){const u=foe(c,lv,0,0);/* monsters move 1 less than their class (4+ only), so they rarely reach you on turn 1 */if(u.mov>=4)u.mov--;
   return u}
