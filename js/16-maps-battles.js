@@ -2,7 +2,7 @@
 /* ---- new regions: Sandstone Desert, Frostveil Reaches, Gemstone Caverns ---- */
 /* fields: see the CLASSES key in 01-data.js */
 Object.assign(CLS,{
-  SandWorm:{n:'Sand Worm',w:['heavy'],body:'worm',mov:4,wade:true},SandstoneGolem:{n:'Sandstone Golem',w:['heavy'],body:'golem',mov:4},
+  SandWorm:{n:'Sand Worm',w:['heavy'],body:'worm',mov:4,wade:true},
   Armadillo:{n:'Armadillo',w:['heavy'],body:'beast',mov:4},Scorpion:{n:'Scorpion',w:['blade'],body:'beast',mov:5},
   PyriteColossus:{n:'Pyrite Colossus',w:['heavy'],body:'cubes',mov:0},
   FrostWolf:{n:'Frost Wolf',w:['blade'],body:'beast',mov:6,wade:true},FrostWorm:{n:'Frost Worm',w:['heavy'],body:'worm',mov:4,wade:true},
@@ -32,7 +32,6 @@ Object.assign(FOE,{
   GreatTree:{b:[25,0,0,0,0,0,2,0],g:[0,0,0,0,0,0,0,0],items:[]},
   Villager:{b:[24,0,0,0,3,0,4,4],g:[0,0,0,0,0,0,0,0],items:[]},
   SandWorm:{b:[20,6,0,4,4,1,4,1],g:[.35,.5,0,.35,.35,.35,.35,.35],items:['bite']},
-  SandstoneGolem:{b:[24,7,0,2,2,0,9,1],g:[.4,.5,0,.35,.35,.25,.35,.35],items:['slam']},
   /* the desert's beasts (Rhi): a tough armadillo that rolls into foes, and a fast scorpion with a poison sting */
   Armadillo:{b:[22,6,0,3,4,1,8,2],g:[.4,.45,0,.35,.35,.25,.5,.35],items:['armClaws']},
   Scorpion:{b:[17,6,0,6,7,2,4,2],g:[.35,.5,0,.4,.4,.35,.35,.35],items:['pincers']},

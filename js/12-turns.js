@@ -278,7 +278,7 @@ async function crystalStorm(e){
 /* monster moves: the best-scoring ready move from any tile it can reach (Burrow and Flicker only from where it stands).
    Score = expected damage (+40 for a kill) + a value for each status it lands; buffs (Howl, Bark Skin) only when it can't attack or on 1 turn in 4, from the tile nearest the foes; Flicker
    only when hurt and next to a foe; Regenerate only below 60% HP. A move is used if it scores at least as well as a normal attack. */
-const ST_VAL={stun:25,root:8,chill:8,blind:10,sandEyes:6,shell:30,weak:12,sunder:10,burn:10,guard:12,rally:8};
+const ST_VAL={stun:25,root:8,chill:8,blind:10,shell:30,weak:12,sunder:10,burn:10,guard:12,rally:8};
 function aiAbil(e,tiles,ps,canAtk){
   if(e.team!=='e'||!MKITS[e.cls]||hasSt(e,'challenged'))return null;let best=null;
   const near=(x,y,r)=>ps.filter(p=>man({x,y,sz:e.sz},p)<=r).length;
