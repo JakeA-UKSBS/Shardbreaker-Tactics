@@ -113,7 +113,7 @@ async function load(){
   /* the game's ground variants (js/08-render.js TILE_VARS), only those with a PNG */
   const tv=txt[4].match(/const TILE_VARS=(\{.*?\});/);if(tv)TILE_VARS=new Function('return '+tv[1])();
   for(const m of all.matchAll(/\n  (\w+):\{n:'([^']+)'(?:(?!\n  \w+:\{n:)[\s\S])*?maps:(\[[^\]]*\]),bossMap:'(\w+)'/g)){
-    const tm=all.match(new RegExp('BIOMES\\.'+m[1]+',\\{[^}]*townMaps:(\\[[^\\]]*\\])'));/* extra Defence maps */
+    const tm=all.match(new RegExp('(?:BIOMES\\.'+m[1]+',\\{|\\n  '+m[1]+':\\{)[^}]*?townMaps:(\\[[^\\]]*\\])'));/* extra Defence maps */
     const ids=[...JSON.parse(m[3].replace(/'/g,'"')),m[4],'town_'+m[1],...(tm?JSON.parse(tm[1].replace(/'/g,'"')):[])].filter((v,i,a)=>MAPS[v]&&a.indexOf(v)===i);if(ids.length)REG.push({id:m[1],n:m[2],ids,boss:m[4]})}
   for(const k of new Set(Object.values(TER).map(t=>t.k)))for(const n of[k,...(TILE_VARS[k]||[])]){const f=n==='crackwall'?'wall-cracked':n==='stonebridge'?'wall':n;/* the Cracked Wall's art */if(have.has(f)){const im=new Image();im.onload=()=>{TEX[n]=im;if(cur)draw()};im.src='../art/tiles/'+f+'.png'}}
   $('src').textContent=`${Object.keys(MAPS).length} maps read from the game files.`;
