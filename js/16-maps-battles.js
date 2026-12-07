@@ -281,10 +281,10 @@ function fallDir(x,y){let best=[0,1],bs=-1;for(const[dx,dy]of[[0,1],[1,0],[-1,0]
     for(let i=1;i<=FALL_LEN;i++){const t=TER[(MAP[y+dy*i]||'')[x+dx*i]];if(!t)break;if(['water','mud','lava'].includes(t.k)||t.v){s++;wet=1}else if(t.c>=99)break;else if(wet){s+=2;break}/* reaches the far bank: a real crossing */}
     if(s>bs){bs=s;best=[dx,dy]}}
   return best}
-/* a Great Tree comes down: the stump becomes ground, up to FALL_LEN tiles ahead become a Fallen Log (over water at the stump's height,
+/* a Great Tree comes down: its tile becomes ground with a stump on it, up to FALL_LEN tiles ahead become a Fallen Log (over water at the stump's height,
    so you can walk across). Anyone where it lands takes 8 damage (never fatal). The tree tips over, dust, a shake, then the board redraws */
 function fellTree(x,y){const[dx,dy]=fallDir(x,y),H=HM,h0=H[y][x],gk=(MAP[y].replace(/[TL]/g,'')[0])||'.',cells=[];
-  setTile(x,y,TER[gk]&&TER[gk].c<99?gk:'.');
+  setTile(x,y,TER[gk]&&TER[gk].c<99?gk:'.');(BATTLE.stumps=BATTLE.stumps||[]).push(key(x,y));/* drawn as a stump (no effect on play) */
   for(let i=1;i<=FALL_LEN;i++){const cx=x+dx*i,cy=y+dy*i,t=TER[(MAP[cy]||'')[cx]];if(!t||t.v||(t.c>=99&&!['water','mud','lava'].includes(t.k)))break;
     const wet=t.c>=99;setTile(cx,cy,'L');if(wet)H[cy][cx]=Math.max(H[cy][cx],h0-(i>2?1:0));cells.push([cx,cy])}
   BATTLE.map=MAP;BATTLE.h=H.map(r=>r.join(''));
