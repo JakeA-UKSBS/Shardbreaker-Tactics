@@ -24,7 +24,7 @@ function buildBoard(){
     Object.assign(t.style,{left:p.x+'px',top:p.y+'px',zIndex:z+1,transform:`matrix(${TW/2/T},${TH/2/T},${-TW/2/T},${TH/2/T},0,0)`});
     const D=(vh+1)*HS,sd=document.createElement('div'),sk=t.className.split(' ')[1];sd.className='blk';sd.dataset.t=sk;sd.dataset.k=key(x,y);
     Object.assign(sd.style,{left:p.x-TW/2+'px',top:p.y+'px',width:TW+'px',height:TH+D+'px',zIndex:z});
-    sd.innerHTML=`<svg width="${TW}" height="${TH+D}"><polygon points="0,${TH/2} ${TW/2},${TH} ${TW/2},${TH+D} 0,${TH/2+D}" fill="var(--c)"/><polygon points="0,${TH/2} ${TW/2},${TH} ${TW/2},${TH+D} 0,${TH/2+D}" fill="#000" opacity=".3"/><polygon points="${TW/2},${TH} ${TW},${TH/2} ${TW},${TH/2+D} ${TW/2},${TH+D}" fill="var(--c)"/><polygon points="${TW/2},${TH} ${TW},${TH/2} ${TW},${TH/2+D} ${TW/2},${TH+D}" fill="#000" opacity=".5"/><path d="M0 ${TH/2}L${TW/2} ${TH}L${TW} ${TH/2}" stroke="#fff" stroke-opacity=".32" fill="none"/></svg>`;
+    sd.innerHTML=tk==='stonebridge'&&ART_PNG.has('tiles/stonebridge-side')?bridgeSides(x,y,vh,D):`<svg width="${TW}" height="${TH+D}"><polygon points="0,${TH/2} ${TW/2},${TH} ${TW/2},${TH+D} 0,${TH/2+D}" fill="var(--c)"/><polygon points="0,${TH/2} ${TW/2},${TH} ${TW/2},${TH+D} 0,${TH/2+D}" fill="#000" opacity=".3"/><polygon points="${TW/2},${TH} ${TW},${TH/2} ${TW},${TH/2+D} ${TW/2},${TH+D}" fill="var(--c)"/><polygon points="${TW/2},${TH} ${TW},${TH/2} ${TW},${TH/2+D} ${TW/2},${TH+D}" fill="#000" opacity=".5"/><path d="M0 ${TH/2}L${TW/2} ${TH}L${TW} ${TH/2}" stroke="#fff" stroke-opacity=".32" fill="none"/></svg>`;
     boardEl.appendChild(sd);boardEl.appendChild(t);firstOf[sk]=firstOf[sk]||t;if(PROPS[ov])placeProp(x,y,ov);else if(tk==='shallow')placeDecor(x,y)}
   /* side faces take the average colour of their tile's art */
   for(const k in firstOf){const m=/url\("?(.*?)"?\)/.exec(getComputedStyle(firstOf[k]).backgroundImage);if(!m)continue;sideColor(m[1],c=>boardEl.querySelectorAll(`.blk[data-t="${k}"]`).forEach(e=>e.style.setProperty('--c',c)))}
@@ -33,6 +33,18 @@ function buildBoard(){
    in the map editor) says which one goes on each tile: 0 the main tile, 1 the first variant listed here, 2 the second...
    Maps without one get the same hashed pattern every time (the main tile on about half the tiles).
    Add a kind here once its variant PNGs exist (add new ones at the end, so painted maps keep their picks). */
+/* a stone bridge's sides are brick (Raou's isometric tiles), with an arch cut through any side that faces lower ground, so you can see under it */
+function bridgeSides(x,y,vh,D){const w=TW/2,k=key(x,y).replace(/\W/g,'_'),deck=5,p=4,rx=w/2-p;let under='';
+  /* the arch fills the face between the deck and the water's surface (anything lower is hidden behind the water tile); the water carries on under the deck */
+  const face=(nx,ny)=>{const t=MAP[ny]&&MAP[ny][nx]!==undefined&&ter(nx,ny),gap=t&&!t.v&&['water','shallow','mud','lava','ice'].includes(t.k)?(vh-vhOf(nx,ny))*HS:0,ry=Math.min(12,gap-2-deck);
+    if(ry<4)return`M0 0H${w}V${D}H0Z`;
+    if(!under)under=`<image href="${art('tiles/'+t.k)}" width="${T}" height="${T}" preserveAspectRatio="none" style="image-rendering:pixelated" transform="matrix(${w/T},${TH/2/T},${-w/T},${TH/2/T},${w},${gap})"/>`;
+    return`M0 0H${w}V${D}H${w-p}V${deck+ry}A${rx} ${ry} 0 0 0 ${p} ${deck+ry}V${D}H0Z`};
+  const L=face(x,y+1),R=face(x+1,y);
+  return `<svg width="${TW}" height="${TH+D}"><defs><pattern id="sb${k}" patternUnits="userSpaceOnUse" width="${w}" height="${w}"><image href="art/tiles/stonebridge-side.png" width="${w}" height="${w}" style="image-rendering:pixelated"/></pattern></defs>${under}`
+   +`<g transform="matrix(1,.5,0,1,0,${TH/2})"><path d="${L}" fill="url(#sb${k})"/><path d="${L}" fill="#000" opacity=".1"/></g>`
+   +`<g transform="matrix(1,-.5,0,1,${w},${TH})"><path d="${R}" fill="url(#sb${k})"/><path d="${R}" fill="#000" opacity=".3"/></g>`
+   +`<path d="M0 ${TH/2}L${w} ${TH}L${TW} ${TH/2}" stroke="#fff" stroke-opacity=".32" fill="none"/></svg>`}
 const TILE_VARS={plain:['plain-2','plain-3','plain-6'],sand:['sand-2','sand-3','sand-4'],snow:['snow-2'],ice:['ice-2','ice-3','ice-4'],water:['water-2','water-3','water-4'],basalt:['basalt-2']};
 function tileVariant(k,x,y){const V=BATTLE&&BATTLE.v;if(V&&V[y]){const n=+V[y][x]||0,v=n&&(TILE_VARS[k]||[])[n-1];return v&&ART_PNG.has('tiles/'+v)?'art/tiles/'+v+'.png':null}
   const vs=(TILE_VARS[k]||[]).filter(v=>ART_PNG.has('tiles/'+v));if(!vs.length)return null;
