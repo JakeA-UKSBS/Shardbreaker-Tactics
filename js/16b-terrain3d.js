@@ -15,17 +15,19 @@ const propGround=(k,gk)=>OVER_T.includes(k)||['boulder','curse','cactus','greatt
 texStyle.textContent+=Object.keys(PROPS).filter(k=>!OVER_T.includes(k)&&!['boulder','cactus','greattree'].includes(k)).map(k=>`.t-g-${k}{background:url(${propGroundArt(k)}) 0 0/100% 100%}`).join('');
 /* stand a prop on tile x,y (called by buildBoard). Its base sits a little below the tile's centre */
 /* other regions' boulders: CraftPix rocks (art/props/<name>.png, padded square, scale × the boulder's size). Regions not listed keep the plain boulder */
-const REGION_ROCKS={desert:[['sand-rock',1.1]],snow:[['ice-block',.9],['snow-peaks',1.1]],forest:[['moss-rock',1.1]],swamp:[['moss-rock',1.1]],mountain:[['red-spire',1.1],['magma-rocks-1',1],['magma-rocks-2',1],['magma-rocks-3',.75]],/* the Volcanic Isle: red spires and smouldering mini-volcano rocks */heart:[['red-spire',1.1]]};
-/* tile kinds drawn with CraftPix rocks in every region: the desert's Sandstone Rocks (k) are the upright sand rock, mirrored on every other tile
+const REGION_ROCKS={desert:[['sand-rock',1.1]],snow:[['ice-block',.9],['snow-peaks',1.1]],forest:[['moss-rock',1.1]],swamp:[['moss-rock',1.1]],mountain:[['red-spire',1.1]],/* the Volcanic Isle: red spires */heart:[['red-spire',1.1]]};
+/* tile kinds drawn with CraftPix rocks in every region: the desert's Sandstone Rocks (k) are six upright brown rocks (from the isometric tile sheet), mirrored on every other tile
    (the pale stone piles were drawn from above, so they looked like they were lying flat) */
 /* ROCK_W: widest a single rock prop is drawn, in px (a tile is 68 wide) */
 const ROCK_W=54;
-const KIND_ROCKS={sandstone:[['sand-rock',1.1]],
+const KIND_ROCKS={sandstone:[['desert-rock-1',1.2],['desert-rock-2',1.2],['desert-rock-3',1.2],['desert-rock-4',1.2],['desert-rock-5',1.2],['desert-rock-6',1.2]],
   /* the Cursed Woodland: Dead Wood (f) is bare dead trees; the Cursed Thicket (y) is a bramble bush or a dark mushroom tree */
   forest:[['wood-deadtree-1',1],['wood-deadtree-2',1],['wood-deadtree-3',.95]],
   curse:[['wood-bush',.8],['wood-shroom-1',.9],['wood-shroom-2',.9],['wood-shroom-3',.9]],
   /* the desert's Cactus (C): tall, branching and small (the art's own sizes), picked by tile */
   cactus:[['cactus-1',1],['cactus-2',1],['cactus-3',1]],
+  /* the Great Tree: the woodland's dead tree at twice the size (placeholder until it has its own art) */
+  greattree:[['wood-deadtree-2',1]],
   /* the Great Tree: a big gnarled dead tree (felled, it leaves great-tree-stump) */
   greattree:[['great-tree',1]],
   /* the Volcanic Isle's crags (Rubble there): a mix of mini-volcano rocks and the plain crag ('' keeps the crag's own art) */
@@ -54,7 +56,7 @@ function placeProp(x,y,k){const im=document.createElement('img'),c=scrC(x,y);let
   if(k==='boulder'&&REGION_ROCKS[actBiome().id]||KIND_ROCKS[k]){const rs=KIND_ROCKS[k]||REGION_ROCKS[actBiome().id],[n,sc]=rs[(x*7+y*13)%rs.length];if(ART_PNG.has('props/'+n)){src='art/props/'+n+'.png';w=Math.round(w*sc)}}
   let cx=c.x,cy=c.y,z=(x+y)*4+3;
   /* single rocks sit inside their own diamond: no wider than ROCK_W and based nearer the tile's centre, so wide ones don't hang off the map's edge */
-  const rock=((k==='boulder'||k==='sandstone')&&src.startsWith('art/props/'))||src.includes('magma-rocks');/* the mini-volcano rocks too: they're wide and low, so they'd spill onto the next tiles */let base=8;if(rock){w=Math.min(w,ROCK_W);base=3}
+  const rock=((k==='boulder'||k==='sandstone')&&src.startsWith('art/props/'));let base=8;if(rock){w=Math.min(w,ROCK_W);base=3}
   const big=k==='boulder'&&REGION_BIG[actBiome().id]&&ART_PNG.has('props/'+REGION_BIG[actBiome().id])&&boulderPairs()[key(x,y)];
   if(big==='skip')return;/* drawn by its partner */
   if(big){const c2=scrC(...big);cx=(c.x+c2.x)/2;cy=Math.max(c.y,c2.y);z=(big[0]+big[1])*4+3;src='art/props/'+REGION_BIG[actBiome().id]+'.png';w=Math.round(T*PROPS[k]*1.9);base=8}
