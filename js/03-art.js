@@ -49,7 +49,7 @@ function artLeft(src){src=String(src);const o=sheetOf(src);if(o)return!!o.s.left
    cxMap: also centre the body on its tiles on the map (the Colossus; he never turns, so one offset fits).
    Portraits and the node icon show the sheet as drawn (not flipped).
    roar: the frame shown while the boss roars after Begin (battleIntro).
-   idle: the idle frame when it isn't the first; swingFar: the attack frame for a target 2+ tiles away; spawn: frames played when it appears (a summon).
+   idle: the idle frame when it isn't the first; idle2: a second idle frame it swaps to and fro with (the crystals' bob); swingFar: the attack frame for a target 2+ tiles away; spawn: frames played when it appears (a summon).
    land: {ability: frames} played after a tile move ability (the Sand Worm surfacing); its abil frames then stay on the last one while it moves.
    introSlam: [raised, slam] frames: after Begin the boss slams the floor instead (a shake and a thud).
    mouth: [x, y] of the mouth in the swing frame: spit attacks (acid / poison) leave from there.
@@ -64,8 +64,8 @@ const MON_SHEET={HellHound:{n:6,fw:120,fh:64,x0:20,w:100,disp:64,left:true,windu
   SandWorm:{n:11,fw:64,fh:64,x0:0,w:64,disp:64,left:true,windup:[1],swing:2,follow:[3],abil:{burrow:[4,5,6,7,8,9]},land:{burrow:[10]}},/* Rhi's Sand Worm: idle, bite, then Burrow: curls, rises, dives into the sand, a mound; land: bursts out at the new tile */
   SpiritFrog:{n:8,fw:64,fh:64,x0:0,w:64,disp:64,idle:3,windup:[3],swing:6,swingFar:4,follow:[7],spawn:[0,1,2]},/* Rhi's frog: 3 frames through the summon portal, idle, acid spit (range 2), idle, tongue lash (range 1), idle */
   FrostWorm:{n:10,fw:64,fh:64,x0:0,w:64,disp:64,left:true,windup:[1],swing:2,follow:[3],abil:{burrow:[4,5,6,7,8]},land:{burrow:[9]}},/* Rhi's Frost Worm: idle, rears back, bites; Burrow: curls, rises, dives into the snow, a mound; bursts out */
-  CrystalRed:{n:3,fw:64,fh:64,x0:0,w:64,disp:80},CrystalBlue:{n:3,fw:64,fh:64,x0:0,w:64,disp:80},CrystalOrange:{n:3,fw:64,fh:64,x0:0,w:64,disp:80},
-  CrystalGold:{n:3,fw:64,fh:64,x0:0,w:64,disp:80},CrystalPurple:{n:3,fw:64,fh:64,x0:0,w:64,disp:80},CrystalTeal:{n:3,fw:64,fh:64,x0:0,w:64,disp:80},/* Rhi's Blight Crystals (one per boss colour) */
+  CrystalRed:{n:3,fw:64,fh:64,x0:0,w:64,disp:80,idle2:1},CrystalBlue:{n:3,fw:64,fh:64,x0:0,w:64,disp:80,idle2:1},CrystalOrange:{n:3,fw:64,fh:64,x0:0,w:64,disp:80,idle2:1},
+  CrystalGold:{n:3,fw:64,fh:64,x0:0,w:64,disp:80,idle2:1},CrystalPurple:{n:3,fw:64,fh:64,x0:0,w:64,disp:80,idle2:1},CrystalTeal:{n:3,fw:64,fh:64,x0:0,w:64,disp:80,idle2:1},/* Rhi's Blight Crystals (one per boss colour): frames 0 and 1 bob up and down (idle2) */
   MudMonster:{n:6,fw:64,fh:64,x0:0,w:64,disp:64,left:true,windup:[1],swing:3,follow:[4],abil:{gunkShot:[1,3,4]}},/* Rhi's Swamp Ooze: idle, arm curls up, slaps down spattering mud (Gunk Shot flings a lump of it), drips */
   CaveBat:{n:5,fw:74,fh:64,x0:0,w:74,disp:64,left:true,windup:[2],swing:3,follow:[4],abil:{screech:[2,2,4]}},/* Rhi's cave bat: perched (2), wings up, swoop, wings up */
   BoulderGolem:{n:6,fw:74,fh:64,x0:0,w:74,disp:64,left:true,windup:[3],swing:4,follow:[5],abil:{eruption:[1,2,2]}},/* Rhi's Magma Golem: idle, fist raised, slams the ground (Eruption), fist drawn back, punch (its attack and Molten Fist), idle */
@@ -102,9 +102,15 @@ function monPng(cls,pose,sz){const b=sz>=2&&(BOSS_PNG[cls]||BOSS_PNG[CLS[cls].bo
   return'art/'+k+(pose==='strike'&&ART_PNG.has(k+'-strike')?'-strike':'')+'.png'}
 function mapWk(u){const i=u.items.findIndex(it=>WTYPES.includes(IT[it.k].t)||IT[it.k].t==='spirit');return i>=0?u.items[i].k:null}
 /* a sheet frame for unit u: its status frame (MON_SHEET st) if it has one of those statuses, else frame f */
-function sheetFrame(u,f){const s=MON_SHEET[u.cls],st=s&&s.st;if(st)for(const k in st)if(hasSt(u,k))return st[k];return f===0&&s&&s.idle!=null?s.idle:f}
+function sheetFrame(u,f){const s=MON_SHEET[u.cls],st=s&&s.st;if(st)for(const k in st)if(hasSt(u,k))return st[k];if(f===0&&s&&s.idle2!=null&&IDLE_T%2)return s.idle2;return f===0&&s&&s.idle!=null?s.idle:f}
+/* idle animation: units with a second idle frame swap between the two every IDLE_MS (MON_SHEET idle2, or CAST_IDLE2 for the cast:
+   the pose PNG to show as the second frame, from the same class art as the idle being shown: a Pyrolord still drawn as the Pyromancer
+   uses the Pyromancer's) */
+let IDLE_T=0;const IDLE_MS=650,CAST_IDLE2={klaus:'critup'};
+const idle2Cast=u=>{const p=u.cast&&CAST_IDLE2[u.cast]&&castPng(u,'idle'),q=p&&p.replace(/-idle\.png$/,'-'+CAST_IDLE2[u.cast]+'.png');return q&&q!==p&&ART_PNG.has(q.slice(4,-4))?q:null};
+const hasIdle2=u=>u.cast?!!idle2Cast(u):!!(MON_SHEET[u.cls]&&MON_SHEET[u.cls].idle2!=null);
 const BLANK_PNG='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
-function sprite(u,pose){if(u.wall)return BLANK_PNG;/* a Cracked Wall is the tile itself; the unit only carries its HP bar */if(!u.cast&&MON_SHEET[u.cls])return`sheet:${u.cls}:${sheetFrame(u,pose==='strike'?MON_SHEET[u.cls].swing??0:0)}`;return u.cast?castPng(u,pose==='strike'?'swing':'idle'):monPng(u.cls,pose,u.sz)}
+function sprite(u,pose){if(u.wall)return BLANK_PNG;/* a Cracked Wall is the tile itself; the unit only carries its HP bar */if(!u.cast&&MON_SHEET[u.cls])return`sheet:${u.cls}:${sheetFrame(u,pose==='strike'?MON_SHEET[u.cls].swing??0:0)}`;return u.cast?(pose!=='strike'&&IDLE_T%2&&idle2Cast(u)||castPng(u,pose==='strike'?'swing':'idle')):monPng(u.cls,pose,u.sz)}
 /* cast members use their idle PNG (hand-drawn, like Vaar, or exported from the rig) so portraits match the map sprite */
 function portrait(u){if(u.wall)return u.cls==='GreatTree'?'art/props/wood-deadtree-2.png':art('tiles/wall-cracked');if(u.pic&&PICS[u.pic])return PICS[u.pic];return u.cast?castPng(u,'idle'):monPng(u.cls,'idle',u.sz)}
 const icon=k=>iconArt(k);

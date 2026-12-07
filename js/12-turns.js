@@ -288,13 +288,14 @@ function aiAbil(e,tiles,ps,canAtk){
       for(const k of aimTiles(v,id)){const[tx,ty]=k.split(',').map(Number);let s=ter(x,y).av/10;
         if(a.side==='tile'&&!a.dmg){/* Flicker: escape to the tile furthest from the nearest foe */
           if(e.hp*2>=e.maxhp||!near(e.x,e.y,1))continue;s+=15+Math.min(...ps.map(p=>man({x:tx,y:ty},p)))}
-        else{const lx=a.side==='tile'?tx:x,ly=a.side==='tile'?ty:y,w={...e,x:lx,y:ly},h=abHits(a.side==='tile'?w:v,id,tx,ty);h.foes=h.foes.filter(t=>!t.wall);/* monster moves aren't wasted on walls */
+        else{const lx=a.side==='tile'?tx:x,ly=a.side==='tile'?ty:y,w={...e,x:lx,y:ly},h=abHits(a.side==='tile'?w:v,id,tx,ty),s0=s;h.foes=h.foes.filter(t=>!t.wall);/* monster moves aren't wasted on walls */
           for(const t of h.foes){const V=a.dmg?abVs(w,id,t):abVs(w,id,t,0),hc=V.hit/100,dm=V.dmg*V.n;
-            s+=a.dmg?dm*hc+(dm>=t.hp?40*hc:0):0;if(a.st&&!stImmune(t,a.st[0]))s+=(ST_VAL[a.st[0]]||8)*hc;if(a.psn&&!t.psn)s+=8*hc;if(a.stone&&!stImmune(t,'stone'))s+=25*a.stone*hc}
-          for(const t of h.allies){if(a.give&&near(t.x,t.y,4))s+=ST_VAL[a.give[0]]||6;if(a.self&&near(lx,ly,3))s+=ST_VAL[a.self[0][0]]||6;
+            s+=a.dmg?dm*hc+(dm>=t.hp?40*hc:0):0;if(a.st&&!stImmune(t,a.st[0])&&!hasSt(t,a.st[0]))s+=(ST_VAL[a.st[0]]||8)*hc;/* no value in a status they already have (a bat won't Screech the Deafened) */if(a.psn&&!t.psn)s+=8*hc;if(a.stone&&!stImmune(t,'stone'))s+=25*a.stone*hc}
+          for(const t of h.allies){if(a.give&&near(t.x,t.y,4)&&!hasSt(t,a.give[0]))s+=ST_VAL[a.give[0]]||6;if(a.self&&near(lx,ly,3))s+=ST_VAL[a.self[0][0]]||6;
             if((a.healPct||a.healFlat)&&t.hp<t.maxhp*.6)s+=Math.min(healAmt(e,id,t),t.maxhp-t.hp)*1.2}
           if(buff)s-=.5*Math.min(...ps.map(p=>man({x,y,sz:e.sz},p)))
-          if(!h.foes.length&&!(a.give||a.self||a.healPct||a.healFlat))continue}
+          if(!h.foes.length&&!(a.give||a.self||a.healPct||a.healFlat))continue;
+          if(!a.dmg&&!buff&&s<=s0)continue/* a move that would change nothing (everyone in reach already Deafened, nobody hurt to heal) */}
         if(s>0&&(!best||s>best.s))best={s,tile:{x:a.side==='tile'?e.x:x,y:a.side==='tile'?e.y:y},abil:id,aim:{x:tx,y:ty}}}}}
   return best;
 }
