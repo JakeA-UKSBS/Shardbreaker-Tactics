@@ -254,7 +254,7 @@ function dieFx(el,host,cx,cy,u,k=1,quiet){if(!quiet){sfx('death');setTimeout(()=
 /* play a fight on the map: hop or shoot, flash, numbers. res.ev is the list of strikes from resolve() */
 async function quickPlay(a,d,res){
   fast=false;const f=res.f,wOf=u=>u===a?f.aw:f.dw;
-  for(const e of res.ev){const X=e.by==='a'?a:d,Y=X===a?d:a,w=wOf(X)||{t:'blade'},ranged=w.t==='bow'||(w.t==='art'&&f.dist>1)||(w.thrown&&f.dist>1)||f.dist>1;
+  for(const e of res.ev){const X=e.by==='a'?a:d,Y=X===a?d:a,w=wOf(X)||{t:'blade'},ranged=!w.reach&&(w.t==='bow'||(w.t==='art'&&f.dist>1)||(w.thrown&&f.dist>1)||f.dist>1);/* reach: a 2-tile melee weapon (the frog's tongue) swings rather than shoots */
     if(e.proc)pop(X,e.proc,'crit');
     if(e.crit){sfx('critcharge');const el=uEls[X.id];if(el)el.animate([{filter:'none'},{filter:'brightness(2.2) drop-shadow(0 0 6px #fff)'},{filter:'none'}],{duration:D(320)});await sleep(D(260))}
     /* Krondis opens his jaws (strike frame) and holds it before the sound and the swing */
