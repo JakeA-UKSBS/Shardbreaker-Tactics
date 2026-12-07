@@ -35,15 +35,15 @@ Object.assign(CLS,{
 });
 /* fields: see the ENEMY STATS key in 01-data.js (b/g order: HP, Str, Mag, Skl, Spd, Lck, Def, Res) */
 Object.assign(FOE,{
-  Lamia:{b:[18,0,5,4,4,1,3,4],g:[.6,0,.4,.3,.3,.1,.15,.3],items:['poisonSpit']},
-  MudMonster:{b:[23,6,0,2,1,0,5,0],g:[.9,.4,0,.2,.1,0,.3,0],items:['slam']},
-  BlightedStag:{b:[17,6,0,5,8,2,2,2],g:[.6,.4,0,.35,.45,.15,.1,.15],items:['antlers']},
-  BoulderGolem:{b:[24,7,0,2,1,0,10,0],g:[.8,.4,0,.2,.05,0,.4,0],items:['slam']},
-  MagmaSprite:{b:[14,0,4,5,7,2,1,4],g:[.5,0,.4,.35,.45,.15,.05,.3],items:['fireSigil']},
-  HellHound:{b:[16,6,0,4,7,1,2,1],g:[.55,.4,0,.3,.45,.1,.15,.1],items:['fangs']},
-  GemSentinel:{b:[24,7,0,3,2,0,9,2],g:[.8,.4,0,.25,.1,0,.4,.1],items:['slam']},
-  BogLurker:{b:[18,6,0,4,5,1,4,0],g:[.65,.4,0,.3,.3,.1,.2,.05],items:['fangs']},
-  BlightedTreant:{b:[24,6,0,3,1,0,6,3],g:[.8,.4,0,.25,.1,0,.3,.15],items:['slam']}
+  Lamia:{b:[18,0,5,4,4,1,3,4],g:[.3,0,.5,.3,.3,.3,.3,.3],items:['poisonSpit']},
+  MudMonster:{b:[23,6,0,2,1,0,5,0],g:[.3,.5,0,.3,.3,0,.3,0],items:['slam']},
+  BlightedStag:{b:[17,6,0,5,8,2,2,2],g:[.3,.5,0,.3,.3,.3,.3,.3],items:['antlers']},
+  BoulderGolem:{b:[24,7,0,2,1,0,10,0],g:[.3,.5,0,.3,.3,0,.3,0],items:['slam']},
+  MagmaSprite:{b:[14,0,4,5,7,2,1,4],g:[.3,0,.5,.3,.3,.3,.3,.3],items:['fireSigil']},
+  HellHound:{b:[16,6,0,4,7,1,2,1],g:[.3,.5,0,.3,.3,.3,.3,.3],items:['fangs']},
+  GemSentinel:{b:[24,7,0,3,2,0,9,2],g:[.3,.5,0,.3,.3,0,.3,.3],items:['slam']},
+  BogLurker:{b:[18,6,0,4,5,1,4,0],g:[.3,.5,0,.3,.3,.3,.3,.3],items:['fangs']},
+  BlightedTreant:{b:[24,6,0,3,1,0,6,3],g:[.3,.5,0,.3,.3,0,.3,.3],items:['slam']}
 });
 /* biomeIds: the regions a run can draw (the Heart is always Act 3) */
 const biomeIds=()=>Object.keys(BIOMES).filter(b=>b!=='heart');

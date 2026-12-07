@@ -30,13 +30,13 @@ Object.assign(FOE,{
   CrackedWall:{b:[20,0,0,0,0,0,3,0],g:[0,0,0,0,0,0,0,0],items:[]},
   GreatTree:{b:[25,0,0,0,0,0,2,0],g:[0,0,0,0,0,0,0,0],items:[]},
   Villager:{b:[24,0,0,0,3,0,4,4],g:[0,0,0,0,0,0,0,0],items:[]},
-  SandWorm:{b:[20,6,0,4,4,1,4,1],g:[.7,.4,0,.3,.25,.1,.2,.05],items:['bite']},
-  SandstoneGolem:{b:[24,7,0,2,2,0,9,1],g:[.8,.4,0,.2,.1,0,.35,.05],items:['slam']},
-  FrostWolf:{b:[16,5,0,4,7,1,2,2],g:[.55,.35,0,.3,.45,.1,.15,.15],items:['fangs']},
-  FrostWorm:{b:[21,6,0,4,4,1,5,2],g:[.7,.4,0,.3,.25,.1,.25,.1],items:['bite']},
-  IceGolem:{b:[24,8,0,3,3,0,5,1],g:[.8,.5,0,.25,.2,.05,.3,.05],items:['slam']},
-  AmethystGolem:{b:[22,7,0,3,2,0,9,3],g:[.75,.4,0,.25,.1,0,.35,.15],items:['slam']},
-  CaveBat:{b:[14,5,0,5,8,2,1,2],g:[.5,.35,0,.3,.45,.15,.05,.1],items:['batBite']}
+  SandWorm:{b:[20,6,0,4,4,1,4,1],g:[.3,.5,0,.3,.3,.3,.3,.3],items:['bite']},
+  SandstoneGolem:{b:[24,7,0,2,2,0,9,1],g:[.3,.5,0,.3,.3,0,.3,.3],items:['slam']},
+  FrostWolf:{b:[16,5,0,4,7,1,2,2],g:[.3,.5,0,.3,.3,.3,.3,.3],items:['fangs']},
+  FrostWorm:{b:[21,6,0,4,4,1,5,2],g:[.3,.5,0,.3,.3,.3,.3,.3],items:['bite']},
+  IceGolem:{b:[24,8,0,3,3,0,5,1],g:[.3,.5,0,.3,.3,.3,.3,.3],items:['slam']},
+  AmethystGolem:{b:[22,7,0,3,2,0,9,3],g:[.3,.5,0,.3,.3,0,.3,.3],items:['slam']},
+  CaveBat:{b:[14,5,0,5,8,2,1,2],g:[.3,.5,0,.3,.3,.3,.3,.3],items:['batBite']}
 });
 /* GEMS: crystal colours (green, red, blue, gold, violet) */
 const GEMS=['#3aa86a','#c8323a','#3a5ac8','#c8a83a','#9a5ac8'];
@@ -309,25 +309,14 @@ function actBiome(){const a=run&&run.act||1;if(a>=3)return BIOMES.heart;
 /* bosses lumber: they move, but only a couple of tiles a turn */
 /* BOSS_MOV: max tiles a boss moves per turn */
 const BOSS_MOV=2;
-/* ROCK_MAX: most rocks left on a battle map (the rest are cleared, see genBattle); two boulders side by side count as one */
-const ROCK_MAX=7;/* on a 15x15 map */
 /* ACT2_UP: Act 2 monsters (not bosses, who scale on their own) are a little stronger: extra levels, HP, and Str/Mag for whichever they use */
 const ACT2_UP={lv:1,hp:2,atk:1};
 function genBattle(n,kind){
   const act=run&&run.act||1,B=actBiome(),bossFight=kind==='boss',elite=kind==='elite',town=!bossFight&&!elite&&MAPS['town_'+B.id]&&!!(run&&run.def);/* set from the node (nodeDef in 18-node-map.js) */
   const opts=bossFight?[B.bossMap]:town?['town_'+B.id,...(B.townMaps||[])]:B.maps,fresh=opts.filter(k=>!run||k!==run.lastMap);/* townMaps: more Defence maps for the region */
   const mk=pick(fresh.length?fresh:opts);if(run)run.lastMap=mk;/* never the same map as the fight before */let m=MAPS[mk];
-  /* tidy the hand-made map: at most ROCK_MAX rocks (boulders ^, sandstone k, crags R).
-     What's removed becomes the map's most common ground. */
-  {const ROCKS=['^','k','R'],rs=[],pair={};m.map.forEach((r,y)=>[...r].forEach((ch,x)=>{if(!ROCKS.includes(ch))return;
-     /* a boulder next to the one before it (left or above) is kept or dropped with it, so the pair can be drawn as one big rock */
-     const solo=k=>pair[k]===k&&Object.values(pair).filter(v=>v===k).length===1,isB=([a,b])=>m.map[b]&&m.map[b][a]==='^';
-     const p=ch==='^'&&[[x-1,y],[x,y-1]].filter(isB).map(([a,b])=>a+','+b).find(solo);
-     if(p)pair[x+','+y]=p;else{pair[x+','+y]=x+','+y;rs.push(x+','+y)}}));
-   const cnt={};m.map.join('').split('').forEach(c=>{if(TER[c]&&TER[c].c<99)cnt[c]=(cnt[c]||0)+1});
-   const g=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0][0],dropR=new Set(rs.length>ROCK_MAX?shuffle(rs.slice()).slice(ROCK_MAX):[]),drop=new Set(Object.keys(pair).filter(k=>dropR.has(pair[k])));
-   const mud=B.id==='swamp';/* the swamp's water is deep mud instead */
-   m={...m,map:m.map.map((r,y)=>[...r].map((ch,x)=>drop.has(x+','+y)?g:mud&&ch==='w'?'D':ch).join('')),d:m.d&&m.d.map((r,y)=>[...r].map((c,x)=>drop.has(x+','+y)?'0':c).join(''))}}/* a cleared rock's item goes with it */
+  /* every rock and item stays where the map put it; the swamp's water is deep mud instead. d is copied: items are cleared from it as tiles change in battle */
+  {const mud=B.id==='swamp';m={...m,map:mud?m.map.map(r=>r.replace(/w/g,'D')):m.map,d:m.d&&m.d.slice()}}
   /* difficulty climbs with the floor and the act: act 1 floor 1 is Lv 1, act 1 floor 9 is Lv 6, act 2 starts at Lv 7 */
   const fl=flScale(run&&run.n),diff=(act-1)*10+fl,lvBase=1+Math.floor(diff*.6)+(A(1)?1:0)+(A(4)?1:0);
   const pool=(elite?B.elitePool:B.pool).filter(p=>act>=2||fl>=(p[2]||1)),tot=pool.reduce((a,p)=>a+p[1],0);
