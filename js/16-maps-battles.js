@@ -3,6 +3,7 @@
 /* fields: see the CLASSES key in 01-data.js */
 Object.assign(CLS,{
   SandWorm:{n:'Sand Worm',w:['heavy'],body:'worm',mov:4,wade:true},SandstoneGolem:{n:'Sandstone Golem',w:['heavy'],body:'golem',mov:4},
+  Armadillo:{n:'Armadillo',w:['heavy'],body:'beast',mov:4},Scorpion:{n:'Scorpion',w:['blade'],body:'beast',mov:5},
   PyriteColossus:{n:'Pyrite Colossus',w:['heavy'],body:'cubes',mov:0},
   FrostWolf:{n:'Frost Wolf',w:['blade'],body:'beast',mov:6,wade:true},FrostWorm:{n:'Frost Worm',w:['heavy'],body:'worm',mov:4,wade:true},
   AmethystGolem:{n:'Amethyst Golem',w:['heavy'],body:'golem',mov:4},
@@ -32,6 +33,9 @@ Object.assign(FOE,{
   Villager:{b:[24,0,0,0,3,0,4,4],g:[0,0,0,0,0,0,0,0],items:[]},
   SandWorm:{b:[20,6,0,4,4,1,4,1],g:[.35,.5,0,.35,.35,.35,.35,.35],items:['bite']},
   SandstoneGolem:{b:[24,7,0,2,2,0,9,1],g:[.4,.5,0,.35,.35,.25,.35,.35],items:['slam']},
+  /* the desert's beasts (Rhi): a tough armadillo that rolls into foes, and a fast scorpion with a poison sting */
+  Armadillo:{b:[22,6,0,3,4,1,8,2],g:[.4,.45,0,.35,.35,.25,.5,.35],items:['armClaws']},
+  Scorpion:{b:[17,6,0,6,7,2,4,2],g:[.35,.5,0,.4,.4,.35,.35,.35],items:['pincers']},
   FrostWolf:{b:[16,5,0,4,7,1,2,2],g:[.35,.5,0,.35,.35,.35,.35,.35],items:['fangs']},
   FrostWorm:{b:[21,6,0,4,4,1,5,2],g:[.35,.5,0,.35,.35,.35,.35,.35],items:['bite']},
   IceGolem:{b:[24,8,8,3,3,0,5,1],g:[.4,.5,.5,.35,.35,.35,.35,.35],items:['slam']},
@@ -67,7 +71,7 @@ texStyle.textContent+=`.tile.frz{background:url(${bioTile2('ice')}) 0 0/100% 100
 Object.assign(BIOMES,{
   desert:{n:'Sandstone Desert',bg:'#4a3a24',town:['n','k'],townN:'Fallen Colossus',townMaps:['desertDef2'],d:'Dunes and sandstone ruins under a white sun. Sand worms hunt beneath the dunes, and the quicksand swallows the careless.',
     tip:['desert','Quicksand','A unit that starts its turn in quicksand has 1 less Move. Sandstone rocks block the way.'],
-    maps:['dunes','oasis','canyon','desert2'],bossMap:'sunTemple',pool:[['SandWorm',4],['SandstoneGolem',2,4]],elitePool:[['SandstoneGolem',3],['SandWorm',2]],
+    maps:['dunes','oasis','canyon','desert2'],bossMap:'sunTemple',pool:[['SandWorm',4],['Scorpion',4],['Armadillo',2,4]],elitePool:[['Armadillo',3],['Scorpion',3],['SandWorm',2]],
     boss:{name:'The Pyrite Colossus',cls:'PyriteColossus',mov:3,s:[42,13,0,5,3,2,12,7],items:['slam'],skill:'steadfast'}},
   snow:{n:'Frostveil Reaches',bg:'#2a3a4e',town:['o','a'],townN:'Hill Village',townMaps:['snowDef2'],d:'Snowfields studded with blue agate. Frost wolves hunt the drifts, and ice worms tunnel beneath them.',
     tip:['snow','Deep snow','A unit that starts its turn in deep snow has 1 less Move (snow creatures ignore it). Frozen lakes give −10 Avoid; blue agate gives +10 Avoid and +2 Def.'],
