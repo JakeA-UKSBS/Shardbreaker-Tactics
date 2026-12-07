@@ -51,6 +51,9 @@ function fillBox(img,src,flip){const go=f=>{if(img.dataset.s!==src)return;img.st
 /* ==================================================================
    RENDER: tiles, units (sprites, HP bars, type badges, deaths), top bar, then the panel
    ================================================================== */
+/* the idle animation tick: swap units with a second idle frame (not while anything is animating) */
+setInterval(()=>{IDLE_T++;if(typeof state==='undefined'||!state||busy||typeof uEls==='undefined')return;
+  for(const u of state.units){if(u.hp<=0||!hasIdle2(u))continue;const el=uEls[u.id];if(!el)continue;const img=el.firstChild,src=sprite(u,'idle',mapWk(u));if(img.dataset.s===src)continue;img.dataset.s=src;if(!sheetFit(img,src,u.sz))img.src=src}},IDLE_MS);
 function render(){breakWalls();
   const dg=danger&&phase==='player'?threatMap():new Map();
   const tk=danger&&phase==='player'?(ui==='terrain'?threatTile:(sel&&(ui==='menu'||ui==='target'||ui==='confirm'||ui==='items'))?key(byId(sel).x,byId(sel).y):null):null,thr=new Set(tk&&dg.get(tk)||[]);
@@ -111,7 +114,7 @@ function monTypes(u){if(u.team!=='e')return'';const tg=tagsOf(u),wk=[...new Set(
   if(!tg.length&&!wk.length&&!rs.length)return'';
   return`<div class="eq mtypes">${tg.map(t=>`<span class="mty"><img src="${tagArt(t)}" alt="">${TAGS[t].n}</span>`).join('')}${wk.length?`<span class="mwk">Weak: ${wk.join(', ')}</span>`:''}${rs.length?`<span class="mrs">Resists: ${rs.join(', ')} (½)</span>`:''}</div>`}
 /* bonuses from artifacts and food, for the green +N on a unit's sheet (target-free ones only) */
-function sheetBonus(u){const o={str:0,mag:0,def:0,res:0,atk:0,hit:0,crit:0,avo:0,mov:0};if(u.team!=='p'||!run)return o;
+function sheetBonus(u){const o={str:0,mag:0,def:0,res:0,atk:0,hit:0,crit:0,avo:0,mov:0};if(u.cls==='CrystalHeart'){o.def=o.res=3*crystalsUp();return o}/* the Blight Crystals still standing */if(u.team!=='p'||!run)return o;
   const ei=eqIdx(u),w=ei>=0?IT[u.items[ei].k]:{mt:0,hit:0},d={team:'e',cls:'Wolf',x:-99,y:-99,hp:1,maxhp:1};
   const a=relicCalc(u,w,d,{init:u}),dp=relicCalc(d,{mt:0},u,{init:d}),dm=relicCalc(d,{mt:0,mag:true},u,{init:d});
   Object.assign(o,{atk:a.pow,hit:a.acc,crit:a.crit,def:dp.df,res:dm.df,avo:dp.avo,mov:relicMov(u)});if(M('vigourApple'))o.str=o.mag=1;return o}
