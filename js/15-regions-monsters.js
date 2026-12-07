@@ -45,7 +45,7 @@ Object.assign(FOE,{
   HellHound:{b:[16,6,0,4,7,1,2,1],g:[.35,.55,0,.35,.35,.35,.35,.35],items:['fangs']},
   GemSentinel:{b:[24,7,0,3,2,0,9,2],g:[.45,.45,0,.45,.45,.35,.45,.45],items:['slam']},
   BogLurker:{b:[18,6,0,4,5,1,4,0],g:[.35,.5,0,.35,.35,.35,.35,.35],items:['fangs']},
-  BlightedTreant:{b:[24,6,0,3,1,0,6,3],g:[.4,.5,0,.35,.35,.25,.6,.35],items:['slam']}
+  BlightedTreant:{b:[24,6,6,3,1,0,6,3],g:[.4,.5,.5,.35,.35,.25,.6,.35],items:['slam']}
 });
 /* biomeIds: the regions a run can draw (the Heart is always Act 3) */
 const biomeIds=()=>Object.keys(BIOMES).filter(b=>b!=='heart');
