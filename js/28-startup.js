@@ -38,10 +38,10 @@ $('#cog').addEventListener('click',()=>{if(!modalEl.hidden)return;const screen=[
 $('#btnMap').addEventListener('click',()=>{if(!busy&&modalEl.hidden&&run&&run.map)mapScreen('Back to the battle')});
 $('#btnDev').addEventListener('click',()=>{if(!busy&&!over&&modalEl.hidden)devMenu()});
 /* Dev mode: win the current battle straight away. */
-/* dev: +1 level mid-fight, for balance testing. Allies gain +1 to every shown stat (like a level-up, no modal or ascension);
+/* dev: +1 level mid-fight, for balance testing. Allies roll their growths (like a level-up, no modal or ascension);
    monsters regrow from their FOE growths; bosses (no growths) get +2 HP and +1 to their other non-zero stats */
 function devLvUp(u){
-  if(u.team==='p'){if(u.lv>=20)return;u.lv++;shown(u).forEach(s=>{if(s==='learned')return;if(s==='hp'){u.maxhp++;u.hp++}else u[s]++});return}
+  if(u.team==='p'){if(u.lv>=20)return;u.lv++;const g=rollGains(u);for(const s in g){if(s==='hp'){u.maxhp++;u.hp++}else u[s]++}return}
   const t=FOE[u.cls];u.lv++;
   ST.forEach((s,i)=>{const d=t?Math.floor(t.g[i]*(u.lv-1))-Math.floor(t.g[i]*(u.lv-2)):s==='hp'?2:u[s]>0?1:0;
     if(s==='hp'){u.maxhp+=d;u.hp+=d}else u[s]+=d});

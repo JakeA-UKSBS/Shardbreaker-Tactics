@@ -10,6 +10,8 @@ Object.assign(TER,{
 texStyle.textContent+=['shallow','mangrove','sand','curse','basalt','lava'].map(k=>`.t-${k}{background:url(${bioTile(k)}) 0 0/100% 100%}`).join('');
 
 /* ---- monsters ---- */
+/* the Swamp Ooze's slap: magic (its mud is blight-soaked), so it hits Res */
+IT.oozeSlap={n:'Mud Slap',t:'art',kind:'claw',mt:6,hit:80,crit:0,r:[1,1],uses:99,mag:true,key:'slam'};
 IT.slam={n:'Slam',t:'heavy',kind:'claw',mt:7,hit:75,crit:0,r:[1,1],uses:99,key:'slam'};
 IT.bite={n:'Bite',t:'heavy',kind:'claw',mt:9,hit:75,crit:10,r:[1,1],uses:99,key:'bite'};
 IT.antlers={n:'Antlers',t:'pole',kind:'claw',mt:6,hit:85,crit:5,r:[1,1],uses:99,key:'antlers'};
@@ -22,7 +24,7 @@ IT.magmaBreath={n:'Magma Breath',t:'art',kind:'talisman',el:'fire',mt:9,hit:80,c
 SKILLS.venom={n:'Venom',cost:15,d:'On a hit, poisons the target: it loses 2 HP at the start of each of its turns for 3 turns (never below 1 HP).'};
 /* fields: see the CLASSES key in 01-data.js */
 Object.assign(CLS,{
-  MudMonster:{n:'Swamp Ooze',w:['heavy'],body:'mud',mov:4,wade:true},Krondis:{n:'Alligator',w:['heavy'],body:'gator',mov:4,wade:true},
+  MudMonster:{n:'Swamp Ooze',w:['art'],body:'mud',mov:4,wade:true},Krondis:{n:'Alligator',w:['heavy'],body:'gator',mov:4,wade:true},
   BlightedStag:{n:'Blighted Stag',w:['pole'],body:'beast',mov:6},
   BoulderGolem:{n:'Magma Golem',w:['heavy'],body:'golem',mov:4},MagmaSprite:{n:'Magma Sprite',w:['art'],body:'flame',mov:5,lava:true},MagmaDragon:{n:'Magma Dragon',w:['art','heavy'],body:'dragon',mov:0,lava:true},
   HellHound:{n:'Hell Hound',w:['blade'],body:'beast',mov:6,lava:true},
@@ -35,15 +37,15 @@ Object.assign(CLS,{
 });
 /* fields: see the ENEMY STATS key in 01-data.js (b/g order: HP, Str, Mag, Skl, Spd, Lck, Def, Res) */
 Object.assign(FOE,{
-  Lamia:{b:[18,0,5,4,4,1,3,4],g:[.6,0,.4,.3,.3,.1,.15,.3],items:['poisonSpit']},
-  MudMonster:{b:[23,6,0,2,1,0,5,0],g:[.9,.4,0,.2,.1,0,.3,0],items:['slam']},
-  BlightedStag:{b:[17,6,0,5,8,2,2,2],g:[.6,.4,0,.35,.45,.15,.1,.15],items:['antlers']},
-  BoulderGolem:{b:[24,7,0,2,1,0,10,0],g:[.8,.4,0,.2,.05,0,.4,0],items:['slam']},
-  MagmaSprite:{b:[14,0,4,5,7,2,1,4],g:[.5,0,.4,.35,.45,.15,.05,.3],items:['fireSigil']},
-  HellHound:{b:[16,6,0,4,7,1,2,1],g:[.55,.4,0,.3,.45,.1,.15,.1],items:['fangs']},
-  GemSentinel:{b:[24,7,0,3,2,0,9,2],g:[.8,.4,0,.25,.1,0,.4,.1],items:['slam']},
-  BogLurker:{b:[18,6,0,4,5,1,4,0],g:[.65,.4,0,.3,.3,.1,.2,.05],items:['fangs']},
-  BlightedTreant:{b:[24,6,0,3,1,0,6,3],g:[.8,.4,0,.25,.1,0,.3,.15],items:['slam']}
+  Lamia:{b:[18,0,5,4,4,1,3,4],g:[.35,0,.5,.35,.35,.35,.35,.35],items:['poisonSpit']},
+  MudMonster:{b:[23,0,6,2,1,0,5,0],g:[.35,0,.5,.35,.35,.25,.35,0],items:['oozeSlap']},
+  BlightedStag:{b:[17,6,0,5,8,2,2,2],g:[.5,.35,0,.4,.35,.35,.35,.35],items:['antlers']},
+  BoulderGolem:{b:[24,7,0,2,1,0,10,0],g:[.5,.5,0,.35,.35,0,.35,0],items:['slam']},
+  MagmaSprite:{b:[14,0,4,5,7,2,1,4],g:[.3,0,.6,.35,.35,.35,.35,.45],items:['fireSigil']},
+  HellHound:{b:[16,6,0,4,7,1,2,1],g:[.35,.55,0,.35,.35,.35,.35,.35],items:['fangs']},
+  GemSentinel:{b:[24,7,0,3,2,0,9,2],g:[.45,.45,0,.45,.45,.35,.45,.45],items:['slam']},
+  BogLurker:{b:[18,6,0,4,5,1,4,0],g:[.35,.5,0,.35,.35,.35,.35,.35],items:['fangs']},
+  BlightedTreant:{b:[24,6,6,3,1,0,6,3],g:[.4,.5,.5,.35,.35,.25,.6,.35],items:['slam']}
 });
 /* biomeIds: the regions a run can draw (the Heart is always Act 3) */
 const biomeIds=()=>Object.keys(BIOMES).filter(b=>b!=='heart');
@@ -56,7 +58,7 @@ const BIOMES={
   swamp:{n:'Sobek’s Mire',noThe:1,bg:'#22362c',d:'Mangrove roots and ankle-deep water. Lurkers and lamias hunt the shallows; the sand banks are solid ground.',
     tip:['swamp','Ankle-deep water','A unit that starts its turn in the water or the mangrove roots has 1 less Move. Sand is solid ground. Fliers and swamp creatures ignore this.'],
     maps:['flats','road','bog','lilyPool','swamp2'],bossMap:'lair',pool:[['BogLurker',3],['Lamia',3,2],['MudMonster',2,4]],elitePool:[['MudMonster',3],['Lamia',2],['BogLurker',2]],
-    boss:{name:'Krondis',cls:'Krondis',mov:4,s:[40,13,0,5,5,2,10,5],items:['bite'],skill:'wrath'}},
+    boss:{name:'Krondis',cls:'Krondis',mov:4,s:[40,13,10,5,5,2,10,5],items:['bite'],skill:'wrath'}},
   forest:{n:'Cursed Woodland',bg:'#26302a',d:'A dead forest under a curse. The deer here have gone wrong, wolves hunt in packs, and the trees themselves are waking up.',
     tip:['woods','Cursed thickets','Cursed thickets give +10 Avoid and +1 Def, but cost 2 Move to enter. Stags are fast: keep your back line covered.'],
     maps:['woodland','brook','clearing','greatBridge','forest2'],bossMap:'heart',pool:[['Wolf',2],['BlightedStag',3],['BlightedTreant',3]],elitePool:[['BlightedTreant',3],['BlightedStag',3],['Wolf',2]],
@@ -64,7 +66,7 @@ const BIOMES={
   mountain:{n:'Volcanic Isle',bg:'#3a2420',d:'Basalt slopes cut by rivers of magma. Hell hounds run the slopes, golems block the passes, and magma sprites float over the lava.',
     tip:['lava','Magma','Magma can’t be crossed on foot. Fliers and fire creatures move over it freely.'],
     maps:['fields','caldera','ridge','mountain2'],bossMap:'crater',pool:[['HellHound',4],['MagmaSprite',2,2],['BoulderGolem',3,3]],elitePool:[['BoulderGolem',3],['HellHound',2],['MagmaSprite',2]],
-    boss:{name:'Pyraxis, the Magma Dragon',cls:'MagmaDragon',sz:3,s:[42,12,10,6,4,2,10,9],items:['magmaBreath'],skill:'steadfast'}},
+    boss:{name:'The Magma Dragon',cls:'MagmaDragon',sz:3,s:[42,12,10,6,4,2,10,9],items:['magmaBreath'],skill:'steadfast'}},
   /* Act 3, the end of every run: not in the region draw (biomeIds). Its monsters are the Heart's own crystal creatures */
   heart:{n:'The Heart of the Blight',noThe:1,bg:'#3a1018',d:'Scorched ground split by veins of glowing gem. Every crystal in these lands grew from what waits here.',
     tip:['heart','The Crystal Heart','Two Blight Crystals, in the colours of the bosses you’ve beaten, each give the Heart +3 Def and +3 Res until they’re shattered, and a Gem Sentinel guards each one. The Heart never moves, but it strikes from 2 to 6 tiles away. Get next to it: it can’t hit what’s beside it. On even turns it hurls a Crystal Storm at your toughest unit and everyone next to them, so spread out.'],

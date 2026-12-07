@@ -24,6 +24,8 @@ const STATUS={
   cover:{n:'Covered',tick:'start',d:'Attacks on this unit hit its protector instead, if they can.'},
   steady:{n:'Steady',tick:'start',d:'Can’t be pushed.'},
   shell:{n:'Shell',tick:'start',d:'+2 Def and +2 Res.'},
+  gemGuard:{n:'Gem Guard',tick:'start',d:'+1 Def and +1 Res.'},
+  cowed:{n:'Cowed',tick:'end',bad:1,d:'−1 Str, Mag, Def and Res.'},
   shieldUp:{n:'Shield Up',tick:'start',d:'Counterattacks deal 1.3×.'},
   valour:{n:'Valour',tick:'start',d:'Deals 20% more damage.'},
   anthem:{n:'Anthem',tick:'start',d:'Deals 30% more damage and +10 Hit.'},
@@ -67,7 +69,7 @@ Object.assign(SKILLS,{
 /* ---- abilities ----
    mp / cd: cost. side: foe, ally, self (centred on the user) or tile (an empty tile, for Leap).
    r: range from the user ([min,max], or 'wpn' = their weapon's range). shape: one, cross, area (3×3), burst1 (3×3 round
-   the user), burst2 (2 tiles round the user), pierce (2 tiles in a line), cone (1 tile in front, then the 3 tiles behind it).
+   the user), burst2 (2 tiles round the user), field (the whole map), pierce (2 tiles in a line), cone (1 tile in front, then the 3 tiles behind it).
    aim: 'any' = aim at any tile in range (area spells); 'dir' = pick a direction (an adjacent tile).
    dmg: × attack power; hit: + Hit; hits: number of strikes; mag: uses Mag (a spell); el: element (colour, Attunement).
    st: [status, turns, chance] on the enemies hit; give: [status, turns] on the allies in the shape; self: statuses on the user.
@@ -193,19 +195,19 @@ const PERSONAL={arthur:'charger',kaya:'outrider',jun:'iaido',klaus:'emberHeart',
 const abilOf=u=>{if(u&&(u.team==='e'||u.summon)&&MKITS[u.cls])return MKITS[u.cls];/* summons (Seren's frog) use their monster kit too */const k=kitOf(u);if(!k)return[];const cn=CLS[u.cls].n,sw=k.asc&&k.asc[cn],l=sw?k.abil.map(id=>sw[id]||id):k.abil;return k.add&&k.add[cn]?[...l,...k.add[cn]]:l};
 
 /* ---- monster moves: 2 per monster, cooldowns only (no MP). Extra fields: stone (Stone, bosses immune), psn (Poison),
-   solo (a self move that only affects the user), healPct (heals this share of max HP), healFlat (heals this many HP). The enemy AI picks between
+   solo (a self move that only affects the user), healPct (heals this share of max HP), healFlat (heals this many HP), heal (heals heal × (Mag + 5)), leech (heals itself for the damage it deals). The enemy AI picks between
    these and a normal attack by score (aiAbil in 12-turns.js). Monsters not listed here still only attack. */
 Object.assign(ABIL,{
   stoneGaze:{n:'Stone Gaze',cd:5,mag:1,side:'foe',r:[1,1],dmg:.5,stone:.5,d:'0.5× magic damage, and a 50% chance the target is turned to Stone: it skips its next turn and can’t counter. Bosses are immune.'},
   constrict:{n:'Constrict',cd:2,mag:1,side:'foe',r:[1,1],dmg:.8,st:['root',1],psn:1,d:'0.8× magic damage; the target is Rooted and Poisoned.'},
-  gunkShot:{n:'Gunk Shot',tfx:'gunk',cd:3,side:'foe',r:[2,3],dmg:.8,st:['chill',1],d:'Flings a lump of itself 2–3 tiles: 0.8× damage, and the target is Slowed.'},
-  mudHeal:{n:'Mud Heal',cd:4,side:'self',solo:1,healFlat:10,d:'Soaks up the swamp: heals 10 HP.'},
+  gunkShot:{n:'Gunk Shot',tfx:'gunk',cd:3,mag:1,side:'foe',r:[2,3],dmg:.8,st:['chill',1],d:'Flings a lump of itself 2–3 tiles: 0.8× magic damage, and the target is Slowed.'},
+  mudHeal:{n:'Mud Heal',cd:4,side:'self',solo:1,heal:1,d:'Soaks up the swamp: heals Mag + 5 HP.'},
   grip:{n:'Grip',cd:3,side:'foe',r:[1,1],dmg:.5,st:['root',1],d:'Clamps its jaws on: 0.5× damage, and the target is Rooted (can’t move) for a turn.'},
   howl:{n:'Howl',cd:4,side:'self',shape:'burst2',give:['rally',2],others:1,d:'Allies within 2 tiles are Rallied (+2 Str, +2 Def) for 2 turns.'},
   hamstring:{n:'Hamstring',cd:3,side:'foe',r:[1,1],dmg:.8,st:['chill',1],d:'0.8× damage, and the target is Slowed.'},
   frostBite:{n:'Frost Bite',cd:3,side:'foe',r:[1,1],dmg:1,st:['chill',1],d:'1.0× damage, and the target is Slowed.'},
   acidSpit:{n:'Acid Spit',cd:3,side:'foe',r:[1,3],dmg:1,psn:1,d:'Spits acid up to 3 tiles: 1.0× damage and Poison.'},
-  graspingRoots:{n:'Grasping Roots',cd:3,side:'foe',r:[1,3],st:['root',1],d:'Roots burst from the ground up to 3 away: the target is Rooted.'},
+  graspingRoots:{n:'Grasping Roots',cd:3,mag:1,el:'earth',side:'foe',r:[1,3],dmg:.7,st:['root',1],d:'Blighted roots burst from the ground up to 3 away: 0.7× magic damage, and the target is Rooted.'},
   barkSkin:{n:'Bark Skin',cd:4,side:'self',solo:1,self:[['guard',1]],d:'Guard (30% less damage) until its next turn.'},
   maul:{n:'Maul',cd:3,side:'foe',r:[1,1],dmg:1.5,st:['sunder',2],d:'1.5× damage, and the target is Sundered (−3 Def) for 2 turns.'},
   roar:{n:'Roar',cd:4,side:'self',shape:'burst2',st:['weak',1],d:'Enemies within 2 tiles are Weakened (deal 30% less damage).'},
@@ -218,7 +220,7 @@ Object.assign(ABIL,{
   wingGust:{n:'Wing Gust',snd:'wind',cd:4,side:'self',shape:'burst2',dmg:.5,push:1,d:'0.5× damage and push 1 to every enemy within 2 tiles.'},
   burrow:{n:'Burrow',cd:3,side:'tile',r:[1,4],shape:'area',dmg:1,d:'Tunnels to an empty tile up to 4 away and bursts out: 1.0× damage to every enemy around it.'},
   sandBlast:{n:'Sand Blast',cd:3,side:'foe',r:[1,1],shape:'cone',aim:'dir',dmg:.8,st:['blind',2],d:'A cone of sand (4 tiles): 0.8× damage and Blind.'},
-  iceBurst:{n:'Ice Burst',cd:4,side:'self',shape:'burst1',dmg:1,el:'ice',d:'Bursts apart into ice spikes: 1.0× ice damage to every enemy around it.'},
+  iceBurst:{n:'Ice Burst',cd:4,mag:1,side:'self',shape:'burst1',dmg:1,el:'ice',d:'Bursts apart into ice spikes: 1.0× magic ice damage to every enemy around it.'},
   deathRoll:{n:'Death Roll',snd:'water',fx:krondisRollFx,cd:3,side:'foe',r:[1,1],dmg:.7,hits:3,d:'Grabs and rolls: three hits of 0.7× damage.'},
   boulderToss:{n:'Boulder Toss',fx:boulderFx,snd:'earth',cd:3,side:'foe',r:[2,4],dmg:1,d:'Hurls a boulder at a target 2–4 tiles away: 1.0× damage.'},
   stalagmite:{n:'Stalagmite',tfx:'spike',cd:3,side:'foe',r:[1,3],dmg:1,flat:5,st:['chill',1],d:'Pyrite bursts up under a target up to 3 away: 5 damage (ignores Def), and the target is Slowed.'},
@@ -229,13 +231,19 @@ Object.assign(ABIL,{
   iceSpray:{n:'Ice Spray',tfx:'frostSpray',snd:'ice',cd:3,side:'foe',r:[1,1],shape:'cone',aim:'dir',dmg:.8,st:['chill',1],d:'A cone of ice (4 tiles): 0.8× damage and Slow.'},
   flameBite:{n:'Flame Bite',cd:3,side:'foe',r:[1,1],dmg:1,st:['burn',2],d:'1.0× damage and Burn.'},
   hunkerDown:{n:'Hunker Down',once:1,side:'self',solo:1,self:[['shell',99]],when:u=>u.hp*2<u.maxhp,d:'Below half HP: withdraws into her shell and her amethysts grow, +2 Def and +2 Res for the rest of the fight.'},
+  leech:{n:'Leech',cd:2,mag:1,side:'foe',r:[1,1],dmg:.8,leech:1,d:'0.8× magic damage to an adjacent enemy, and heals itself for the damage dealt.'},
+  gemGuard:{n:'Gem Guard',cd:3,side:'self',shape:'burst1',give:['gemGuard',2],d:'Folds its crystal wings into a shield: it and allies around it get +1 Def and +1 Res for 2 turns.'},
+  shieldCharge:{n:'Charge',cd:3,side:'foe',r:[1,2],dmg:1.5,charge:1,push:1,d:'Rams a target up to 2 away behind its folded wings: 1.5× damage and knocks it back 1.'},
+  corruptedWave:{n:'Corrupted Wave',cd:3,mag:1,el:'dark',side:'foe',r:[1,1],shape:'cone',dmg:.8,st:['chill',2],d:'The ankh pulses out a wave of blight: 0.8× magic damage to the tile in front and the 3 behind it, and those hit are Slowed for 2 turns.'},
+  yetiRoar:{n:'Roar',cd:4,sure:1,side:'self',shape:'field',st:['cowed',2],shake:1,d:'A roar that shakes the ground: every enemy on the field is Cowed (−1 Str, Mag, Def and Res) for 2 turns.'},
+  amethystBarrage:{n:'Amethyst Barrage',cd:2,mag:1,el:'crystal',side:'foe',r:[2,4],dmg:.5,hits:3,when:u=>hasSt(u,'shell'),d:'Only while hunkered down: fires her amethysts at a target 2–4 away, three hits of 0.5× magic damage.'},
   regenerate:{n:'Regenerate',cd:4,side:'self',solo:1,healPct:.3,d:'Heals 30% of its max HP.'}
 });
 const MKITS={
   Lamia:['stoneGaze','constrict'],MudMonster:['gunkShot','mudHeal'],BogLurker:['grip'],
   Wolf:['howl','hamstring'],BlightedTreant:['graspingRoots','barkSkin'],HollowBear:['maul','roar'],
   MagmaSprite:['fireball','flicker'],BoulderGolem:['moltenFist','eruption','boulderToss'],MagmaDragon:['searingBreath','wingGust'],
-  SandWorm:['burrow','sandBlast'],Krondis:['deathRoll'],PyriteColossus:['stalagmite','boulderToss'],AmethystGolem:['boulderToss','shieldBash'],CaveBat:['screech'],SandstoneGolem:['sandStream','sandBurn','boulderToss'],Yeti:['groundSlam'],BlightedStag:['charge'],AmethystTurtle:['hunkerDown'],FrostWolf:['frostBite','howl'],FrostWorm:['burrow','iceSpray'],HellHound:['flameBite','howl'],IceGolem:['iceBurst','regenerate']
+  SandWorm:['burrow','sandBlast'],Krondis:['deathRoll','corruptedWave'],PyriteColossus:['stalagmite','boulderToss'],AmethystGolem:['boulderToss','shieldBash'],CaveBat:['leech','screech'],SandstoneGolem:['sandStream','sandBurn','boulderToss'],Yeti:['groundSlam','yetiRoar'],BlightedStag:['charge'],AmethystTurtle:['hunkerDown','amethystBarrage'],GemSentinel:['gemGuard','shieldCharge'],FrostWolf:['frostBite','howl'],FrostWorm:['burrow','iceSpray'],HellHound:['flameBite','howl'],IceGolem:['iceBurst','regenerate']
 };
 /* the Moves block on an enemy's Details sheet */
 function monSheet(u){const l=u.team==='e'?MKITS[u.cls]:null,P=PASSIVE[pasOf(u)],ph=P?`<div class="skr"><b>${P.n}</b><span class="tag">Passive</span><small>${P.d}</small></div>`:'';if(!l)return P?`<div class="sskill"><div class="skh"><span class="sl">Passive</span></div><div class="skl">${ph}</div></div>`:'';
@@ -266,7 +274,7 @@ function dmgMods(x,y,ctx,dmg,br){
 /* Pow/Def/Hit/Avoid/Crit changes from statuses and passives, added inside calc() */
 function stCalc(x,xw,y){
   const phys=!xw.mag,fx=x.hp>=x.maxhp,fy=y.hp>=y.maxhp;
-  return{pow:(hasSt(x,'rally')&&phys?2:0)-(hasSt(x,'screech')?2:0),df:(phys&&hasSt(y,'rally')?2:0)-(phys&&hasSt(y,'sunder')?3:0)+(hasSt(y,'shell')?2:0)+(phys&&has(y,'plate')?2:0)+(phys&&hasSt(y,'iceShield')?3:0),
+  return{pow:(hasSt(x,'rally')&&phys?2:0)-(hasSt(x,'screech')?2:0)-(hasSt(x,'cowed')?1:0),df:(phys&&hasSt(y,'rally')?2:0)-(phys&&hasSt(y,'sunder')?3:0)+(hasSt(y,'shell')?2:0)+(hasSt(y,'gemGuard')?1:0)-(hasSt(y,'cowed')?1:0)+(phys&&has(y,'plate')?2:0)+(phys&&hasSt(y,'iceShield')?3:0),
     acc:(hasSt(x,'blind')?-20:0)+(hasSt(x,'sandEyes')?-10:0)+(hasSt(x,'anthem')?10:0)+(state.units.some(o=>o!==x&&o.hp>0&&o.team===x.team&&has(o,'audience')&&man(o,x)<=2)?10:0),avo:(hasSt(y,'smoke')?30:0)+(has(y,'beginnersLuck')&&fy?10:0),crit:(has(x,'beginnersLuck')&&fx?10:0)};
 }
 const eagle=()=>0;/* Eagle Eye (Kili's old +1 bow range) is gone: every bow is 2-3 now */
@@ -280,6 +288,7 @@ function abRange(u,id){const a=ABIL[id];if(a.r!=='wpn')return a.r;let r0=9,r1=0;
 /* the tiles an ability touches when aimed at (tx,ty) */
 function shapeTiles(u,id,tx,ty){
   const a=ABIL[id],sh=a.shape||'one',out=[];const add=(x,y)=>{if(inB(x,y))out.push([x,y])};
+  if(a.side==='self'&&sh==='field'){for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(man(u,{x,y}))add(x,y);return out}/* the whole map */
   if(a.side==='self'){const R=sh==='burst2'?2:1,z=u.sz||1;for(let y=u.y-R;y<u.y+z+R;y++)for(let x=u.x-R;x<u.x+z+R;x++){const d=man(u,{x,y});if(!d)continue;if(sh==='burst2'?d<=2:Math.max(Math.max(0,u.x-x,x-(u.x+z-1)),Math.max(0,u.y-y,y-(u.y+z-1)))<=1)add(x,y)}return out}
   if(sh==='one')add(tx,ty);
   else if(sh==='cross'){add(tx,ty);for(const[dx,dy]of DIRS)add(tx+dx,ty+dy)}
@@ -364,13 +373,13 @@ async function useAbility(u,id,tx,ty){
   if(a.charge){const t=unitAt(tx,ty);if(t&&man(u,t)>1){const p=chargeLand(u,t);
     if(p){stepSfx(u,p.x,p.y);u.x=p.x;u.y=p.y;render();await sleep(D(200))}}}
   if(a.tfx){if(!anim)mapPose(u,'swing',unitAt(tx,ty)||{x:tx,y:ty});await TILE_FX[a.tfx](shapeTiles(u,id,tx,ty),u)}/* a sheet monster keeps its own ability pose */
-  const{foes,allies}=abHits(u,id,tx,ty),w=abWeapon(u,a),killed=[];let exp=0,elSnd=a.snd||(a.mag?(/^frost/.test(id)?'ice':hitSfx(w,true)):null);
+  const{foes,allies}=abHits(u,id,tx,ty),w=abWeapon(u,a),killed=[];if(a.shake){shake();sfx('earth')}/* Roar: the screen shakes */let exp=0,elSnd=a.snd||(a.mag?(/^frost/.test(id)?'ice':hitSfx(w,true)):null);
   /* damage */
   for(const t of foes){
     const ranged=a.mag||man(u,t)>1;let landed=true;if(!a.dmg){/* status only: still has to hit */if(a.st){landed=(rn()+rn())/2<abVs(u,id,t).hit;if(!landed){sfx('miss');pop(t,'Miss','miss');mapPose(t,'dodge',u);await sleep(D(220));mapPose(t,'idle')}}}
     else{const n=a.hits||1,V=abVs(u,id,t);let total=0,hits=0;
       for(let k=0;k<n&&t.hp>0;k++){if(MON_ATK[u.cls]){if(elSnd!==false)sfx(MON_ATK[u.cls]);elSnd=false}/* its own voice, once per move */else if(a.mag||a.snd){sfx(elSnd);elSnd=null}else sfx(ranged?'arrow':hitSfx(w,false));if(a.fx){if(!k)await a.fx(u,t)}else if(anim){if(!k&&uEls[u.id]){sheetFit(uEls[u.id].firstChild,`sheet:${u.cls}:${anim[anim.length-1]}`,u.sz);await sleep(D(160))}}/* its own frames (Stone Gaze's red eyes): no spit or swing */else if(ranged&&(a.shape||'one')==='one'||!ranged)await swingAt(u,t,w,false,ranged);else mapPose(u,'swing',t);
-        if((rn()+rn())/2<V.hit){const d=Math.min(V.dmg,t.hp);t.hp-=d;total+=d;hits++;sfx('hit');pop(t,'-'+d,'dmg');flash(t);if(a.mag)hitBurst(u,t,EL_COL[a.el]||'#c8b8ff',a.el)}else{sfx('miss');pop(t,'Miss','miss');mapPose(t,'dodge',u)}
+        if((rn()+rn())/2<V.hit){const d=Math.min(V.dmg,t.hp);t.hp-=d;total+=d;hits++;if(a.leech&&d>0){const lh=Math.min(d,u.maxhp-u.hp);if(lh>0){u.hp+=lh;pop(u,'+'+lh,'heal')}}/* Leech: heals for what it dealt */sfx('hit');pop(t,'-'+d,'dmg');flash(t);if(a.mag)hitBurst(u,t,EL_COL[a.el]||'#c8b8ff',a.el)}else{sfx('miss');pop(t,'Miss','miss');mapPose(t,'dodge',u)}
         await sleep(D(n>1?160:220));mapPose(u,'idle');mapPose(t,'idle');render();await sleep(D(n>1?60:110))}
       /* a hit for 0 still lands, so on-hit effects (Stone Gaze, statuses, poison) still apply */
       landed=hits>0;

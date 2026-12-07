@@ -71,6 +71,28 @@ const ASC_BONUS = {
   Mercenary: [4, 4, 0, 2, 2, 0, 2, 0],
   "Horse Archer": [3, 2, 0, 2, 4, 0, 1, 1],
 };
+/* CAST_GROWTH: each character's growth % per stat (HP, Str, Mag, Skl, Spd, Lck, Def, Res); each level-up raises a stat by 1 at that chance.
+   0 = the attack stat they don't use (it never levels). A character missing here rolls 60-80% (GROWTH in 06-rules.js) */
+const CAST_GROWTH = {
+  rook: [75, 80, 0, 100, 100, 100, 65, 60],
+  seren: [100, 0, 70, 55, 55, 60, 60, 100],
+  morrigan: [100, 0, 90, 75, 70, 70, 85, 100],
+  yvera: [100, 0, 80, 75, 70, 65, 65, 85],
+  drecken: [75, 0, 85, 100, 80, 85, 55, 90],
+  maelis: [75, 0, 100, 55, 65, 70, 60, 100],
+  klaus: [75, 0, 90, 75, 70, 70, 65, 90],
+  lysander: [75, 0, 100, 55, 60, 55, 55, 70],
+  kili: [100, 65, 0, 100, 75, 80, 60, 80],
+  jun: [80, 80, 0, 100, 100, 100, 65, 75],
+  rhyn: [100, 75, 0, 75, 75, 100, 80, 90],
+  raptor: [80, 80, 0, 90, 80, 70, 75, 65],
+  vaar: [100, 100, 0, 75, 75, 70, 70, 60],
+  arthur: [80, 70, 0, 75, 75, 70, 70, 70],
+  kaya: [75, 65, 0, 60, 80, 70, 70, 80],
+  zwei: [100, 100, 0, 90, 65, 70, 70, 65],
+  aldric: [100, 65, 0, 65, 60, 60, 100, 60],
+  celestine: [80, 75, 0, 75, 70, 100, 75, 65],
+};
 /* BASE_ADJ: small per-class tweaks on top of the role's base stats, in stat order */
 /* CAST_HIT: extra Hit a character always has */
 const CAST_HIT = { kili: 5 };
