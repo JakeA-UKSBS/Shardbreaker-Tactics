@@ -138,11 +138,13 @@ function resolve(a,ai,d){
 /* EXP multiplier: at 1.5, a unit that fights in most battles reaches Lv 5 (and evolves) during Act 1 */
 const EXP_RATE=1.2;
 function expFor(p,o,dealt,killed){if(!dealt&&!killed)return 1;let x=Math.max(1,Math.floor((31+elv(o)-elv(p))/3));if(killed)x+=Math.max(0,(elv(o)-elv(p))*3+20+(o.boss?40:0));if(p.team==='p'&&R('lectern'))x=Math.round(x*1.2);/* Scholar's Lectern */return Math.min(100,x)}
-/* GROWTH: each ally gets a growth % per stat when it first levels (rolled once, kept on the unit as u.gro);
+/* GROWTH: each character uses its CAST_GROWTH (14b-cast.js); any other ally rolls a growth % per stat when it first levels (kept on the unit as u.gro);
    each level-up, every shown stat goes up by 1 with that chance. A level-up always raises at least one stat. */
 const GROWTH=[60,80];
 function rollGains(u){
-  if(!u.gro){u.gro={};ST.forEach(s=>u.gro[s]=GROWTH[0]+Math.floor(rand()*(GROWTH[1]-GROWTH[0]+1)))}
+  const cg=u.cast&&CAST_GROWTH[u.cast];
+  if(cg){u.gro={};ST.forEach((s,i)=>u.gro[s]=cg[i])}/* a character's own growths (14b-cast.js) */
+  else if(!u.gro){u.gro={};ST.forEach(s=>u.gro[s]=GROWTH[0]+Math.floor(rand()*(GROWTH[1]-GROWTH[0]+1)))}
   const gains={},ss=shown(u);ss.forEach(s=>{if(rand()*100<u.gro[s])gains[s]=1});
   if(!Object.keys(gains).length)gains[ss.reduce((a,b)=>u.gro[b]>u.gro[a]?b:a)]=1;
   return gains}
