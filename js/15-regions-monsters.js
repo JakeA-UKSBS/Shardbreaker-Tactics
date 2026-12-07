@@ -10,6 +10,8 @@ Object.assign(TER,{
 texStyle.textContent+=['shallow','mangrove','sand','curse','basalt','lava'].map(k=>`.t-${k}{background:url(${bioTile(k)}) 0 0/100% 100%}`).join('');
 
 /* ---- monsters ---- */
+/* the Swamp Ooze's slap: magic (its mud is blight-soaked), so it hits Res */
+IT.oozeSlap={n:'Mud Slap',t:'art',kind:'claw',mt:6,hit:80,crit:0,r:[1,1],uses:99,mag:true,key:'slam'};
 IT.slam={n:'Slam',t:'heavy',kind:'claw',mt:7,hit:75,crit:0,r:[1,1],uses:99,key:'slam'};
 IT.bite={n:'Bite',t:'heavy',kind:'claw',mt:9,hit:75,crit:10,r:[1,1],uses:99,key:'bite'};
 IT.antlers={n:'Antlers',t:'pole',kind:'claw',mt:6,hit:85,crit:5,r:[1,1],uses:99,key:'antlers'};
@@ -22,7 +24,7 @@ IT.magmaBreath={n:'Magma Breath',t:'art',kind:'talisman',el:'fire',mt:9,hit:80,c
 SKILLS.venom={n:'Venom',cost:15,d:'On a hit, poisons the target: it loses 2 HP at the start of each of its turns for 3 turns (never below 1 HP).'};
 /* fields: see the CLASSES key in 01-data.js */
 Object.assign(CLS,{
-  MudMonster:{n:'Swamp Ooze',w:['heavy'],body:'mud',mov:4,wade:true},Krondis:{n:'Alligator',w:['heavy'],body:'gator',mov:4,wade:true},
+  MudMonster:{n:'Swamp Ooze',w:['art'],body:'mud',mov:4,wade:true},Krondis:{n:'Alligator',w:['heavy'],body:'gator',mov:4,wade:true},
   BlightedStag:{n:'Blighted Stag',w:['pole'],body:'beast',mov:6},
   BoulderGolem:{n:'Magma Golem',w:['heavy'],body:'golem',mov:4},MagmaSprite:{n:'Magma Sprite',w:['art'],body:'flame',mov:5,lava:true},MagmaDragon:{n:'Magma Dragon',w:['art','heavy'],body:'dragon',mov:0,lava:true},
   HellHound:{n:'Hell Hound',w:['blade'],body:'beast',mov:6,lava:true},
@@ -36,7 +38,7 @@ Object.assign(CLS,{
 /* fields: see the ENEMY STATS key in 01-data.js (b/g order: HP, Str, Mag, Skl, Spd, Lck, Def, Res) */
 Object.assign(FOE,{
   Lamia:{b:[18,0,5,4,4,1,3,4],g:[.35,0,.5,.35,.35,.35,.35,.35],items:['poisonSpit']},
-  MudMonster:{b:[23,6,0,2,1,0,5,0],g:[.35,.5,0,.35,.35,0,.35,0],items:['slam']},
+  MudMonster:{b:[23,0,6,2,1,0,5,0],g:[.35,0,.5,.35,.35,0,.35,0],items:['oozeSlap']},
   BlightedStag:{b:[17,6,0,5,8,2,2,2],g:[.35,.5,0,.35,.35,.35,.35,.35],items:['antlers']},
   BoulderGolem:{b:[24,7,0,2,1,0,10,0],g:[.35,.5,0,.35,.35,0,.35,0],items:['slam']},
   MagmaSprite:{b:[14,0,4,5,7,2,1,4],g:[.35,0,.5,.35,.35,.35,.35,.35],items:['fireSigil']},

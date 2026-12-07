@@ -34,9 +34,9 @@ Object.assign(FOE,{
   SandstoneGolem:{b:[24,7,0,2,2,0,9,1],g:[.35,.5,0,.35,.35,0,.35,.35],items:['slam']},
   FrostWolf:{b:[16,5,0,4,7,1,2,2],g:[.35,.5,0,.35,.35,.35,.35,.35],items:['fangs']},
   FrostWorm:{b:[21,6,0,4,4,1,5,2],g:[.35,.5,0,.35,.35,.35,.35,.35],items:['bite']},
-  IceGolem:{b:[24,8,0,3,3,0,5,1],g:[.35,.5,0,.35,.35,.35,.35,.35],items:['slam']},
+  IceGolem:{b:[24,8,6,3,3,0,5,1],g:[.35,.5,.35,.35,.35,.35,.35,.35],items:['slam']},
   AmethystGolem:{b:[22,7,0,3,2,0,9,3],g:[.35,.5,0,.35,.35,0,.35,.35],items:['slam']},
-  CaveBat:{b:[14,5,0,5,8,2,1,2],g:[.35,.5,0,.35,.35,.35,.35,.35],items:['batBite']}
+  CaveBat:{b:[14,5,5,5,8,2,1,2],g:[.35,.5,.35,.35,.35,.35,.35,.35],items:['batBite']}
 });
 /* GEMS: crystal colours (green, red, blue, gold, violet) */
 const GEMS=['#3aa86a','#c8323a','#3a5ac8','#c8a83a','#9a5ac8'];
