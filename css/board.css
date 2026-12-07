@@ -276,21 +276,15 @@
 .unit.threat img {
   filter: drop-shadow(0 0 2px #ff3b2f) drop-shadow(0 0 3px #ff3b2f);
 }
-.unit.sum img {
-  filter: drop-shadow(0 0 3px #7fc8ff);
-}
 .unit.psn img {
   filter: drop-shadow(0 0 3px #b46ae0) saturate(0.8);
 }
 .psnt {
   color: #c58aff;
 }
-/* a unit that has acted stays greyed out even with a poison or summon glow */
+/* a unit that has acted stays greyed out even with a poison glow */
 .unit.done.psn img {
   filter: grayscale(0.9) brightness(0.65) drop-shadow(0 0 3px #b46ae0);
-}
-.unit.done.sum img {
-  filter: grayscale(0.9) brightness(0.65) drop-shadow(0 0 3px #7fc8ff);
 }
 @media (prefers-reduced-motion: reduce) {
   .unit,
