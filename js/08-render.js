@@ -33,7 +33,7 @@ function buildBoard(){
    in the map editor) says which one goes on each tile: 0 the main tile, 1 the first variant listed here, 2 the second...
    Maps without one get the same hashed pattern every time (the main tile on about half the tiles).
    Add a kind here once its variant PNGs exist (add new ones at the end, so painted maps keep their picks). */
-const TILE_VARS={plain:['plain-2','plain-3','plain-6'],sand:['sand-2','sand-3','sand-4'],snow:['snow-2'],ice:['ice-2','ice-3','ice-4'],water:['water-2','water-3','water-4'],basalt:['basalt-2']};
+const TILE_VARS={plain:['plain-2','plain-3','plain-6'],sand:[null,null,'sand-4']/* sand-2 and sand-3 removed (Dec 2026); null keeps sand-4 as variant 3 on painted maps */,snow:['snow-2'],ice:['ice-2','ice-3','ice-4'],water:['water-2','water-3','water-4'],basalt:['basalt-2']};
 function tileVariant(k,x,y){const V=BATTLE&&BATTLE.v;if(V&&V[y]){const n=+V[y][x]||0,v=n&&(TILE_VARS[k]||[])[n-1];return v&&ART_PNG.has('tiles/'+v)?'art/tiles/'+v+'.png':null}
   const vs=(TILE_VARS[k]||[]).filter(v=>ART_PNG.has('tiles/'+v));if(!vs.length)return null;
   const h=(Math.imul(x+1,73856093)^Math.imul(y+1,19349663))>>>0,i=h%(vs.length*2);return i<vs.length?'art/tiles/'+vs[i]+'.png':null}
