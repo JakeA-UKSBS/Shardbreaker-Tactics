@@ -31,12 +31,12 @@ Object.assign(FOE,{
   GreatTree:{b:[25,0,0,0,0,0,2,0],g:[0,0,0,0,0,0,0,0],items:[]},
   Villager:{b:[24,0,0,0,3,0,4,4],g:[0,0,0,0,0,0,0,0],items:[]},
   SandWorm:{b:[20,6,0,4,4,1,4,1],g:[.35,.5,0,.35,.35,.35,.35,.35],items:['bite']},
-  SandstoneGolem:{b:[24,7,0,2,2,0,9,1],g:[.35,.5,0,.35,.35,0,.35,.35],items:['slam']},
+  SandstoneGolem:{b:[24,7,0,2,2,0,9,1],g:[.4,.5,0,.35,.35,.25,.35,.35],items:['slam']},
   FrostWolf:{b:[16,5,0,4,7,1,2,2],g:[.35,.5,0,.35,.35,.35,.35,.35],items:['fangs']},
   FrostWorm:{b:[21,6,0,4,4,1,5,2],g:[.35,.5,0,.35,.35,.35,.35,.35],items:['bite']},
-  IceGolem:{b:[24,8,6,3,3,0,5,1],g:[.35,.5,.35,.35,.35,.35,.35,.35],items:['slam']},
-  AmethystGolem:{b:[22,7,0,3,2,0,9,3],g:[.35,.5,0,.35,.35,0,.35,.35],items:['slam']},
-  CaveBat:{b:[14,5,5,5,8,2,1,2],g:[.35,.5,.35,.35,.35,.35,.35,.35],items:['batBite']}
+  IceGolem:{b:[24,8,6,3,3,0,5,1],g:[.4,.5,0,.35,.35,.35,.35,.35],items:['slam']},
+  AmethystGolem:{b:[22,7,0,3,2,0,9,3],g:[.35,.5,0,.35,.35,.25,.5,.5],items:['slam']},
+  CaveBat:{b:[14,5,5,5,8,2,1,2],g:[.3,.5,0,.35,.35,.35,.35,.35],items:['batBite']}
 });
 /* GEMS: crystal colours (green, red, blue, gold, violet) */
 const GEMS=['#3aa86a','#c8323a','#3a5ac8','#c8a83a','#9a5ac8'];
@@ -76,7 +76,7 @@ Object.assign(BIOMES,{
   cavern:{n:'Gemstone Caverns',bg:'#2a2436',town:['c','e'],townN:'Miners’ Camp',townMaps:['cavernDef2'],d:'Caves glittering with emerald, ruby and sapphire, and golems made of the gems themselves.',
     tip:['cavern','Gem clusters','Gem clusters give +10 Avoid and +2 Def. The cave walls can’t be crossed.'],
     maps:['geode','mineshaft','glitter','cavern2'],bossMap:'amethystHollow',pool:[['CaveBat',4],['AmethystGolem',3,2]],elitePool:[['AmethystGolem',3],['CaveBat',2]],
-    boss:{name:'Amethyra, the Amethyst Turtle',cls:'AmethystTurtle',s:[46,11,8,5,2,3,14,11],items:['slam','crystalShards'],skill:'steadfast'}}
+    boss:{name:'The Amethyst Turtle',cls:'AmethystTurtle',s:[46,11,8,5,2,3,14,11],items:['slam','crystalShards'],skill:'steadfast'}}
 });
 Object.assign(BIOMES.swamp,{town:['n','v'],townN:'Stilt Village',townMaps:['swampDef2']});Object.assign(BIOMES.forest,{town:['.','f'],townN:'Ruined Fort',townMaps:['greatWall','forestDef2']});Object.assign(BIOMES.mountain,{town:['b','m'],townN:'Smelters’ Camp',townMaps:['mountainDef2']});
 for(const k in BIOMES)BIOMES[k].id=k;
