@@ -46,7 +46,7 @@ const IT={
   ironSpear:{n:'Iron Spear',t:'pole',kind:'spear',mt:7,hit:85,crit:0,r:[1,1],uses:45},
   steelSpear:{n:'Steel Spear',t:'pole',kind:'spear',mt:10,hit:75,crit:0,r:[1,1],uses:30,tint:'steel'},
   /* Raptor's: twin khopesh (a sword with a bit more crit) and, once he's a Hero, the atlatl (javelin stats). Placeholder art */
-  twinKhopesh:{n:'Twin Khopesh',t:'blade',kind:'sword',mt:5,hit:90,crit:10,r:[1,1],uses:40},
+  twinKhopesh:{n:'Twin Khopesh',t:'blade',kind:'sword',mt:5,hit:90,crit:10,r:[1,1],uses:40,brave:1},/* brave: each attack is two strikes in a row */
   atlatl:{n:'Atlatl',t:'pole',kind:'javelin',mt:7,hit:80,crit:0,r:[1,2],uses:20,thrown:true},
   javelin:{n:'Javelin',t:'pole',kind:'javelin',mt:6,hit:80,crit:0,r:[1,2],uses:20,thrown:true},
   hatchet:{n:'Hatchet',t:'heavy',kind:'axe',mt:8,hit:75,crit:0,r:[1,1],uses:45},

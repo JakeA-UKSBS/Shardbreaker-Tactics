@@ -192,7 +192,7 @@ function itemInfo(u,k){
   if(x.t==='gear')return`<b>${x.n}</b> · Gear · ${gearText(x)} while carried. Can be traded.`;
   if(x.t==='spirit')return`<b>${x.n}</b> · ${TN.spirit} · Heals ${x.amt} HP${x.regen?`, then ${x.regen} HP a turn for 3 turns`:''} · Rng ${rngTxt(x.r)}`+(canUse(u,k)?'':` · ${u.name} can't use this.`);
   if(x.t==='instrument')return`<b>${x.n}</b> · ${TN.instrument} · Can't attack or heal; used for songs.`;
-  return`<b>${x.n}</b> · ${TN[x.t]}${x.el?' · '+ELN[x.el]:''} · Mt ${x.mt} · Hit ${x.hit} · Crit ${x.crit||0} · Wt ${x.wt||0} · Rng ${rngTxt(x.r)}${x.wt&&u.str!=null&&wtOver(u,x)?` · ${u.name} loses ${wtOver(u,x)} Spd`:''}${x.mag?' · Uses Mag':''}${x.quick?` · +${x.quick} Spd for doubling`:''}${x.thrown?' · Thrown':''}${effOf(x).length?` · <span class="effv">Effective vs ${effOf(x).map(t=>TAGS[t].n).join(', ')}</span>`:''}`+(canUse(u,k)?'':` · ${u.name} can't wield this.`);
+  return`<b>${x.n}</b> · ${TN[x.t]}${x.el?' · '+ELN[x.el]:''} · Mt ${x.mt} · Hit ${x.hit} · Crit ${x.crit||0} · Wt ${x.wt||0} · Rng ${rngTxt(x.r)}${x.wt&&u.str!=null&&wtOver(u,x)?` · ${u.name} loses ${wtOver(u,x)} Spd`:''}${x.brave?' · Strikes twice in a row':''}${x.mag?' · Uses Mag':''}${x.quick?` · +${x.quick} Spd for doubling`:''}${x.thrown?' · Thrown':''}${effOf(x).length?` · <span class="effv">Effective vs ${effOf(x).map(t=>TAGS[t].n).join(', ')}</span>`:''}`+(canUse(u,k)?'':` · ${u.name} can't wield this.`);
 }
 function drawSheet(){
   const u=byId(sheetU),el=sheetEl();if(!u){closeSheet();return}
@@ -229,7 +229,7 @@ const BASE_POW=/^(High ground|Str|Mag|Gear Str|.* Mt( \(.*\))?)$/;
 function dmgBonus(r){const src=(r.br&&r.br.pow||[]).filter(([l,v])=>v>0&&!BASE_POW.test(l));return{n:src.reduce((a,[,v])=>a+v,0),src}}
 /* the small green +N after a damage number; src = [[label, amount]] */
 const bonusChip=src=>{const n=src.reduce((a,[,v])=>a+v,0);return n?`<small class="dmg-up" data-tip="${src.map(([l,v])=>`${l} +${v}`).join(' · ')}" tabindex="0">+${n}</small>`:''};
-function dmgTxt(r){return `${r.dmg}${bonusChip(dmgBonus(r).src)}${r.n>1?' ×2':''}`}
+function dmgTxt(r){const k=r.n*(r.x2||1);/* doubling × brave */return `${r.dmg}${bonusChip(dmgBonus(r).src)}${k>1?' ×'+k:''}`}
 function renderPanel(){
   let h='',fm='';const u=sel&&byId(sel);
   if(over)h=`<p class="hint">${over==='win'?'Battle won.':'The run has ended.'}</p>`;
@@ -282,7 +282,7 @@ function devBreak(X,Y,C,ab){
   let d=ab&&ab.flat?`<div>${ab.n}: flat <i>${ab.flat}</i> (ignores Def)</div>`:`${ab&&ab.m!==1?`<div><span>${ab.n} ×${ab.m}</span><i>${C.pow} → ${powA}</i></div>`:''}<div><span>Pow − ${B.mag?'Res':'Def'}</span><i>${powA} − ${C.df} = ${base}</i></div>${B.mods.map(([k,v])=>`<div><span>${k}</span><i>×${v}</i></div>`).join('')}`;
   const dmg=ab?ab.dmg:C.dmg,hitAdd=ab&&ab.hitAdd||0,hit=ab?ab.hit:C.hit;
   return`<div class="dvh">${X.name} → ${Y.name}</div>${sec('Pow',B.pow,C.pow)}${sec(B.mag?'Res':'Def',B.df,C.df)}
-  <div class="dvs"><b>Damage</b>${d}<div class="dvt"><span>= per hit${!ab&&C.n>1?' (×2 strikes)':ab&&ab.hits>1?` (×${ab.hits} hits)`:''}</span><i>${dmg}</i></div></div>
+  <div class="dvs"><b>Damage</b>${d}<div class="dvt"><span>= per hit${!ab&&C.n*(C.x2||1)>1?` (×${C.n*(C.x2||1)} strikes)`:ab&&ab.hits>1?` (×${ab.hits} hits)`:''}</span><i>${dmg}</i></div></div>
   ${sec('Hit',B.acc,B.accT)}${sec('Avoid',B.avo,B.avoT)}<div class="dvs"><div class="dvt"><span>Hit − Avoid${hitAdd?` ${sg(hitAdd)} ability`:''}${ab&&ab.sure?' (never misses)':''}</span><i>${hit}%</i></div></div>
   ${sec('Crit',B.crit,B.critT)}${B.noCrit?'<div class="dvn">Enemies can’t crit → 0%</div>':''}
   ${ab?'':`<div class="dvs"><div class="dvt"><span>AS ${B.asx}${B.bonus?' +'+B.bonus:''} vs ${B.asy} (doubles at +4)</span><i>${C.n>1?'doubles':'single'}</i></div></div>`}`;
