@@ -111,9 +111,9 @@ function sheetFrame(u,f){const s=MON_SHEET[u.cls],st=s&&s.st;if(st)for(const k i
 /* idle animation: units with a second idle frame swap between the two every IDLE_MS (MON_SHEET idle2, or CAST_IDLE2 for the cast:
    the pose PNG to show as the second frame, from the same class art as the idle being shown: a Pyrolord still drawn as the Pyromancer
    uses the Pyromancer's) */
-let IDLE_T=0;const IDLE_MS=650,CAST_IDLE2={/* klaus:'critup' (off for now: only the floating crystals have a second idle frame) */};
-const idle2Cast=u=>{const p=u.cast&&CAST_IDLE2[u.cast]&&castPng(u,'idle'),q=p&&p.replace(/-idle\.png$/,'-'+CAST_IDLE2[u.cast]+'.png');return q&&q!==p&&ART_PNG.has(q.slice(4,-4))?q:null};
-const hasIdle2=u=>u.cast?!!idle2Cast(u):!!(MON_SHEET[u.cls]&&MON_SHEET[u.cls].idle2!=null);
+let IDLE_T=0;const IDLE_MS=650,CAST_IDLE2={yvaine:'idle2'};/* the cast's second idle frame shows only while that unit is selected */
+const idle2Cast=u=>{const p=u.cast&&u.team==='p'&&typeof sel!=='undefined'&&sel===u.id&&CAST_IDLE2[u.cast]&&castPng(u,'idle'),q=p&&p.replace(/-idle\.png$/,'-'+CAST_IDLE2[u.cast]+'.png');return q&&q!==p&&ART_PNG.has(q.slice(4,-4))?q:null};
+const hasIdle2=u=>u.cast?!!(u.team==='p'&&CAST_IDLE2[u.cast]):!!(MON_SHEET[u.cls]&&MON_SHEET[u.cls].idle2!=null);
 const BLANK_PNG='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 function sprite(u,pose){if(u.wall)return BLANK_PNG;/* a Cracked Wall is the tile itself; the unit only carries its HP bar */if(!u.cast&&MON_SHEET[u.cls])return`sheet:${u.cls}:${sheetFrame(u,pose==='strike'?MON_SHEET[u.cls].swing??0:0)}`;return u.cast?(pose!=='strike'&&IDLE_T%2&&idle2Cast(u)||castPng(u,pose==='strike'?'swing':'idle')):monPng(u.cls,pose,u.sz)}
 /* cast members use their idle PNG (hand-drawn, like Vaar, or exported from the rig) so portraits match the map sprite */

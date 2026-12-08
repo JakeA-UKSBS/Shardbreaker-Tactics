@@ -92,7 +92,7 @@ const ABIL={
   hex:{n:'Hex',tfx:'tendrils',mp:5,mag:1,el:'dark',side:'foe',r:[1,3],st:['weak',2],d:'The target is Weak (deals 30% less damage) for 2 turns.'},
   vortex:{n:'Vortex',tfx:'tendrils',mp:7,mag:1,el:'dark',side:'foe',r:[1,4],shape:'diamond2',aim:'any',dmg:.4,pull:1,d:'A dark whirl up to 4 away: 0.4× magic damage to every enemy within 2 tiles of it, and they are all pulled 1 tile towards the centre.'},
   darkPulse:{n:'Dark Pulse',mp:10,mag:1,el:'dark',side:'self',shape:'burst1',dmg:1,d:'1.0× magic damage to every enemy around her.'},
-  /* Yvera (Ice Mage) */
+  /* Yvaine (Ice Mage) */
   iceShard:{n:'Ice Shard',mp:4,mag:1,el:'ice',side:'foe',r:[1,4],dmg:1,st:['chill',1],d:'1.0× magic damage up to 4 away, and Slow (−2 Move).'},
   iceShield:{n:'Ice Shield',mp:5,el:'ice',side:'ally',r:[0,4],give:['iceShield',3],d:'An ally up to 4 away (or herself) gets +3 Def for 3 turns.'},
   frostWall:{n:'Frost Wall',mp:8,el:'ice',side:'tile',wall:2,r:[1,4],shape:'wall',d:'Three tiles in a row, up to 4 away, freeze into ice walls for 2 enemy turns. Enemies can’t move through them; allies can. It can’t be put where an enemy stands.'},
@@ -103,7 +103,7 @@ const ABIL={
   /* Pepr (Poisoner; cut, see docs/CHARACTERS.md): Poison Dart and Noxious Cloud are unused */
   poisonDart:{n:'Poison Dart',cd:2,side:'foe',r:[2,3],dmg:.6,psn:1,d:'0.6× damage from 2–3 tiles away, and the target is Poisoned.'},
   noxiousCloud:{n:'Noxious Cloud',cd:4,side:'foe',r:[1,3],shape:'area',aim:'any',dmg:.3,psn:1,st:['weak',1],d:'A 3×3 cloud up to 3 away: 0.3× damage, Poison and Weak (30% less damage) for a turn on every enemy in it.'},
-  /* unused for now (was Yvera's) */
+  /* unused for now (was Yvaine's) */
   flameBurst:{n:'Flame Burst',mp:5,mag:1,el:'fire',side:'foe',r:[1,3],shape:'cross',aim:'any',dmg:.9,st:['burn',2,.3],d:'A cross of fire up to 3 away: 0.9× magic damage, 30% chance to Burn.'},
   frostWave:{n:'Frost Wave',tfx:'breath',mp:7,mag:1,el:'ice',side:'foe',r:[1,1],shape:'cone',aim:'dir',dmg:.9,st:['chill',1],d:'A cone of frost (4 tiles): 0.9× magic damage and Slow (−2 Move).'},
   chainLightning:{n:'Chain Lightning',mp:9,mag:1,el:'lightning',side:'foe',r:[1,4],dmg:1,chain:[2,.6],d:'1.0× magic damage, then it bounces up to 2 times, each to an enemy within 2 tiles of the last one hit, at 0.6×.'},
@@ -174,7 +174,7 @@ const KITS={
   kili:{passive:'keenEye',mp:0,abil:['aimedShot','pinningArrow','volley']},
   vaar:{passive:'outlander',mp:0,abil:['shove','flurry','leap']},
   morrigan:{passive:'siphon',mp:24,abil:['drainTouch','hex','vortex','darkPulse']},
-  yvera:{passive:'coldSnap',mp:28,abil:['iceShard','frostWave','blizzard','iceShield','frostWall']},
+  yvaine:{passive:'coldSnap',mp:28,abil:['iceShard','frostWave','blizzard','iceShield','frostWall']},
   drecken:{passive:'twinBolt',mp:28,abil:['spark','chainLightning','thunderclap']},
   aldric:{passive:'plate',mp:0,abil:['sunder','valiantThrust','cover']},
   maelis:{passive:'lastLight',mp:26,abil:['smite','mend','purify','circleOfRest','sanctuary','revivify'],add:{Saint:['holyBombardment']}},/* add: abilities gained on ascending */
@@ -377,12 +377,14 @@ function pushUnit(u,t,n){
 /* the pose for a heal or buff: a hand-drawn 'cast' frame if the character has one; staff, sigil and lyre users raise it (their
    swing frame); anyone else (Celestine's sword swing, say) holds still rather than attack an ally */
 const buffPose=u=>ART_PNG.has(castPngKey(u.cast,u.cls,'cast'))?'cast':CLS[u.cls].w.some(t=>t==='spirit'||t==='art'||t==='instrument')?'swing':null;
-async function useAbility(u,id,tx,ty){
+/* abilities: a cast member with two-handed casting art (castup, cast PNGs: Yvaine) uses it instead of the one-handed attack frames */
+async function useAbility(u,id,tx,ty){u._casting=true;try{return await useAbility0(u,id,tx,ty)}finally{delete u._casting;if(u.hp>0&&uEls[u.id])mapPose(u,'idle')}}
+async function useAbility0(u,id,tx,ty){
   const a=ABIL[id];busy=true;
   if(a.mp){u.mp-=abCost(u,id);if(a.el)u.lastEl=a.el}if(a.cd)(u.cd=u.cd||{})[id]=abCd(u,id);if(a.once)(u.cd=u.cd||{})[id]=99;
   const anim=!u.cast&&MON_SHEET[u.cls]&&MON_SHEET[u.cls].abil&&MON_SHEET[u.cls].abil[id];/* e.g. the Frost Wolf's howl */
   const land=!u.cast&&MON_SHEET[u.cls]&&MON_SHEET[u.cls].land&&MON_SHEET[u.cls].land[id];/* e.g. the Sand Worm surfacing after Burrow */
-  pop(u,a.n,'heal');if(anim)await sheetPlay(u,anim,!!land);else await sleep(D(350));
+  pop(u,a.n,'heal');if(anim)await sheetPlay(u,anim,!!land);else{const tw=castPng(u,'castup')?{x:tx,y:ty}:null;if(tw)mapPose(u,'windup',tw);await sleep(D(350));if(tw){mapPose(u,'swing',tw);await sleep(D(220))}}
   if(a.rescue){const t=byId(rescPick);rescPick=null;if(t&&t.hp>0){t.x=tx;t.y=ty;pop(t,'Rescued','heal');sfx('move');render();await sleep(D(250))}}
   if(a.wall){(state.ice=state.ice||{});for(const[x,y]of shapeTiles(u,id,tx,ty))if(!unitAt(x,y)&&ter(x,y).c<99)state.ice[key(x,y)]=a.wall;sfx('ice');render();await sleep(D(250))}
   else if(a.fwall){(state.fire=state.fire||{});const ts=shapeTiles(u,id,tx,ty).filter(([x,y])=>ter(x,y).c<99);for(const[x,y]of ts)state.fire[key(x,y)]=a.fwall;mapPose(u,'swing',{x:tx,y:ty});sfx('fire');await TILE_FX.fire(ts,u);render();await sleep(D(200))}
