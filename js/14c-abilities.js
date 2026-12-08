@@ -23,6 +23,7 @@ const STATUS={
   cover:{n:'Covered',tick:'start',d:'Attacks on this unit hit its protector instead, if they can.'},
   steady:{n:'Steady',tick:'start',d:'Can’t be pushed.'},
   shell:{n:'Shell',tick:'start',d:'+2 Def and +2 Res.'},
+  boon:{n:'Spirit Boon',tick:'start',d:'+2 to its attack (Str or Mag) and +2 Def.'},
   quickened:{n:'Quickened',tick:'start',d:'+1 Move and +1 Spd.'},
   gemGuard:{n:'Gem Guard',tick:'start',d:'+1 Def and +1 Res.'},
   cowed:{n:'Cowed',tick:'end',bad:1,d:'−1 Str, Mag, Def and Res.'},
@@ -181,7 +182,7 @@ const KITS={
   kaya:{mp:0,abil:['quickShot','markPrey','rideOn']},
   jun:{mp:0,abil:['flashStep','twinSlash','counterStance']},
   celestine:{mp:0,abil:['radiantThrust','layOnHands','auraOfLight']},
-  seren:{mp:22,abil:['bondMend','spiritWard']},
+  seren:{mp:22,abil:['bondMend','spiritWard','spiritBoon']},
   zwei:{mp:0,abil:['heavyBlow','whirlwind','battleFocus']},
   rook:{passive:'slippery',mp:0,abil:['backstab','smokeBomb','tumble']},
   rhyn:{passive:'heroic',mp:0,abil:['shieldBash','challenge','holdTheLine']},
@@ -191,7 +192,7 @@ const KITS={
 };
 const kitOf=u=>u&&u.cast&&KITS[u.cast]||null;
 /* personal skills for characters without a kit (KITS passives cover the rest) */
-const PERSONAL={arthur:'charger',kaya:'outrider',jun:'iaido',klaus:'emberHeart',celestine:'lightWard',seren:'kinship',zwei:'cleave'};
+const PERSONAL={arthur:'charger',kaya:'outrider',jun:'iaido',klaus:'emberHeart',celestine:'lightWard',seren:'quickStudy',zwei:'cleave'};
 const abilOf=u=>{if(u&&(u.team==='e'||u.summon)&&MKITS[u.cls])return MKITS[u.cls];/* summons (Seren's frog) use their monster kit too */const k=kitOf(u);if(!k)return[];const cn=CLS[u.cls].n,sw=k.asc&&k.asc[cn],l=sw?k.abil.map(id=>sw[id]||id):k.abil;return k.add&&k.add[cn]?[...l,...k.add[cn]]:l};
 
 /* ---- monster moves: 2 per monster, cooldowns only (no MP). Extra fields: stone (Stone, bosses immune), psn (Poison),
@@ -238,13 +239,16 @@ Object.assign(ABIL,{
   roll:{n:'Roll',cd:3,side:'foe',r:[1,3],dmg:1.2,charge:1,d:'Curls into a ball and rolls into a target up to 3 away: 1.2× damage.'},
   curlUp:{n:'Curl Up',cd:4,side:'self',solo:1,self:[['guard',1]],d:'Curls into its armour: takes 30% less damage until its next turn.'},
   venomSting:{n:'Venom Sting',cd:3,side:'foe',r:[1,1],dmg:.8,psn:1,d:'Strikes with its tail: 0.8× damage, and the target is Poisoned.'},
+  bound:{n:'Bound',cd:4,side:'tile',r:[1,3],bound:1,d:'Leaps up or down a ledge 2–3 high to a tile up to 3 away, at no Move cost.'},
+  acidPool:{n:'Acid Pool',cd:3,side:'tile',r:[1,3],shape:'sq2',acid:3,d:'Spits a 2×2 pool of acid up to 3 away for 3 enemy turns: enemies that start their turn in it are Poisoned. Fire sets it off: it explodes for 12 damage to every enemy standing in it.'},
+  spiritBoon:{n:'Spirit Boon',mp:5,side:'ally',r:[1,4],summonOnly:1,give:['boon',3],d:'Her familiar, up to 4 away, gets +2 to its attack (Str or Mag) and +2 Def for 3 turns.'},
   regenerate:{n:'Regenerate',cd:4,side:'self',solo:1,healPct:.3,d:'Heals 30% of its max HP.'}
 });
 const MKITS={
   Lamia:['stoneGaze','constrict'],MudMonster:['gunkShot','mudHeal'],BogLurker:['grip'],
   Wolf:['howl','hamstring'],BlightedTreant:['graspingRoots','barkSkin'],HollowBear:['maul','roar'],
   MagmaSprite:['fireball','flicker'],BoulderGolem:['moltenFist','eruption','boulderToss'],MagmaDragon:['searingBreath','wingGust'],
-  SandWorm:['burrow','sandBlast'],Krondis:['deathRoll','corruptedWave'],PyriteColossus:['stalagmite','boulderToss'],AmethystGolem:['boulderToss','shieldBash'],CaveBat:['leech','screech'],Armadillo:['roll','curlUp'],Scorpion:['venomSting'],Yeti:['groundSlam','yetiRoar'],BlightedStag:['charge'],AmethystTurtle:['hunkerDown','amethystBarrage'],GemSentinel:['gemGuard','shieldCharge'],FrostWolf:['frostBite','howl'],FrostWorm:['burrow','iceSpray'],HellHound:['flameBite','howl'],IceGolem:['iceBurst','regenerate']
+  SandWorm:['burrow','sandBlast'],Krondis:['deathRoll','corruptedWave'],PyriteColossus:['stalagmite','boulderToss'],AmethystGolem:['boulderToss','shieldBash'],CaveBat:['leech','screech'],Armadillo:['roll','curlUp'],Scorpion:['venomSting'],SpiritFrog:['acidPool'],Yeti:['groundSlam','yetiRoar'],BlightedStag:['charge','bound'],AmethystTurtle:['hunkerDown','amethystBarrage'],GemSentinel:['gemGuard','shieldCharge'],FrostWolf:['frostBite','howl'],FrostWorm:['burrow','iceSpray'],HellHound:['flameBite','howl'],IceGolem:['iceBurst','regenerate']
 };
 /* the Moves block on an enemy's Details sheet */
 function monSheet(u){const l=u.team==='e'?MKITS[u.cls]:null,P=PASSIVE[pasOf(u)],ph=P?`<div class="skr"><b>${P.n}</b><span class="tag">Passive</span><small>${P.d}</small></div>`:'';if(!l)return P?`<div class="sskill"><div class="skh"><span class="sl">Passive</span></div><div class="skl">${ph}</div></div>`:'';
@@ -275,7 +279,7 @@ function dmgMods(x,y,ctx,dmg,br){
 /* Pow/Def/Hit/Avoid/Crit changes from statuses and passives, added inside calc() */
 function stCalc(x,xw,y){
   const phys=!xw.mag,fx=x.hp>=x.maxhp,fy=y.hp>=y.maxhp;
-  return{pow:(hasSt(x,'rally')&&phys?2:0)-(hasSt(x,'screech')?2:0)-(hasSt(x,'cowed')?1:0),df:(phys&&hasSt(y,'rally')?2:0)-(phys&&hasSt(y,'sunder')?3:0)+(hasSt(y,'shell')?2:0)+(hasSt(y,'gemGuard')?1:0)-(hasSt(y,'cowed')?1:0)+(phys&&has(y,'plate')?2:0)+(phys&&hasSt(y,'iceShield')?3:0),
+  return{pow:(hasSt(x,'rally')&&phys?2:0)-(hasSt(x,'screech')?2:0)-(hasSt(x,'cowed')?1:0)+(hasSt(x,'boon')?2:0)+pinc(x,y),df:(phys&&hasSt(y,'rally')?2:0)+(phys&&hasSt(y,'boon')?2:0)-(phys&&hasSt(y,'sunder')?3:0)+(hasSt(y,'shell')?2:0)+(hasSt(y,'gemGuard')?1:0)-(hasSt(y,'cowed')?1:0)+(phys&&has(y,'plate')?2:0)+(phys&&hasSt(y,'iceShield')?3:0),
     acc:(hasSt(x,'blind')?-20:0)+(hasSt(x,'anthem')?10:0)+(state.units.some(o=>o!==x&&o.hp>0&&o.team===x.team&&has(o,'audience')&&man(o,x)<=2)?10:0),avo:(hasSt(y,'smoke')?30:0)+(has(y,'beginnersLuck')&&fy?10:0),crit:(has(x,'beginnersLuck')&&fx?10:0)};
 }
 const eagle=()=>0;/* Eagle Eye (Kili's old +1 bow range) is gone: every bow is 2-3 now */
@@ -294,6 +298,7 @@ function shapeTiles(u,id,tx,ty){
   if(sh==='one')add(tx,ty);
   else if(sh==='cross'){add(tx,ty);for(const[dx,dy]of DIRS)add(tx+dx,ty+dy)}
   else if(sh==='wall'){const ac=Math.abs(tx-u.x)>=Math.abs(ty-u.y);for(let s=-1;s<=1;s++)add(tx+(ac?0:s),ty+(ac?s:0))}
+  else if(sh==='sq2'){add(tx,ty);add(tx+1,ty);add(tx,ty+1);add(tx+1,ty+1)}/* a 2×2 block from the aimed tile */
   else if(sh==='area'){for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)add(tx+dx,ty+dy)}
   else if(sh==='diamond2'){for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)if(Math.abs(dx)+Math.abs(dy)<=2)add(tx+dx,ty+dy)}
   else{const dx=Math.sign(tx-u.x),dy=Math.sign(ty-u.y),px=-dy,py=dx;
@@ -320,9 +325,11 @@ function aimTiles(u,id){
   for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const d=Math.abs(x-u.x)+Math.abs(y-u.y);if(d<r0||d>r1)continue;
     if(a.charge&&d>1){const t=unitAt(x,y);if(!t||!chargeLand(u,t))continue}/* a Charge needs a way through to its target */
     if(a.aim==='dir'){if(d===1&&abHits(u,id,x,y).foes.length)s.add(key(x,y));continue}
+    if(a.acid){if(ter(x,y).c<99)s.add(key(x,y));continue}/* an acid pool can land under anyone */
+    if(a.bound){const dh=Math.abs(hOf(x,y)-hOf(u.x,u.y));if(!unitAt(x,y)&&mcost(u,x,y)<99&&dh>=2&&dh<=3)s.add(key(x,y));continue}/* Bound: only onto or off a 2–3 ledge */
     if(a.side==='tile'){const o=unitAt(x,y);if(!o&&mcost(u,x,y)<99&&!(a.wall&&shapeTiles(u,id,x,y).some(([wx,wy])=>{const e=unitAt(wx,wy);return e&&e.hp>0&&hostile(e,u)})))s.add(key(x,y));continue}/* an ice wall can't go where an enemy stands */
     if(a.aim==='any'){const h=abHits(u,id,x,y);if((a.side==='ally'?h.allies:h.foes).length)s.add(key(x,y));continue}
-    const o=unitAt(x,y);if(o&&o.hp>0&&(a.side==='foe'?hostile(o,u):!hostile(o,u)&&(o!==u||r0===0)&&(!a.encore||o.acted)))s.add(key(x,y))}
+    const o=unitAt(x,y);if(o&&o.hp>0&&(a.side==='foe'?hostile(o,u):!hostile(o,u)&&(o!==u||r0===0)&&(!a.encore||o.acted)&&(!a.summonOnly||o.summon)))s.add(key(x,y))}
   return s;
 }
 
@@ -369,6 +376,7 @@ async function useAbility(u,id,tx,ty){
   pop(u,a.n,'heal');if(anim)await sheetPlay(u,anim,!!land);else await sleep(D(350));
   if(a.wall){(state.ice=state.ice||{});for(const[x,y]of shapeTiles(u,id,tx,ty))if(!unitAt(x,y)&&ter(x,y).c<99)state.ice[key(x,y)]=a.wall;sfx('ice');render();await sleep(D(250))}
   else if(a.fwall){(state.fire=state.fire||{});const ts=shapeTiles(u,id,tx,ty).filter(([x,y])=>ter(x,y).c<99);for(const[x,y]of ts)state.fire[key(x,y)]=a.fwall;mapPose(u,'swing',{x:tx,y:ty});sfx('fire');await TILE_FX.fire(ts,u);render();await sleep(D(200))}
+  else if(a.acid){const ts=shapeTiles(u,id,tx,ty).filter(([x,y])=>ter(x,y).c<99),pool='p'+(run&&run.uid?run.uid++:Date.now());(state.acid=state.acid||{});for(const[x,y]of ts)state.acid[key(x,y)]={t:a.acid,p:pool};sfx('poison');render();await sleep(D(250))}
   else if(a.side==='tile'){stepSfx(u,tx,ty);u.x=tx;u.y=ty;render();await sleep(D(250));if(land)sheetPlay(u,land);sfx('earth');shake();if(id==='leap'){const p=tileTop(tx,ty,vhOf(tx,ty));fxPlay(FX.shockwave,p.x,p.y+TH/2,{k:1.7})}/* the landing's shockwave ring */}
   /* Charge: run up next to the target first (the free tile beside it nearest the charger) */
   if(a.charge){const t=unitAt(tx,ty);if(t&&man(u,t)>1){const p=chargeLand(u,t);
@@ -416,6 +424,7 @@ async function useAbility(u,id,tx,ty){
     for(const it of o.items.filter(i=>i.d)){(state.loot=state.loot||[]).push(it.k);sfx('item');notify(`${IT[it.k].n} dropped`,'Added to the spoils: choose who takes it after the fight.',icon(it.k))}
     if(o.team==='e'&&!o.summon)dropGold()}
   /* any ability earns at least the base EXP (walls and leaps used to give none) */
+  if((a.el==='fire'||a.fwall)&&state.acid)acidBoom(shapeTiles(u,id,tx,ty));/* fire sets off an acid pool */
   if(u.team==='p'&&u.hp>0){const g=gainExp(u,Math.min(100,Math.round(Math.max(10,exp)*EXP_RATE*(R('tome')?1.5:1)*(has(u,'quickStudy')?2:1))));await showExp(u,g);if(g&&g.gains)await levelUp(u,g)}
   for(const o of foes)if(o.team==='p'&&o.hp<=0&&R('phoenix')&&!run.phx){o.hp=Math.min(10,o.maxhp);run.phx=1;pop(o,'Phoenix!','heal');sfx('heal');toast(`The Phoenix Feather saves ${o.name}`)}
   state.units=state.units.filter(o=>o.hp>0);busy=false;render();checkEnd();
@@ -429,7 +438,7 @@ function abReset(us){for(const u of us){u.mp=mpMax(u);u.cd={};u.st={};delete u.l
 /* your phase starts: MP back, cooldowns tick, your buffs fade, burns hurt, stunned units sit out */
 function freezeWater(ts){let n=0;for(const[x,y]of ts)if(TER[MAP[y][x]].k==='water'){(state.frz=state.frz||{})[key(x,y)]=3;n++}return n}
 function abPlayerStart(){if(state.frz)for(const k in state.frz){const[x,y]=k.split(',').map(Number);if(--state.frz[k]<=0){if(unitAt(x,y))state.frz[k]=1;/* stays frozen while someone stands on it */else delete state.frz[k]}}
-if(state.ice)for(const k in state.ice)if(--state.ice[k]<=0)delete state.ice[k];if(state.fire)for(const k in state.fire)if(--state.fire[k]<=0)delete state.fire[k];for(const u of state.units)if(u.team==='p'){if(mpMax(u))u.mp=Math.min(mpMax(u),(u.mp||0)+MP_REGEN);for(const k in u.cd||{})if(u.cd[k]>0)u.cd[k]--}
+if(state.ice)for(const k in state.ice)if(--state.ice[k]<=0)delete state.ice[k];if(state.fire)for(const k in state.fire)if(--state.fire[k]<=0)delete state.fire[k];if(state.acid)for(const k in state.acid)if(--state.acid[k].t<=0)delete state.acid[k];for(const u of state.units)if(u.team==='p'){if(mpMax(u))u.mp=Math.min(mpMax(u),(u.mp||0)+MP_REGEN);for(const k in u.cd||{})if(u.cd[k]>0)u.cd[k]--}
   tickSt('p','start');burnTick('p');for(const u of state.units)if(u.team==='p'&&hasSt(u,'stun')){u.acted=true;pop(u,'Stunned','miss')}}
 
 /* ---- the Abilities menu, aiming and the forecast ---- */
@@ -454,7 +463,7 @@ function abForecast(u,id,tx,ty){
     if(a.st)txt+=`${txt?' · ':''}${STATUS[a.st[0]].n}${a.st[2]?` (${a.st[2]*100}%)`:''}${a.dmg?'':` · <b>${abVs(u,id,t).hit}%</b>`}`;if(!txt)continue;rows.push(`<div class="abf-r"><span class="ec">${t.name}</span>${txt}</div>`)}
   for(const t of allies){let txt='';if(a.heal)txt=`+<b>${healAmt(u,id,t)}</b> HP → ${t.hp+healAmt(u,id,t)}/${t.maxhp}`;if(a.cure){const c=[...stList(t).filter(k=>STATUS[k].bad).map(k=>STATUS[k].n),...(t.psn?['Poison']:[]),...(t.stone?['Stone']:[])];if(c.length)txt+=`${txt?' · ':''}cures ${c.join(', ')}`;else if(!a.heal)txt='nothing to cure'}if(a.give)txt+=`${txt?' · ':''}${STATUS[a.give[0]].n}`;if(a.encore)txt+=t.acted?'acts again this turn':'hasn’t acted yet';if(!txt&&!a.heal)continue;rows.push(`<div class="abf-r"><span class="pc">${t.name}</span>${txt||'–'}</div>`)}
   for(const[k]of a.self||[])rows.push(`<div class="abf-r"><span class="pc">${u.name}</span>${STATUS[k].n}: ${STATUS[k].d}</div>`);
-  if(a.side==='tile'&&!a.wall&&!a.fwall)rows.unshift(`<div class="abf-r"><span class="pc">${u.name}</span>leaps here</div>`);
+  if(a.side==='tile'&&!a.wall&&!a.fwall&&!a.acid)rows.unshift(`<div class="abf-r"><span class="pc">${u.name}</span>leaps here</div>`);
   if(a.tumble)rows.push(`<div class="abf-r"><span class="pc">${u.name}</span>moves up to 2 tiles, then can still act</div>`);
   return`<div class="ufc-h"><span class="pc">${u.name}</span><b class="abfn">${a.n}</b><span class="abfc">${abCostTxt(u,id)}</span></div>${rows.join('')||'<div class="abf-r">Nobody is in the area.</div>'}
     <div class="ufc-b"><button class="go" type="button" data-act="abuse">Use</button><button type="button" data-act="abil">Back</button></div>`+(a.dmg?devPanel(foes.map(t=>{const V=abVs(u,id,t);return devBreak(u,t,V.c,{n:a.n,m:V.m,flat:a.flat,dmg:V.dmg,hit:V.hit,hitAdd:a.sure?0:(a.hit||0)+ABIL_HIT,sure:a.sure,hits:a.hits||1})})):'');
@@ -464,7 +473,7 @@ function abPanel(u){
   if(ui==='abil')return{h:card(u)+'<p class="hint">Choose an ability.</p>',fm:abList(u)};
   const a=ABIL[abSel];
   if(abT)return{h:card(u)+`<p class="hint">${a.n}: click the same tile again, or press Use.</p>`,fm:abForecast(u,abSel,abT.x,abT.y)};
-  return{h:card(u)+`<p class="hint">${a.n}: ${a.wall||a.fwall?'click where to put it':a.side==='tile'?'click a tile to leap to':a.aim==='dir'?'click a direction next to '+u.name:a.side==='ally'?'click an ally':a.aim==='any'?'click where to aim it':'click a target'}.</p>`,fm:`<div class="acts"><button type="button" data-act="abil">Back</button></div>`};
+  return{h:card(u)+`<p class="hint">${a.n}: ${a.wall||a.fwall||a.acid?'click where to put it':a.side==='tile'?'click a tile to leap to':a.aim==='dir'?'click a direction next to '+u.name:a.side==='ally'?'click an ally':a.aim==='any'?'click where to aim it':'click a target'}.</p>`,fm:`<div class="acts"><button type="button" data-act="abil">Back</button></div>`};
 }
 /* the tiles to light up while aiming: range (aimSet) and the area of the chosen tile */
 function abTileCls(k){if(ui!=='aim'||!abSel)return null;const a=ABIL[abSel],out=[];
