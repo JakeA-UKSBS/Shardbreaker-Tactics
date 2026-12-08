@@ -260,7 +260,7 @@ function aiPlan(e){
   return{tile:bt};
 }
 async function enemyPhase(){
-  clearSel();ui='idle';phase='enemy';busy=true;tickSt('p','end');render();
+  clearSel();ui='idle';phase='enemy';lastActor=null;/* the last unit to act greys out with the rest */busy=true;tickSt('p','end');render();
   for(const u of state.units)if(u.team==='p')u.stone=0;
   banner('Enemy Phase','e');await sleep(950);
   for(const u of state.units)if(u.team==='e')for(const k in u.cd||{})if(u.cd[k]>0)u.cd[k]--;
