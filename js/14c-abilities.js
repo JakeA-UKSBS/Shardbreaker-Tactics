@@ -55,6 +55,7 @@ Object.assign(SKILLS,{
   lastLight:{n:'Last Light',kit:1,d:'Her heals restore 50% more on allies below half HP.'},
   slippery:{n:'Slippery',kit:1,d:'Can move through enemy tiles, and can’t be Rooted.'},
   heroic:{n:'Heroic',kit:1,d:'+2 damage while next to an ally.'},
+  swiftStriker:{n:'Swift Striker',kit:1,d:'+1 Spd for each enemy next to him, and he hits twice when he’s 3+ Spd faster than the target (instead of 4).'},
   beginnersLuck:{n:'Beginner’s Luck',kit:1,d:'+10 Crit and +10 Avoid while at full HP.'},
   audience:{n:'Audience',kit:1,d:'Allies within 2 tiles of him get +10 Hit.'},
   coldSnap:{n:'Cold Snap',kit:1,d:'His ice sigil attacks also Slow the target.'},
@@ -134,6 +135,8 @@ const ABIL={
   holdTheLine:{n:'Hold the Line',cd:4,side:'self',self:[['guard',1],['steady',1]],d:'Guard (30% less damage), and she can’t be pushed, until your next turn.'},
   /* Raptor (Adventurer) */
   rally:{n:'Rally',cd:3,side:'self',shape:'burst1',give:['rally',2],others:1,d:'Allies around him get +2 Str and +2 Def for 2 turns.'},
+  stormOfSteel:{n:'Storm of Steel',cd:3,side:'foe',r:[1,1],dmg:.6,hits:4,crit:1,d:'Four cuts from both swords at 0.6× each; every cut can crit.'},
+  riposte:{n:'Riposte',cd:3,side:'self',self:[['guard',1],['shieldUp',1]],d:'Guard (30% less damage), and his counterattacks deal 1.3×, until your next turn.'},
   cleanCut:{n:'Clean Cut',cd:2,side:'foe',r:[1,1],dmg:1.2,hit:10,d:'1.2× damage, as accurate as a normal attack.'},
   shieldUp:{n:'Shield Up',cd:3,side:'self',self:[['guard',1],['shieldUp',1]],d:'Guard, and his counterattacks deal 1.3×, until your next turn.'},
   /* Lysander (Minstrel) */
@@ -162,7 +165,7 @@ const ABIL={
   spiritWard:{n:'Spirit Ward',mp:5,side:'ally',r:[0,3],give:['shell',2],d:'An ally up to 3 away gets +2 Def and +2 Res for 2 turns.'},
   /* Zwei (Mercenary) */
   heavyBlow:{n:'Heavy Blow',cd:2,side:'foe',r:[1,1],dmg:1.5,hit:-10,d:'1.5× damage, but less accurate.'},
-  whirlwind:{n:'Whirlwind',cd:3,side:'self',shape:'burst1',dmg:.9,d:'Spins his greatsword: 0.9× damage to every enemy around him.'},
+  whirlwind:{n:'Whirlwind',cd:3,side:'self',shape:'burst1',dmg:.9,d:'Spins his blades: 0.9× damage to every enemy around him.'},
   battleFocus:{n:'Battle Focus',cd:4,side:'self',self:[['rally',2]],d:'+2 Str and +2 Def for 2 turns.'},
   /* Bard versions of Lysander's songs (KITS.lysander.asc) */
   anthem:{n:'Anthem of Valour',mp:6,side:'self',shape:'burst2',give:['anthem',2],others:1,d:'Allies within 2 tiles deal 30% more damage and get +10 Hit for 2 turns.'},
@@ -188,7 +191,7 @@ const KITS={
   zwei:{mp:0,abil:['heavyBlow','whirlwind','battleFocus']},
   rook:{passive:'slippery',mp:0,abil:['backstab','smokeBomb','tumble']},
   rhyn:{passive:'heroic',mp:0,abil:['shieldBash','challenge','holdTheLine','rescue']},
-  raptor:{passive:'beginnersLuck',mp:0,abil:['rally','cleanCut','shieldUp']},
+  raptor:{passive:'swiftStriker',mp:0,abil:['stormOfSteel','whirlwind','riposte']},
   lysander:{passive:'audience',mp:24,abil:['songOfValour','lullaby','soothingBallad','encore'],
     asc:{'Bard':{songOfValour:'anthem',lullaby:'grandLullaby',soothingBallad:'soothingHymn'}}}/* as a Bard: stronger songs, shorter waits */
 };
@@ -398,7 +401,7 @@ async function useAbility(u,id,tx,ty){
     const ranged=a.mag||man(u,t)>1;let landed=true;if(!a.dmg){/* status only: still has to hit */if(a.st){landed=(rn()+rn())/2<abVs(u,id,t).hit;if(!landed){sfx('miss');pop(t,'Miss','miss');mapPose(t,'dodge',u);await sleep(D(220));mapPose(t,'idle')}}}
     else{const n=a.hits||1,V=abVs(u,id,t);let total=0,hits=0;
       for(let k=0;k<n&&t.hp>0;k++){if(MON_ATK[u.cls]){if(elSnd!==false)sfx(MON_ATK[u.cls]);elSnd=false}/* its own voice, once per move */else if(a.mag||a.snd){sfx(elSnd);elSnd=null}else sfx(ranged?'arrow':hitSfx(w,false));if(a.fx){if(!k)await a.fx(u,t)}else if(anim){if(!k&&uEls[u.id]){sheetFit(uEls[u.id].firstChild,`sheet:${u.cls}:${anim[anim.length-1]}`,u.sz);await sleep(D(160))}}/* its own frames (Stone Gaze's red eyes): no spit or swing */else if(ranged&&(a.shape||'one')==='one'||!ranged)await swingAt(u,t,w,false,ranged);else mapPose(u,'swing',t);
-        if((rn()+rn())/2<V.hit){const d=Math.min(V.dmg,t.hp);t.hp-=d;total+=d;hits++;if(a.leech&&d>0){const lh=Math.min(d,u.maxhp-u.hp);if(lh>0){u.hp+=lh;pop(u,'+'+lh,'heal')}}/* Leech: heals for what it dealt */sfx('hit');pop(t,'-'+d,'dmg');flash(t);if(a.mag)hitBurst(u,t,EL_COL[a.el]||'#c8b8ff',a.el)}else{sfx('miss');pop(t,'Miss','miss');mapPose(t,'dodge',u)}
+        if((rn()+rn())/2<V.hit){const cr=a.crit&&rn()*100<V.c.crit;/* Storm of Steel: each cut can crit (×3) */if(cr)pop(t,'Critical!','crit');const d=Math.min(cr?V.dmg*3:V.dmg,t.hp);t.hp-=d;total+=d;hits++;if(a.leech&&d>0){const lh=Math.min(d,u.maxhp-u.hp);if(lh>0){u.hp+=lh;pop(u,'+'+lh,'heal')}}/* Leech: heals for what it dealt */sfx('hit');pop(t,'-'+d,'dmg');flash(t);if(a.mag)hitBurst(u,t,EL_COL[a.el]||'#c8b8ff',a.el)}else{sfx('miss');pop(t,'Miss','miss');mapPose(t,'dodge',u)}
         await sleep(D(n>1?160:220));mapPose(u,'idle');mapPose(t,'idle');render();await sleep(D(n>1?60:110))}
       /* a hit for 0 still lands, so on-hit effects (Stone Gaze, statuses, poison) still apply */
       landed=hits>0;
