@@ -110,7 +110,7 @@ A witch-hunter's daughter who took up the dark arts to hunt the blight instead. 
 - **Dark Pulse** (burst r1 · 10 MP): 1.0× Mag to every adjacent enemy.
 
 ### Yvaine: Ice Mage (tavern or caged traveller)
-![Yvaine](visuals/cast/yvaine.png)
+![Yvaine](../art/cast/yvaine/ice-mage-idle.png)
 
 A court magician's apprentice who walked out when her master started making weapons for the war. Curious and methodical. Works in frost.
 - **Ascends into:** Frostlord.
