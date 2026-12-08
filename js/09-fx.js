@@ -113,7 +113,7 @@ function slashFrames(shape){const c='SLASH|'+shape;if(sprCache[c])return sprCach
     out.push(p.url())}
   return sprCache[c]=out}
 /* melee smears (FX): swords, axes and spears; drawn swinging to the right, flipped when the target is to the left */
-const SMEAR=w=>w.kind==='clawSwipe'?['clawSlash',null,1.1]:w.kind==='sword'?['swordSmear',[1,2,3,4,5],.85,[8,9,10,11,12]]:w.kind==='axe'?['axeSmear',null,.75]:w.t==='pole'&&w.kind==='spear'?['spearThrust',null,1]:null;
+const SMEAR=w=>w.kind==='clawSwipe'?['clawSlash',null,1.1]:w.kind==='sword'||w.kind==='twin'?['swordSmear',[1,2,3,4,5],.85,[8,9,10,11,12]]:w.kind==='greatsword'?['swordSmear',[1,2,3,4,5],1,[8,9,10,11,12]]:w.t==='dagger'?['swordSmear',[1,2,3,4,5],.6,[8,9,10,11,12]]:w.kind==='hammer'?['axeSmear',null,.75]:w.t==='pole'&&w.kind==='javelin'?['spearThrust',null,1]:w.kind==='axe'?['axeSmear',null,.75]:w.t==='pole'&&w.kind==='spear'?['spearThrust',null,1]:null;
 function slashFx(X,Y,w,crit){const sm=w&&SMEAR(w);
   if(sm){const[x,y]=fxMid(Y),toL=scrC(Y.x,Y.y,Y.sz).x<scrC(X.x,X.y,X.sz).x,f=FX[sm[0]],fr=sm[1]||[...Array(f.n).keys()],k=sm[2]*(crit?1.25:1);
     const ang=sm[0]==='spearThrust'?Math.atan2(y-fxMid(X)[1],Math.abs(x-fxMid(X)[0])||1)*180/Math.PI:0;
@@ -167,7 +167,6 @@ const FX={
   holyBolt:{src:'art/fx/holy-bolt.png',fw:32,fh:32,n:8,ax:26,ay:16,ms:60},/* Maelis's Dawn Sigil: a looping holy bolt (faces right, ax/ay = its head) */
   lightBurst:{src:'art/fx/light-burst.png',fw:64,fh:72,n:18,ax:32,ay:18,ms:50,hit:3},/* light sigils (the Dawn Sigil): a starburst on the target, then golden shards fall */
   fireRing:{src:'art/fx/fire-ring.png',fw:96,fh:64,n:17,ax:48,ay:40,ms:65,hit:5},/* Klaus's Circle of Fire: a spark, the ring roars up, then burns down */
-  frostSpray:{src:'art/fx/frost-spray.png',fw:64,fh:32,n:6,ax:28,ay:18,ms:70,hit:1},/* Rhi's frost burst: the Frost Worm's Ice Spray, one on each tile of the cone */
   frostBreath:{src:'art/fx/frost-breath.png',fw:96,fh:40,n:14,ax:4,ay:22,ms:60,hit:3},/* Yvera's Frost Wave: a gust of ice from the hand, widening as it goes */
   ballLightning:{src:'art/fx/ball-lightning.png',fw:44,fh:48,n:3,ax:30,ay:24,ms:60},/* lightning sigils (Drecken): the ball flies, crackling */
   ballBurst:{src:'art/fx/ball-lightning-burst.png',fw:58,fh:48,n:8,ax:32,ay:24,ms:65},/* ...and bursts on the target */
@@ -177,21 +176,20 @@ const FX={
   axeSmear:{src:'art/fx/axe-smear.png',fw:128,fh:104,n:8,ax:65,ay:55,ms:50},/* axes (Vaar's hatchet): a big overhead arc */
   spearThrust:{src:'art/fx/spear-thrust.png',fw:72,fh:32,n:9,ax:58,ay:18,ms:45},/* spears: a stab, its tip on the target */
   arrow:{src:'art/fx/arrow.png',fw:64,fh:32,n:6,ax:44,ay:18,ms:60},/* bows: frames 1-2 in flight (tip at 44,18), 3-5 it thunks in (tip at 53) */
-  vineLeaves:{src:'art/fx/vine-leaves.png',fw:80,fh:56,n:4,ax:24,ay:40,ms:90},/* Grasping Roots: leaves swirl in round the target */
+  vineLeaves:{src:'art/fx/vine-leaves.png',fw:80,fh:56,n:4,ax:24,ay:40,ms:90},/* Grasping Roots (the Treant): leaves swirl in round the target */
   tendrils:{src:'art/fx/dark-tendrils.png',fw:64,fh:56,n:20,ax:31,ay:51,ms:60,hit:7},/* Morrigan's Hex: dark tendrils rise round the target, then sink away */
   levelUp:{src:'art/fx/level-up.png',fw:64,fh:96,n:9,ax:32,ay:80,ms:80},/* levelling up on the map: stars and chevrons rise round the unit */
   sanctuary:{src:'art/fx/sanctuary.png',fw:72,fh:88,n:16,ax:36,ay:82,ms:60},/* Sanctuary: a shimmering shield bubble round each guarded ally */
   earthSpike:{src:'art/fx/earth-spike.png',fw:128,fh:64,n:21,ax:64,ay:56,ms:50,hit:4},/* the Pyrite Colossus's Stalagmite: spikes burst up, then crumble */
-  boulder:{src:'art/fx/boulder.png',fw:16,fh:18,n:1,ax:8,ay:9,ms:60},/* Boulder Toss: the rock in flight (spun in code)... */
   boulderImpact:{src:'art/fx/boulder-impact.png',fw:80,fh:56,n:15,ax:50,ay:48,ms:55,hit:2},/* ...and the crash and dust on the target */
   shockwave:{src:'art/fx/shockwave.png',fw:120,fh:52,n:14,ax:60,ay:30,ms:50},/* Leap (Vaar): a ring of shockwave where he lands */
   smoke:{src:'art/fx/smoke.png',fw:64,fh:64,n:11,ax:32,ay:34,ms:75,hit:3},/* Rook's Smoke Bomb: a pop, the cloud, then it thins out */
   acidGlob:{src:'art/fx/acid-glob.png',fw:44,fh:40,n:3,ax:40,ay:16,ms:60},/* the Spirit Frog's acid: a glob with a dripping trail... */
   acidSplash:{src:'art/fx/acid-splash.png',fw:56,fh:40,n:13,ax:37,ay:20,ms:60},/* ...that splashes and drips off the target */
-  laserBeam:{src:'art/fx/laser-beam.png',fw:96,fh:96,n:25,ax:20,ay:48,ms:40,hit:6}/* the Crystal Heart's Eye Beam (MrGoldVN's Pixel Beam VFX): charges, fires to the right, fades; stretched to reach */
+  laserBeam:{src:'art/fx/laser-beam.png',fw:96,fh:96,n:25,ax:20,ay:48,ms:40,hit:6},/* the Crystal Heart's Eye Beam (MrGoldVN's Pixel Beam VFX): charges, fires to the right, fades; stretched to reach */
   clawSlash:{src:'art/fx/claw-slash.png',fw:64,fh:64,n:13,ax:32,ay:32,ms:40},/* clawed monsters (CLAW_CLS): a white claw swipe on the target */
-  leafGuard:{src:'art/fx/leaf-guard.png',fw:64,fh:64,n:15,ax:32,ay:58,ms:55}/* the Treant's Bark Skin: green leaves grow up round it */
-  poisonBurst:{src:'art/fx/poison-burst.png',fw:64,fh:64,n:12,ax:32,ay:56,ms:55,hit:3},/* green burst: Grasping Roots, and anyone being Poisoned */
+  leafGuard:{src:'art/fx/leaf-guard.png',fw:64,fh:64,n:15,ax:32,ay:58,ms:55},/* the Treant's Bark Skin: green leaves grow up round it */
+  poisonBurst:{src:'art/fx/poison-burst.png',fw:64,fh:64,n:12,ax:32,ay:56,ms:55,hit:3},/* green burst: anyone being Poisoned */
   slimeBurst:{src:'art/fx/slime-burst.png',fw:64,fh:64,n:12,ax:32,ay:32,ms:50,hit:2},/* the Swamp Ooze's Gunk Shot: brown slime splats on the target */
   lightningBolt:{src:'art/fx/lightning-bolt.png',fw:64,fh:64,n:14,ax:32,ay:0,ms:45,hit:2}/* Drecken's Lightning Bolt: a bolt from his hand to the target (drawn top to bottom, stretched to fit) */
 };
@@ -228,18 +226,15 @@ const TILE_FX={
   breath:(tiles,u)=>{const ps=tiles.map(([x,y])=>{const p=tileTop(x,y,vhOf(x,y));return[p.x,p.y+TH/2]}),[ex,ey]=ps.reduce((a,p)=>[a[0]+p[0]/ps.length,a[1]+p[1]/ps.length],[0,0]),
       b=uBox(u),toL=ex<b.l+b.w/2,sx=b.l+b.w/2+(toL?-10:10),sy=b.t+b.h*.45,L=Math.max(...ps.map(([x,y])=>Math.hypot(x-sx,y-sy)))+20;
     return fxPlay(FX.frostBreath,sx,sy,{rot:Math.atan2(ey-sy,ex-sx)*180/Math.PI,k:1.5,sx:L/(92*1.5)})},
-  /* the Frost Worm's Ice Spray: a frost burst on each tile, rolling out from the worm, turned to face the way it sprays */
-  frostSpray:(tiles,u)=>{const o=scrC(u.x,u.y,u.sz);return Promise.all(tiles.map(([x,y])=>[x,y,Math.abs(x-u.x)+Math.abs(y-u.y)]).map(([x,y,d])=>sleep(D((d-1)*90)).then(()=>{const p=tileTop(x,y,vhOf(x,y));return fxPlay(FX.frostSpray,p.x,p.y+TH/2-6,{k:1.3,sx:p.x<o.x?-1:1})})))},
-  /* the Swamp Ooze's Gunk Shot: a lump of mud (the acid glob, tinted brown) flies to the target and splats */
+  /* the Swamp Ooze's Gunk Shot: a lump of mud (the acid glob, tinted brown) flies to the target and splats (the brown slime burst) */
   gunk:async(tiles,u)=>{const[x,y]=tiles[0]||[u.x,u.y],o=unitAt(x,y)||{x,y,sz:1},b=uBox(u),[ex,ey]=fxMid(o);FX_TINT='sepia(1) saturate(1.6) hue-rotate(-15deg) brightness(.62)';
-    try{await fxFly(FX.acidGlob,b.l+b.w/2,b.t+b.h*.5,ex,ey,1.3);fxPlay(FX.acidSplash,ex,ey,{k:1.4})}finally{setTimeout(()=>FX_TINT='',D(400))}},
+    try{await fxFly(FX.acidGlob,b.l+b.w/2,b.t+b.h*.5,ex,ey,1.3)}finally{FX_TINT=''}fxPlay(FX.slimeBurst,ex,ey,{k:1.3})},
   leafGuard:(tiles,u)=>{const b=uBox(u);return fxPlay(FX.leafGuard,b.l+b.w/2,b.t-4,{k:.7})},/* Bark Skin: a small bloom opens over the Treant's head */
   tendrils:tiles=>Promise.all(tiles.map(([x,y])=>{const p=tileTop(x,y,vhOf(x,y));return fxPlay(FX.tendrils,p.x,p.y+TH/2+4,{k:1.4})})),
   /* Lightning Bolt: from the caster's hand to the target, the strip turned to point at it and stretched to reach */
   bolt:(tiles,u)=>{const[x,y]=tiles[0]||[u.x,u.y],o=unitAt(x,y)||{x,y,sz:1},f=FX.lightningBolt,[sx,sy]=fxFrom(u,o),[ex,ey]=fxMid(o),L=Math.hypot(ex-sx,ey-sy),
       rot=Math.atan2(ey-sy,ex-sx)*180/Math.PI-90,d=fxEl(f,sx,sy);d.style.transform=`translate(${sx-f.ax}px,${sy-f.ay}px) rotate(${rot}deg) scale(1.4,${L/f.fh})`;sfx('thunder');
     let i=0;fxFrame(d,f,0);return new Promise(res=>{const t=setInterval(()=>{i++;if(i>=f.n){clearInterval(t);d.remove();res();return}fxFrame(d,f,i);if(i===f.hit)res()},D(f.ms))})},
-  roots:tiles=>Promise.all(tiles.map(([x,y])=>{const p=tileTop(x,y,vhOf(x,y));return fxPlay(FX.poisonBurst,p.x,p.y+TH/2+2,{k:1.3})})),/* Grasping Roots: the green burst on the target's tile */
   leaves:tiles=>Promise.all(tiles.map(([x,y])=>{const p=tileTop(x,y,vhOf(x,y));return fxPlay(FX.vineLeaves,p.x,p.y+TH/2-6,{k:1.4})})),
   spike:tiles=>Promise.all(tiles.map(([x,y])=>{const p=tileTop(x,y,vhOf(x,y));return fxPlay(FX.earthSpike,p.x,p.y+TH/2+2,{k:.75})})),
   smoke:(tiles,u)=>{const[x,y]=fxMid(u);return fxPlay(FX.smoke,x,y+8,{k:2.6})},
@@ -248,11 +243,9 @@ const TILE_FX={
 function arcFx(A,B){const[sx,sy]=fxMid(A),[ex,ey]=fxMid(B),L=Math.hypot(ex-sx,ey-sy);return fxPlay(FX.chainArc,sx,sy,{rot:Math.atan2(ey-sy,ex-sx)*180/Math.PI,sx:Math.max(.4,L/165)})}
 /* a golem's slam lands on the target's tile */
 function slamFx(Y){const b=uBox(Y);return fxPlay(FX.earthSlam,b.l+b.w/2,b.t+b.h-8,{k:1.2})}
-/* Boulder Toss (golems, the Pyrite Colossus): wind up, lob a spinning rock on a high arc, crash on the target */
+/* Boulder Toss (golems, the Pyrite Colossus): wind up, throw, then the crash and dust on the target (the flying rock is gone) */
 async function boulderFx(X,Y){mapPose(X,'windup',Y);await sleep(D(220));mapPose(X,'swing',Y);
-  const b=uBox(X),[ex,ey]=fxMid(Y),sx=b.l+b.w/2,sy=b.t+b.h*.25,f=FX.boulder,d=fxEl(f,sx,sy,1.6),N=14,arc=40+Math.hypot(ex-sx,ey-sy)*.35,pts=[];
-  for(let i=0;i<=N;i++){const t=i/N;pts.push({transform:`translate(${sx+(ex-sx)*t-f.ax}px,${sy+(ey-sy)*t-arc*4*t*(1-t)-f.ay}px) rotate(${t*540}deg) scale(1.6)`})}
-  await d.animate(pts,{duration:D(520),easing:'linear'}).finished;d.remove();shake();await fxPlay(FX.boulderImpact,ex,ey+8,{k:1.3});setTimeout(()=>mapPose(X,'idle'),D(200))}
+  const[ex,ey]=fxMid(Y);await sleep(D(300));shake();await fxPlay(FX.boulderImpact,ex,ey+8,{k:1.3});setTimeout(()=>mapPose(X,'idle'),D(200))}
 function healFx(t){const b=uBox(t);fxPlay(FX.heal,b.l+b.w/2,b.t+b.h-4)}
 /* a ring bursts on the target: element colour for sigils, white for crits */
 function burst(Y,col){const b=uBox(Y),r=document.createElement('div');r.className='fx-m';r.style.left=b.l+b.w/2+'px';r.style.top=b.t+b.h*.55+'px';r.style.color=col;boardEl.appendChild(r);
