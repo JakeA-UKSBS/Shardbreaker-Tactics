@@ -1178,20 +1178,20 @@
   color: #6fdc78;
 } /* a healing item's name (Found: Salve) */
 
-/* Ithren's "Gemrot": iridescent letters that shimmer and bob */
+/* Ithren's "Gemrot": red letters that slowly shimmer and bob */
 .gemrot {
   font-weight: 700;
   white-space: nowrap;
 }
 .gemrot span {
   display: inline-block;
-  background: linear-gradient(90deg, #ff7ad9, #a78bff, #6fd8ff, #7dffb0, #ffe27a, #ff7ad9);
+  background: linear-gradient(90deg, #b3121b, #ff4a4a, #e0262e, #ff8080, #b3121b);
   background-size: 600% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: gemrot-shine 3s linear infinite, gemrot-bob 1.6s ease-in-out infinite;
-  animation-delay: calc(var(--i) * -0.25s), calc(var(--i) * 0.12s);
+  animation: gemrot-shine 7s linear infinite, gemrot-bob 2.8s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.5s), calc(var(--i) * 0.2s);
 }
 @keyframes gemrot-shine {
   to {
