@@ -16,6 +16,8 @@ IT.slam={n:'Slam',t:'heavy',kind:'claw',mt:7,hit:75,crit:0,r:[1,1],uses:99,key:'
 IT.bite={n:'Bite',t:'heavy',kind:'claw',mt:9,hit:75,crit:10,r:[1,1],uses:99,key:'bite'};
 IT.antlers={n:'Antlers',t:'pole',kind:'claw',mt:6,hit:85,crit:5,r:[1,1],uses:99,key:'antlers'};
 IT.mallet={n:'Mallet',t:'heavy',kind:'claw',mt:6,hit:85,crit:0,r:[1,1],uses:99,key:'mallet'};
+IT.armClaws={n:'Claws',t:'heavy',kind:'claw',mt:6,hit:80,crit:0,r:[1,1],uses:99,key:'fangs'};
+IT.pincers={n:'Pincers',t:'blade',kind:'claw',mt:5,hit:90,crit:5,r:[1,1],uses:99,key:'fangs'};
 IT.hooves={n:'Hooves',t:'blade',kind:'claw',mt:5,hit:90,crit:0,r:[1,1],uses:99,key:'hooves'};
 /* the Crystal Heart's attacks: Shatter (crystals grow on the target and shatter) at range, Crystal Spikes on anyone standing next to it */
 IT.shatter={n:'Shatter',t:'art',kind:'talisman',el:'crystal',mt:6,hit:85,crit:0,r:[2,6],uses:99,mag:true,key:'shatter'};

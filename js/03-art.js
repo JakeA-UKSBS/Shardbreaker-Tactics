@@ -78,6 +78,9 @@ const MON_SHEET={HellHound:{n:6,fw:120,fh:64,x0:20,w:100,disp:64,left:true,windu
   PyriteColossus:{n:6,fw:150,fh:150,x0:0,w:150,cx:92,cxMap:1,left:true,windup:[1],swing:2,follow:[5],abil:{stalagmite:[3,4,5]},introSlam:[3,4]},/* idle, wind-up, punch, arms raised, slam, recover */
   /* Rhi's Crystal Heart: idle, then smash (it bursts apart when a health bar breaks) */
   CrystalHeart:{n:2,fw:166,fh:166,x0:0,w:166,swing:0,smash:1},
+  /* Rhi's desert beasts: idle frames, then the armadillo's roll / the scorpion's tail strike */
+  Armadillo:{n:10,fw:74,fh:64,x0:0,w:74,left:true,idle2:1,windup:[5,6],swing:7,follow:[8,9],abil:{roll:[5,6,7,8,9],curlUp:[5,5]}},
+  Scorpion:{n:6,fw:64,fh:64,x0:0,w:64,left:true,idle2:3,windup:[1,2],swing:4,follow:[5],abil:{venomSting:[1,2,4,5]}},
   AmethystTurtle:{n:4,fw:128,fh:128,x0:0,w:128,left:true,swing:1,abil:{hunkerDown:[2,3]},st:{shell:3}},
   MagmaDragon:{n:3,fw:175,fh:168,x0:0,w:175,cx:68,left:true,windup:[1],swing:2,roar:1,fireball:[8,42],abil:{searingBreath:[1,2,2]}}};/* frames: idle, roar (mouth open), rearing */
 const BLANK='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';

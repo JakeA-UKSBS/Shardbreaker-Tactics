@@ -14,7 +14,6 @@ const STATUS={
   root:{n:'Root',tick:'end',bad:1,d:'Can’t move, but can still act.'},
   stun:{n:'Stun',tick:'end',bad:1,d:'Skips its next turn.'},
   blind:{n:'Blind',tick:'end',bad:1,d:'−20 Hit.'},
-  sandEyes:{n:'Sand in Eyes',tick:'end',bad:1,d:'−10 Hit.'},
   weak:{n:'Weak',tick:'end',bad:1,d:'Deals 30% less damage.'},
   sunder:{n:'Sundered',tick:'end',bad:1,d:'−3 Def.'},
   challenged:{n:'Challenged',tick:'end',bad:1,d:'Must attack whoever challenged it, if it can reach them.'},
@@ -224,8 +223,6 @@ Object.assign(ABIL,{
   deathRoll:{n:'Death Roll',snd:'water',fx:krondisRollFx,cd:3,side:'foe',r:[1,1],dmg:.7,hits:3,d:'Grabs and rolls: three hits of 0.7× damage.'},
   boulderToss:{n:'Boulder Toss',fx:boulderFx,snd:'earth',cd:3,side:'foe',r:[2,4],dmg:1,d:'Hurls a boulder at a target 2–4 tiles away: 1.0× damage.'},
   stalagmite:{n:'Stalagmite',tfx:'spike',cd:3,side:'foe',r:[1,3],dmg:1,flat:5,st:['chill',1],d:'Pyrite bursts up under a target up to 3 away: 5 damage (ignores Def), and the target is Slowed.'},
-  sandStream:{n:'Sand Stream',cd:3,side:'foe',r:[1,3],st:['sandEyes',2],d:'Sand in the eyes of a target up to 3 away: −10 Hit for 2 turns.'},
-  sandBurn:{n:'Sand Burn',cd:3,side:'foe',r:[1,2],dmg:.6,st:['burn',2],d:'Scalding sand from up to 2 away: 0.6× damage and Burn.'},
   groundSlam:{n:'Ground Slam',cd:3,side:'self',shape:'burst1',dmg:.7,d:'0.7× damage to every enemy around it.'},
   charge:{n:'Charge',cd:3,side:'foe',r:[1,2],dmg:1.2,charge:1,d:'Charges a target up to 2 away (one tile further than it can reach): 1.2× damage.'},
   iceSpray:{n:'Ice Spray',tfx:'frostSpray',snd:'ice',cd:3,side:'foe',r:[1,1],shape:'cone',aim:'dir',dmg:.8,st:['chill',1],d:'A cone of ice (4 tiles): 0.8× damage and Slow.'},
@@ -237,13 +234,16 @@ Object.assign(ABIL,{
   corruptedWave:{n:'Corrupted Wave',cd:3,mag:1,el:'dark',side:'foe',r:[1,1],shape:'cone',dmg:.8,st:['chill',2],d:'The ankh pulses out a wave of blight: 0.8× magic damage to the tile in front and the 3 behind it, and those hit are Slowed for 2 turns.'},
   yetiRoar:{n:'Roar',cd:4,sure:1,side:'self',shape:'field',st:['cowed',2],shake:1,d:'A roar that shakes the ground: every enemy on the field is Cowed (−1 Str, Mag, Def and Res) for 2 turns.'},
   amethystBarrage:{n:'Amethyst Barrage',cd:2,mag:1,el:'crystal',side:'foe',r:[2,4],dmg:.5,hits:3,when:u=>hasSt(u,'shell'),d:'Only while hunkered down: fires her amethysts at a target 2–4 away, three hits of 0.5× magic damage.'},
+  roll:{n:'Roll',cd:3,side:'foe',r:[1,3],dmg:1.2,charge:1,d:'Curls into a ball and rolls into a target up to 3 away: 1.2× damage.'},
+  curlUp:{n:'Curl Up',cd:4,side:'self',solo:1,self:[['guard',1]],d:'Curls into its armour: takes 30% less damage until its next turn.'},
+  venomSting:{n:'Venom Sting',cd:3,side:'foe',r:[1,1],dmg:.8,psn:1,d:'Strikes with its tail: 0.8× damage, and the target is Poisoned.'},
   regenerate:{n:'Regenerate',cd:4,side:'self',solo:1,healPct:.3,d:'Heals 30% of its max HP.'}
 });
 const MKITS={
   Lamia:['stoneGaze','constrict'],MudMonster:['gunkShot','mudHeal'],BogLurker:['grip'],
   Wolf:['howl','hamstring'],BlightedTreant:['graspingRoots','barkSkin'],HollowBear:['maul','roar'],
   MagmaSprite:['fireball','flicker'],BoulderGolem:['moltenFist','eruption','boulderToss'],MagmaDragon:['searingBreath','wingGust'],
-  SandWorm:['burrow','sandBlast'],Krondis:['deathRoll','corruptedWave'],PyriteColossus:['stalagmite','boulderToss'],AmethystGolem:['boulderToss','shieldBash'],CaveBat:['leech','screech'],SandstoneGolem:['sandStream','sandBurn','boulderToss'],Yeti:['groundSlam','yetiRoar'],BlightedStag:['charge'],AmethystTurtle:['hunkerDown','amethystBarrage'],GemSentinel:['gemGuard','shieldCharge'],FrostWolf:['frostBite','howl'],FrostWorm:['burrow','iceSpray'],HellHound:['flameBite','howl'],IceGolem:['iceBurst','regenerate']
+  SandWorm:['burrow','sandBlast'],Krondis:['deathRoll','corruptedWave'],PyriteColossus:['stalagmite','boulderToss'],AmethystGolem:['boulderToss','shieldBash'],CaveBat:['leech','screech'],Armadillo:['roll','curlUp'],Scorpion:['venomSting'],Yeti:['groundSlam','yetiRoar'],BlightedStag:['charge'],AmethystTurtle:['hunkerDown','amethystBarrage'],GemSentinel:['gemGuard','shieldCharge'],FrostWolf:['frostBite','howl'],FrostWorm:['burrow','iceSpray'],HellHound:['flameBite','howl'],IceGolem:['iceBurst','regenerate']
 };
 /* the Moves block on an enemy's Details sheet */
 function monSheet(u){const l=u.team==='e'?MKITS[u.cls]:null,P=PASSIVE[pasOf(u)],ph=P?`<div class="skr"><b>${P.n}</b><span class="tag">Passive</span><small>${P.d}</small></div>`:'';if(!l)return P?`<div class="sskill"><div class="skh"><span class="sl">Passive</span></div><div class="skl">${ph}</div></div>`:'';
@@ -275,7 +275,7 @@ function dmgMods(x,y,ctx,dmg,br){
 function stCalc(x,xw,y){
   const phys=!xw.mag,fx=x.hp>=x.maxhp,fy=y.hp>=y.maxhp;
   return{pow:(hasSt(x,'rally')&&phys?2:0)-(hasSt(x,'screech')?2:0)-(hasSt(x,'cowed')?1:0),df:(phys&&hasSt(y,'rally')?2:0)-(phys&&hasSt(y,'sunder')?3:0)+(hasSt(y,'shell')?2:0)+(hasSt(y,'gemGuard')?1:0)-(hasSt(y,'cowed')?1:0)+(phys&&has(y,'plate')?2:0)+(phys&&hasSt(y,'iceShield')?3:0),
-    acc:(hasSt(x,'blind')?-20:0)+(hasSt(x,'sandEyes')?-10:0)+(hasSt(x,'anthem')?10:0)+(state.units.some(o=>o!==x&&o.hp>0&&o.team===x.team&&has(o,'audience')&&man(o,x)<=2)?10:0),avo:(hasSt(y,'smoke')?30:0)+(has(y,'beginnersLuck')&&fy?10:0),crit:(has(x,'beginnersLuck')&&fx?10:0)};
+    acc:(hasSt(x,'blind')?-20:0)+(hasSt(x,'anthem')?10:0)+(state.units.some(o=>o!==x&&o.hp>0&&o.team===x.team&&has(o,'audience')&&man(o,x)<=2)?10:0),avo:(hasSt(y,'smoke')?30:0)+(has(y,'beginnersLuck')&&fy?10:0),crit:(has(x,'beginnersLuck')&&fx?10:0)};
 }
 const eagle=()=>0;/* Eagle Eye (Kili's old +1 bow range) is gone: every bow is 2-3 now */
 /* zone of control: starting next to a hostile unit costs 1 Move (Slippery ignores it). Doesn't stack with Slow: the bigger penalty applies */
