@@ -5,7 +5,7 @@ const isWpn=k=>WTYPES.includes(IT[k].t);
 /* endless: never loses uses. Every weapon with more than 5 uses, and all healing staves; only Heaven's Bolt and Meteor Sigil (5) run out */
 const endless=k=>(isWpn(k)&&IT[k].uses>5)||IT[k].t==='spirit';
 /* Fliers cross sky and rough ground at cost 1, but not walls, masts or crags. */
-function mcost(u,x,y){const t=ter(x,y);if(t.v)return 99;if(u.team==='e'&&state.ice&&state.ice[key(x,y)])return 99;if(CLS[u.cls].phase)return 1;if(t.k==='lava'&&CLS[u.cls].lava)return 1;if(CLS[u.cls].fly)return['wall','crackwall','ruin','cliff','cavewall'].includes(t.k)?99:1;if(CLS[u.cls].mnt&&(t.k==='forest'||t.k==='hill'))return t.c+1;return t.c}
+function mcost(u,x,y){const t=ter(x,y);if(t.v)return 99;if(t.k==='water'&&pasOf(u)==='amphibian')return 1;/* the frog swims */if(u.team==='e'&&state.ice&&state.ice[key(x,y)])return 99;if(CLS[u.cls].phase)return 1;if(t.k==='lava'&&CLS[u.cls].lava)return 1;if(CLS[u.cls].fly)return['wall','crackwall','ruin','cliff','cavewall'].includes(t.k)?99:1;if(CLS[u.cls].mnt&&(t.k==='forest'||t.k==='hill'))return t.c+1;return t.c}
 /* Teams: p = player, e = enemy, g = green 'other' units on your side (the villager in a Defence fight), o = objects (Cracked Walls):
    both sides can attack an object, and it never acts. */
 const hostile=(a,b)=>a.wall||b.wall?!(a.wall&&b.wall):(a.team==='e')!==(b.team==='e');

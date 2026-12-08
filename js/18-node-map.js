@@ -659,7 +659,7 @@ async function restNode() {
     });
   };
   const trainText = `Everyone is rested. Choose one unit to train: they gain ${train} EXP.`,
-    trainOpts = run.roster.map((u, i) => [`t${i}`, u.name, `${CLS[u.cls].n} · Lv ${u.lv}`]);
+    trainOpts = run.roster.map((u, i) => [`t${i}`, u.name, `${CLS[u.cls].n} · Lv ${u.lv} · ${u.exp || 0}/100 EXP`]);
   fitReset(campEl);
   campEl.querySelector(".tv-box").innerHTML = box(trainText, trainOpts);
   campEl.hidden = false;

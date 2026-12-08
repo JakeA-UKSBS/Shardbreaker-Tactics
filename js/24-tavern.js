@@ -54,7 +54,7 @@ async function tavernNode(){
     const fit=(txt,l)=>{t.innerHTML=txt;o.innerHTML=l.map(([a,b])=>`<button type="button" class="tv-o">${a}${b?`<span>${b}</span>`:''}</button>`).join('');mx=Math.max(mx,bx.offsetHeight)};
     fit('“Here’s what I’m pouring tonight.”',[...Object.values(DRINKS).map(x=>[`<img class="tv-ic" src="${mugArt()}" alt="">${x.n} · 00g`,x.d+' (sold out)']),['Back','']]);
     fit('“Kitchen’s open. It all lasts a few fights, for the whole table.”',[...Object.entries(MEALS).filter(([,x])=>!x.fruit).map(([k,x])=>[`<img class="tv-ic" src="${mealArt(k)}" alt="">${x.n} · 00g`,`${x.d} for ${x.f} fights (already eaten)`]),['Back','']]);
-    fit('“They’ll follow you for the right price.” Your squad is full, so someone would have to stay behind.',[...hires.map(u=>[`<img class="tv-spr" src="${uSpr(u)}" alt="">${u.name} · 000g`,`${CLS[u.cls].n} · Lv ${u.lv} · HP ${u.maxhp} Str ${u.str} Mag ${u.mag} Spd ${u.spd} Def ${u.def}`]),['Back','']]);
+    fit('“They’ll follow you for the right price.” Your squad is full, so someone would have to stay behind.',[...hires.map(u=>[`<img class="tv-spr" src="${uSpr(u)}" alt="">${u.name} · 000g`,`${CLS[u.cls].n} · Lv ${u.lv} · HP ${u.maxhp} ${usesMag(u)?'Mag '+u.mag:'Str '+u.str} Spd ${u.spd} Def ${u.def}`]),['Back','']]);
     bx.style.minHeight=mx+'px'}
   tip('tavern','The tavern','Spend the gold you earn from fights: one drink, one meal and one hire per visit. Food lasts a few fights; drink boosts are permanent.');
   let text=pick(GREET);
@@ -78,7 +78,7 @@ async function tavernNode(){
     if(m==='hire'){
       if(!hires.length){text='“That’s everyone who wanted work tonight.”';continue}
       const full=run.roster.length>=TEAM_CAP;
-      const h=await tavShow(`“They’ll follow you for the right price.”${full?` Your squad is full (${TEAM_CAP}), so someone would have to stay behind.`:''}`,[...hires.map((u,i)=>['h'+i,`<img class="tv-spr" src="${uSpr(u)}" alt="">${u.name} · ${price(u)}g`,`${CLS[u.cls].n} · Lv ${u.lv} · HP ${u.maxhp} Str ${u.str} Mag ${u.mag} Spd ${u.spd} Def ${u.def}`,gold()<price(u)]),['back','Back','']]);
+      const h=await tavShow(`“They’ll follow you for the right price.”${full?` Your squad is full (${TEAM_CAP}), so someone would have to stay behind.`:''}`,[...hires.map((u,i)=>['h'+i,`<img class="tv-spr" src="${uSpr(u)}" alt="">${u.name} · ${price(u)}g`,`${CLS[u.cls].n} · Lv ${u.lv} · HP ${u.maxhp} ${usesMag(u)?'Mag '+u.mag:'Str '+u.str} Spd ${u.spd} Def ${u.def}`,gold()<price(u)]),['back','Back','']]);
       if(h==='back')continue;const nu=hires[+h.slice(1)];
       if(full){tavEl.hidden=true;const d=await modal(`<h2>Who stays behind?</h2><p>${nu.name} takes their place.</p><div class="draft">${run.roster.map((u,i)=>`<button type="button" class="dcard" data-m="d${i}">${unitCard(u)}</button>`).join('')}</div><div class="mbtns"><button type="button" data-m="skip">Keep my squad</button></div>`);tavEl.hidden=false;
         if(d==='skip')continue;run.roster.splice(+d.slice(1),1)}

@@ -209,7 +209,7 @@ Object.assign(ABIL,{
   howl:{n:'Howl',cd:4,side:'self',shape:'burst2',give:['rally',2],others:1,d:'Allies within 2 tiles are Rallied (+2 Str, +2 Def) for 2 turns.'},
   hamstring:{n:'Hamstring',cd:3,side:'foe',r:[1,1],dmg:.8,st:['chill',1],d:'0.8× damage, and the target is Slowed.'},
   frostBite:{n:'Frost Bite',cd:3,side:'foe',r:[1,1],dmg:1,st:['chill',1],d:'1.0× damage, and the target is Slowed.'},
-  acidSpit:{n:'Acid Spit',cd:3,side:'foe',r:[1,3],dmg:1,psn:1,d:'Spits acid up to 3 tiles: 1.0× damage and Poison.'},
+  acidSpit:{n:'Acid Spit',cd:3,side:'foe',r:[1,3],dmg:1,psn:1,fx:async(u,t)=>{mapPose(u,'swing',t);await acidSpew(u,t)}/* the frog's glob of acid */,d:'Spits acid up to 3 tiles: 1.0× damage and Poison.'},
   graspingRoots:{n:'Grasping Roots',tfx:'leaves',cd:3,mag:1,el:'earth',side:'foe',r:[1,3],dmg:.7,st:['root',1],d:'Blighted roots burst from the ground up to 3 away: 0.7× magic damage, and the target is Rooted.'},
   barkSkin:{n:'Bark Skin',tfx:'leafGuard',cd:4,side:'self',solo:1,self:[['guard',1]],d:'Guard (30% less damage) until its next turn.'},
   maul:{n:'Maul',cd:3,side:'foe',r:[1,1],dmg:1.5,st:['sunder',2],d:'1.5× damage, and the target is Sundered (−3 Def) for 2 turns.'},
@@ -221,7 +221,7 @@ Object.assign(ABIL,{
   eruption:{n:'Eruption',cd:4,side:'self',shape:'burst1',dmg:.8,d:'0.8× damage to every enemy around it.'},
   searingBreath:{n:'Searing Breath',cd:3,mag:1,el:'fire',side:'foe',r:[1,1],shape:'cone',aim:'dir',dmg:1,st:['burn',2],d:'A cone of fire (4 tiles): 1.0× magic damage and Burn.'},
   wingGust:{n:'Wing Gust',snd:'wind',cd:4,side:'self',shape:'burst2',dmg:.5,push:1,d:'0.5× damage and push 1 to every enemy within 2 tiles.'},
-  burrow:{n:'Burrow',cd:3,side:'tile',r:[1,4],shape:'area',dmg:1,d:'Tunnels to an empty tile up to 4 away and bursts out: 1.0× damage to every enemy around it.'},
+  burrow:{n:'Burrow',cd:3,side:'tile',r:[1,4],shape:'area',dmg:.9,d:'Tunnels to an empty tile up to 4 away and bursts out: 0.9× damage to every enemy around it.'},
   sandBlast:{n:'Sand Blast',cd:3,side:'foe',r:[1,1],shape:'cone',aim:'dir',dmg:.8,st:['blind',2],d:'A cone of sand (4 tiles): 0.8× damage and Blind.'},
   iceBurst:{n:'Ice Burst',cd:4,mag:1,side:'self',shape:'burst1',dmg:1,el:'ice',d:'Bursts apart into ice spikes: 1.0× magic ice damage to every enemy around it.'},
   deathRoll:{n:'Death Roll',snd:'water',fx:krondisRollFx,cd:3,side:'foe',r:[1,1],dmg:.7,hits:3,d:'Grabs and rolls: three hits of 0.7× damage.'},
@@ -238,7 +238,7 @@ Object.assign(ABIL,{
   corruptedWave:{n:'Corrupted Wave',cd:3,mag:1,el:'dark',side:'foe',r:[1,1],shape:'cone',dmg:.8,st:['chill',2],d:'The ankh pulses out a wave of blight: 0.8× magic damage to the tile in front and the 3 behind it, and those hit are Slowed for 2 turns.'},
   yetiRoar:{n:'Roar',cd:4,sure:1,side:'self',shape:'field',st:['cowed',2],shake:1,d:'A roar that shakes the ground: every enemy on the field is Cowed (−1 Str, Mag, Def and Res) for 2 turns.'},
   amethystBarrage:{n:'Amethyst Barrage',cd:2,mag:1,el:'crystal',side:'foe',r:[2,4],dmg:.5,hits:3,when:u=>hasSt(u,'shell'),d:'Only while hunkered down: fires her amethysts at a target 2–4 away, three hits of 0.5× magic damage.'},
-  roll:{n:'Roll',cd:3,side:'foe',r:[1,3],dmg:1.2,charge:1,d:'Curls into a ball and rolls into a target up to 3 away: 1.2× damage.'},
+  roll:{n:'Roll',cd:3,side:'foe',r:[1,3],dmg:1,charge:1,d:'Curls into a ball and rolls into a target up to 3 away: 1.0× damage.'},
   curlUp:{n:'Curl Up',cd:4,side:'self',solo:1,self:[['guard',1]],d:'Curls into its armour: takes 30% less damage until its next turn.'},
   venomSting:{n:'Venom Sting',cd:3,side:'foe',r:[1,1],dmg:.8,psn:1,d:'Strikes with its tail: 0.8× damage, and the target is Poisoned.'},
   bound:{n:'Bound',cd:4,side:'tile',r:[1,3],bound:1,d:'Leaps up or down a ledge 2–3 high to a tile up to 3 away, at no Move cost.'},
@@ -251,7 +251,7 @@ const MKITS={
   Lamia:['stoneGaze','constrict'],MudMonster:['gunkShot','mudHeal'],BogLurker:['grip'],
   Wolf:['howl','hamstring'],BlightedTreant:['graspingRoots','barkSkin'],HollowBear:['maul','roar'],
   MagmaSprite:['fireball','flicker'],BoulderGolem:['moltenFist','eruption','boulderToss'],MagmaDragon:['searingBreath','wingGust'],
-  SandWorm:['burrow','sandBlast'],Krondis:['deathRoll','corruptedWave'],PyriteColossus:['stalagmite','boulderToss'],AmethystGolem:['boulderToss','shieldBash'],CaveBat:['leech','screech'],Armadillo:['roll','curlUp'],Scorpion:['venomSting'],SpiritFrog:['acidPool'],Yeti:['groundSlam','yetiRoar'],BlightedStag:['charge','bound'],AmethystTurtle:['hunkerDown','amethystBarrage'],GemSentinel:['gemGuard','shieldCharge'],FrostWolf:['frostBite','howl'],FrostWorm:['burrow','iceSpray'],HellHound:['flameBite','howl'],IceGolem:['iceBurst','regenerate']
+  SandWorm:['burrow','sandBlast'],Krondis:['deathRoll','corruptedWave'],PyriteColossus:['stalagmite','boulderToss'],AmethystGolem:['boulderToss','shieldBash'],CaveBat:['leech','screech'],Armadillo:['roll','curlUp'],Scorpion:['venomSting'],SpiritFrog:['acidSpit','acidPool'],Yeti:['groundSlam','yetiRoar'],BlightedStag:['charge','bound'],AmethystTurtle:['hunkerDown','amethystBarrage'],GemSentinel:['gemGuard','shieldCharge'],FrostWolf:['frostBite','howl'],FrostWorm:['burrow','iceSpray'],HellHound:['flameBite','howl'],IceGolem:['iceBurst','regenerate']
 };
 /* the Moves block on an enemy's Details sheet */
 function monSheet(u){const l=u.team==='e'?MKITS[u.cls]:null,P=PASSIVE[pasOf(u)],ph=P?`<div class="skr"><b>${P.n}</b><span class="tag">Passive</span><small>${P.d}</small></div>`:'';if(!l)return P?`<div class="sskill"><div class="skh"><span class="sl">Passive</span></div><div class="skl">${ph}</div></div>`:'';
@@ -333,11 +333,11 @@ function aimTiles(u,id){
   for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const d=Math.abs(x-u.x)+Math.abs(y-u.y);if(d<r0||d>r1)continue;
     if(a.charge&&d>1){const t=unitAt(x,y);if(!t||!chargeLand(u,t))continue}/* a Charge needs a way through to its target */
     if(a.rescue){const o=unitAt(x,y);if(o&&o!==u&&o.hp>0&&!hostile(o,u)&&!o.wall&&rescueTiles(u,o).size)s.add(key(x,y));continue}/* Rescue: an ally with somewhere next to her to go */
-    if(a.aim==='dir'){if(d===1&&abHits(u,id,x,y).foes.length)s.add(key(x,y));continue}
+    if(a.aim==='dir'){if(d===1&&(abHits(u,id,x,y).foes.length||freezes(u,id,x,y)))s.add(key(x,y));continue}
     if(a.acid){if(ter(x,y).c<99)s.add(key(x,y));continue}/* an acid pool can land under anyone */
     if(a.bound){const dh=Math.abs(hOf(x,y)-hOf(u.x,u.y));if(!unitAt(x,y)&&mcost(u,x,y)<99&&dh>=2&&dh<=3)s.add(key(x,y));continue}/* Bound: only onto or off a 2–3 ledge */
     if(a.side==='tile'){const o=unitAt(x,y);if(!o&&mcost(u,x,y)<99&&!(a.wall&&shapeTiles(u,id,x,y).some(([wx,wy])=>{const e=unitAt(wx,wy);return e&&e.hp>0&&hostile(e,u)})))s.add(key(x,y));continue}/* an ice wall can't go where an enemy stands */
-    if(a.aim==='any'){const h=abHits(u,id,x,y);if((a.side==='ally'?h.allies:h.foes).length)s.add(key(x,y));continue}
+    if(a.aim==='any'){const h=abHits(u,id,x,y);if((a.side==='ally'?h.allies:h.foes).length||freezes(u,id,x,y))s.add(key(x,y));continue}
     const o=unitAt(x,y);if(o&&o.hp>0&&(a.side==='foe'?hostile(o,u):!hostile(o,u)&&(o!==u||r0===0)&&(!a.encore||o.acted)&&(!a.summonOnly||o.summon)))s.add(key(x,y))}
   return s;
 }
@@ -447,6 +447,8 @@ function tumbleSet(u){const s=new Set([key(u.x,u.y)]);for(let dy=-2;dy<=2;dy++)f
 /* a battle starts: full MP, no cooldowns or statuses */
 function abReset(us){for(const u of us){u.mp=mpMax(u);u.cd={};u.st={};delete u.lastEl}}
 /* your phase starts: MP back, cooldowns tick, your buffs fade, burns hurt, stunned units sit out */
+/* an ice area move aimed here would freeze some water (so it can be aimed at water with no enemy in it) */
+const freezes=(u,id,x,y)=>{const a=ABIL[id];return!!(a.shape&&(a.el==='ice'||/ice|frost/i.test(id))&&shapeTiles(u,id,x,y).some(([wx,wy])=>TER[MAP[wy][wx]].k==='water'&&!(state.frz&&state.frz[key(wx,wy)])))};
 function freezeWater(ts){let n=0;for(const[x,y]of ts)if(TER[MAP[y][x]].k==='water'){(state.frz=state.frz||{})[key(x,y)]=3;n++}return n}
 function abPlayerStart(){if(state.frz)for(const k in state.frz){const[x,y]=k.split(',').map(Number);if(--state.frz[k]<=0){if(unitAt(x,y))state.frz[k]=1;/* stays frozen while someone stands on it */else delete state.frz[k]}}
 if(state.ice)for(const k in state.ice)if(--state.ice[k]<=0)delete state.ice[k];if(state.fire)for(const k in state.fire)if(--state.fire[k]<=0)delete state.fire[k];if(state.acid)for(const k in state.acid)if(--state.acid[k].t<=0)delete state.acid[k];for(const u of state.units)if(u.team==='p'){if(mpMax(u))u.mp=Math.min(mpMax(u),(u.mp||0)+MP_REGEN);for(const k in u.cd||{})if(u.cd[k]>0)u.cd[k]--}
