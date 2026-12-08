@@ -20,7 +20,7 @@ function flash(u){const el=uEls[u.id];if(!el)return;el.classList.add('flash');se
    Cast members have a PNG per frame; monsters only have idle and strike. */
 /* CAST_PAD: cast attack frames with room on the left too (Jun's sword sweeps out behind him): the body sits that many px further in */
 const CAST_PAD={jun:8};
-function mapPose(u,name,t,wk){const el=uEls[u.id];if(!el)return;if(u._casting&&u.cast&&name!=='idle'&&castPng(u,'cast'))name=name==='windup'||name==='critup'?'castup':'cast';/* using an ability: the two-handed casting frames */
+function mapPose(u,name,t,wk){const el=uEls[u.id];if(!el)return;if(ALT_SWING.get(u)&&/^(windup|swing|follow)$/.test(name)&&castPng(u,name+'2'))name+='2';if(u._casting&&u.cast&&name!=='idle'&&castPng(u,'cast'))name=name==='windup'||name==='critup'?'castup':'cast';/* using an ability: the two-handed casting frames */
   /* bosses (2+ tiles): just swap between the idle and strike frames, refitted to their box */
   if(u.sz>1&&!(!u.cast&&MON_SHEET[u.cls])){if(name!=='idle'&&name!=='swing'&&name!=='follow')return;const img=el.firstChild,src=sprite(u,name==='idle'?'idle':'strike',mapWk(u));if(img.dataset.s===src)return;
     img.src=src;img.dataset.s=src;img.classList.toggle('artl',artLeft(src));if(u.sz===2||src.startsWith('data:'))fillBox(img,src,u.team==='e');return}/* keeps the current fit until the new frame's is measured, so it doesn't jump the first time */const img=el.firstChild;wk=wk||mapWk(u);let src;
@@ -44,7 +44,9 @@ function mapPose(u,name,t,wk){const el=uEls[u.id];if(!el)return;if(u._casting&&u
 /* monsters whose melee hits show the claw swipe (FX.clawSlash) */
 const CLAW_CLS=new Set(['Armadillo','Scorpion','HollowBear','Yeti']);
 const SLOW_SWING=new Set(['vaar','morrigan','rook','jun']);
-async function swingAt(X,Y,w,crit,ranged){const wk=w&&w.key;
+/* cast members with a second set of attack frames (windup2/swing2/follow2: the Raptor's other khopesh) alternate sets strike by strike; a crit uses the second set (its critup is the raised second blade) */
+const ALT_SWING=new WeakMap();
+async function swingAt(X,Y,w,crit,ranged){const wk=w&&w.key;if(X.cast&&castPng(X,'swing2'))ALT_SWING.set(X,crit?true:!ALT_SWING.get(X));
   /* cast members with hand-drawn attack frames hold each frame a little longer than the code-drawn rig, so the swing reads.
      (Every cast member has PNGs, most exported from the rig, so this is a list rather than a check for a PNG.) */
   const k=SLOW_SWING.has(X.cast)?1.4:1;
