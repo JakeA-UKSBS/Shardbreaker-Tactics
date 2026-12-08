@@ -276,6 +276,7 @@ function shrinkPool(map){const ls=[];map.forEach((r,y)=>[...r].forEach((c,x)=>{i
 function magmaTurn(){if(!BATTLE.rising)return;const t=state.turn;
   if(t>MAGMA_TURNS){shake();sfx('earth');toast('The volcano erupts! Everyone takes '+ERUPT_DMG+' damage');
     for(const u of state.units)if(u.hp>0&&!u.wall){const d=Math.min(u.hp,ERUPT_DMG);u.hp-=d;pop(u,'-'+d,'crit')}
+    for(const u of state.units)haloSave(u);
     for(const u of state.units)if(u.hp<=0&&u.team==='p'&&R('phoenix')&&!run.phx){u.hp=Math.min(10,u.maxhp);run.phx=1;pop(u,'Phoenix!','heal')}
     state.units=state.units.filter(u=>u.hp>0);render();return}
   if(t<2)return;const L=t-1,add=[];
