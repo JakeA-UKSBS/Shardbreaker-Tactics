@@ -96,7 +96,7 @@ const ABIL={
   frostWall:{n:'Frost Wall',mp:8,el:'ice',side:'tile',wall:2,r:[1,4],shape:'wall',d:'Three tiles in a row, up to 4 away, freeze into ice walls for 2 enemy turns. Enemies can’t move through them; allies can. It can’t be put where an enemy stands.'},
   blizzard:{n:'Blizzard',tfx:'ice',mp:10,mag:1,el:'ice',side:'foe',r:[1,4],shape:'area',aim:'any',dmg:.7,st:['chill',1],d:'A 3×3 storm of ice up to 4 away: 0.7× magic damage and Slow to every enemy in it.'},
   /* Drecken (Elemental Mage) */
-  spark:{n:'Spark',mp:4,mag:1,el:'lightning',side:'foe',r:[1,3],dmg:1,st:['stun',1,.15],d:'1.0× magic damage up to 3 away, 15% chance to Stun.'},
+  spark:{n:'Lightning Bolt',tfx:'bolt',mp:4,mag:1,el:'lightning',side:'foe',r:[1,3],dmg:1,st:['stun',1,.15],d:'A bolt from the sky on one enemy up to 3 away: 1.0× magic damage, 15% chance to Stun.'},/* id kept as spark */
   thunderclap:{n:'Thunderclap',mp:10,mag:1,el:'lightning',side:'self',shape:'burst1',dmg:1.1,st:['stun',1,.3],d:'1.1× magic damage to every enemy around him, 30% chance to Stun each.'},
   /* Pepr (Poisoner; cut, see docs/CHARACTERS.md): Poison Dart and Noxious Cloud are unused */
   poisonDart:{n:'Poison Dart',cd:2,side:'foe',r:[2,3],dmg:.6,psn:1,d:'0.6× damage from 2–3 tiles away, and the target is Poisoned.'},
@@ -209,7 +209,7 @@ Object.assign(ABIL,{
   hamstring:{n:'Hamstring',cd:3,side:'foe',r:[1,1],dmg:.8,st:['chill',1],d:'0.8× damage, and the target is Slowed.'},
   frostBite:{n:'Frost Bite',cd:3,side:'foe',r:[1,1],dmg:1,st:['chill',1],d:'1.0× damage, and the target is Slowed.'},
   acidSpit:{n:'Acid Spit',cd:3,side:'foe',r:[1,3],dmg:1,psn:1,d:'Spits acid up to 3 tiles: 1.0× damage and Poison.'},
-  graspingRoots:{n:'Grasping Roots',cd:3,mag:1,el:'earth',side:'foe',r:[1,3],dmg:.7,st:['root',1],d:'Blighted roots burst from the ground up to 3 away: 0.7× magic damage, and the target is Rooted.'},
+  graspingRoots:{n:'Grasping Roots',tfx:'roots',cd:3,mag:1,el:'earth',side:'foe',r:[1,3],dmg:.7,st:['root',1],d:'Blighted roots burst from the ground up to 3 away: 0.7× magic damage, and the target is Rooted.'},
   barkSkin:{n:'Bark Skin',cd:4,side:'self',solo:1,self:[['guard',1]],d:'Guard (30% less damage) until its next turn.'},
   maul:{n:'Maul',cd:3,side:'foe',r:[1,1],dmg:1.5,st:['sunder',2],d:'1.5× damage, and the target is Sundered (−3 Def) for 2 turns.'},
   roar:{n:'Roar',cd:4,side:'self',shape:'burst2',st:['weak',1],d:'Enemies within 2 tiles are Weakened (deal 30% less damage).'},
@@ -406,7 +406,7 @@ async function useAbility(u,id,tx,ty){
         if((rn()+rn())/2<V2.hit){const d=Math.min(V2.dmg,c.hp);c.hp-=d;pop(c,'-'+d,'dmg');flash(c);exp+=expFor(u,c,true,c.hp<=0);if(c.hp<=0)killed.push(c)}else pop(c,'Miss','miss');render();await sleep(D(260))}}
       if(t.hp<=0){killed.push(t);continue}}
     if(a.st&&landed&&t.hp>0&&!stImmune(t,a.st[0])&&(!a.st[2]||rn()<a.st[2]*100)){addSt(t,a.st[0],a.st[1],u);if(STATUS[a.st[0]].bad)sfx(a.st[0]==='chill'?'slow':'debuff');pop(t,STATUS[a.st[0]].n,'crit');await sleep(D(200))}
-    if(a.psn&&landed&&t.hp>0&&!(t.team==='p'&&M('soup'))){t.psn=3;sfx('poison');pop(t,'Poisoned','crit');await sleep(D(200))}
+    if(a.psn&&landed&&t.hp>0&&!(t.team==='p'&&M('soup'))){t.psn=3;sfx('poison');poisonFx(t);pop(t,'Poisoned','crit');await sleep(D(200))}
     if(a.stone&&landed&&t.hp>0&&!stImmune(t,'stone')&&rand()<a.stone){t.stone=1;pop(t,'Stone!','crit');sfx('earth');toast(`${t.name} is turned to stone and loses ${t.team==='p'?'their':'its'} next turn`);await sleep(D(200))}
     if(!a.dmg)exp+=10;
   }
