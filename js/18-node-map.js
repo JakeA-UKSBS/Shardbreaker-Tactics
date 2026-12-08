@@ -321,7 +321,7 @@ function mapScreen(preview) {
       ${(run.meals || []).length ? `<div class="ns-h">Meals</div>${run.meals.map((x) => `<div class="ns-row"><img src="${mealArt(x.id)}" alt=""><span><b>${MEALS[x.id].n}</b>${MEALS[x.id].d} · ${x.n} fight${x.n > 1 ? "s" : ""} left</span></div>`).join("")}` : ""}</aside>
     <div class="nm-info"></div>
     <aside class="nm-side nm-unit" hidden></aside>
-    <div class="nm-squad">${run.roster.map((u, ui) => `<div data-u="${ui}" role="button" tabindex="0"><img src="${uSpr(u)}" alt=""><span>${u.name}</span><small>Lv ${u.lv}</small>${squadHp(u)}</div>`).join("")}</div>`;
+    <section class="nm-party"><div class="ns-h">Units and inventory</div><div class="nm-squad">${run.roster.map((u, ui) => `<div data-u="${ui}" role="button" tabindex="0"><img src="${uSpr(u)}" alt=""><span>${u.name}</span><small>Lv ${u.lv}</small>${squadHp(u)}</div>`).join("")}</div></section>`;
   tip(
     "map",
     "The road ahead",
