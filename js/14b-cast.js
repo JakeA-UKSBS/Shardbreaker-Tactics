@@ -216,7 +216,7 @@ const CAST = [
     name: "Yvaine",
     cls: "Ice Mage",
     wk: "frostSigil",
-    joins: "tavernEvent",
+    joins: "start",
     look: {
       el: "#bfefff",
       fem: true,
