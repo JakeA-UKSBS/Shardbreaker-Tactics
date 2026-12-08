@@ -22,7 +22,7 @@ const CAST_CLASSES = {
   Mender: "support.foot.spirit.1",
   Rogue: "rogue.foot.blade.1",
   Shieldmaiden: "shield.foot.blade.1",
-  Adventurer: "shield.foot.blade.1",
+  Fighter: "shield.foot.blade.1",
   Cavalier: "tank.mounted.pole.1",
   "Horse Archer": "skirm.mounted.bow.2",
   Swordsman: "sword.foot.blade.1",
@@ -104,7 +104,7 @@ const BASE_ADJ = {
   Knight: [3, 0, 0, 0, 0, 0, -2, 0],
   Mender: [0, 0, 1, 0, 0, 0, 1, 0] /* Maelis: +1 Mag, +1 Def */,
   Mercenary: [0, 0, 0, 0, -6, 0, 0, 0] /* Zwei: a slow, heavy hitter (Spd 14 → 8) */,
-  Adventurer: [0, 0, 0, 0, 1, 0, 0, 0] /* Raptor: +1 Spd */,
+  Fighter: [0, 0, 0, 0, 1, 0, 0, 0] /* Raptor: +1 Spd */,
 };
 const castCls = (n) => `G.${CAST_CLASSES[n]}.${n.replace(/ /g, "")}`;
 for (const n in CAST_CLASSES) {
@@ -388,7 +388,7 @@ const CAST = [
   {
     id: "raptor",
     name: "Raptor",
-    cls: "Adventurer",
+    cls: "Fighter",
     wk: "twinKhopesh",
     joins: "tavern",
     look: {
