@@ -9,7 +9,7 @@ const ITEM_RENAMED={emberSigil:'fireSigil',barbedSpear:'qiang',cleaver:'steelHat
 function dropGone(o){if(!o||typeof o!=='object')return;
   if(o.skill==='bulwarkAura')o.skill='heroic';/* Rhyn's old personal skill (Nov 2026) */
   if(o.cast==='vaar'&&o.skill==='ironBody')o.skill='outlander';/* Vaar's old personal skill (Nov 2026) */
-  if(o.cls==='CursedStag')o.cls='BlightedStag';if(typeof o.cls==='string'&&o.cls.endsWith('.Adventurer'))o.cls=o.cls.slice(0,-11)+'.Fighter';/* Raptor's class renamed (Dec 2026) *//* renamed (Nov 2026) */
+  if(o.cls==='CursedStag')o.cls='BlightedStag';if(o.cls==='G.shield.foot.blade.1.Adventurer'||o.cls==='G.shield.foot.blade.1.Fighter')o.cls='G.sword.foot.blade.1.Fighter';if(o.cls==='G.shield.foot.blade.2.Hero')o.cls='G.skirm.foot.blade.2.Hero';/* Raptor: Adventurer → Fighter, and the Swordsman/Skirmisher templates (Dec 2026) *//* Raptor's class renamed (Dec 2026) *//* renamed (Nov 2026) */
   if(o.cls==='FireSprite')o.cls='MagmaSprite';if(o.cls==='IceTroll')o.cls='IceGolem';if(o.cls==='IceWorm')o.cls='FrostWorm';if(o.cls==='GemGolem')o.cls='AmethystGolem';if(o.cls==='CrystalSentinel'||o.cls==='Shardling'||o.cls==='Prism')o.cls='GemSentinel';/* renamed or removed (Dec 2026) */
   if(o.cast==='yvaine'&&(o.name==='Corvin'||o.name==='Yvera'))o.name='Yvaine';/* renamed (Corvin → Yvera Nov 2026, → Yvaine Dec 2026) */
   if(o.cast==='trent'){o.cast='arthur';if(o.name==='Trent')o.name='Arthur'}/* renamed (Nov 2026) */
