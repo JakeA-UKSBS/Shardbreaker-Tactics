@@ -125,7 +125,8 @@ const ABIL={
   smokeBomb:{n:'Smoke Bomb',tfx:'smoke',cd:4,side:'self',shape:'burst1',st:['blind',1],give:['smoke',1],d:'Enemies around him are Blinded (−20 Hit); he and allies around him get +30 Avoid until your next turn.'},
   tumble:{n:'Tumble',cd:2,side:'self',tumble:1,free:1,d:'Move up to 2 more tiles, ignoring height. Doesn’t use his action.'},
   /* Rhyn (Shieldmaiden) */
-  shieldBash:{n:'Shield Bash',cd:2,side:'foe',r:[1,1],dmg:1,push:1,d:'1.0× damage and push 1.'},
+  shieldBash:{n:'Shield Bash',cd:2,side:'foe',r:[1,1],dmg:1.2,push:1,d:'1.2× damage and push 1.'},
+  rescue:{n:'Rescue',cd:3,side:'ally',r:[2,3],rescue:1,d:'Pulls an ally up to 3 away to a free tile next to her (you pick which).'},
   challenge:{n:'Challenge',cd:3,side:'self',shape:'burst2',st:['challenged',1],d:'Enemies within 2 tiles must attack her next turn, if they can reach her.'},
   holdTheLine:{n:'Hold the Line',cd:4,side:'self',self:[['guard',1],['steady',1]],d:'Guard (30% less damage), and she can’t be pushed, until your next turn.'},
   /* Raptor (Adventurer) */
@@ -183,7 +184,7 @@ const KITS={
   seren:{mp:22,abil:['bondMend','spiritWard']},
   zwei:{mp:0,abil:['heavyBlow','whirlwind','battleFocus']},
   rook:{passive:'slippery',mp:0,abil:['backstab','smokeBomb','tumble']},
-  rhyn:{passive:'heroic',mp:0,abil:['shieldBash','challenge','holdTheLine']},
+  rhyn:{passive:'heroic',mp:0,abil:['shieldBash','challenge','holdTheLine','rescue']},
   raptor:{passive:'beginnersLuck',mp:0,abil:['rally','cleanCut','shieldUp']},
   lysander:{passive:'audience',mp:24,abil:['songOfValour','lullaby','soothingBallad','encore'],
     asc:{'Bard':{songOfValour:'anthem',lullaby:'grandLullaby',soothingBallad:'soothingHymn'}}}/* as a Bard: stronger songs, shorter waits */
@@ -237,13 +238,14 @@ Object.assign(ABIL,{
   roll:{n:'Roll',cd:3,side:'foe',r:[1,3],dmg:1.2,charge:1,d:'Curls into a ball and rolls into a target up to 3 away: 1.2× damage.'},
   curlUp:{n:'Curl Up',cd:4,side:'self',solo:1,self:[['guard',1]],d:'Curls into its armour: takes 30% less damage until its next turn.'},
   venomSting:{n:'Venom Sting',cd:3,side:'foe',r:[1,1],dmg:.8,psn:1,d:'Strikes with its tail: 0.8× damage, and the target is Poisoned.'},
+  golemBash:{n:'Shield Bash',cd:2,side:'foe',r:[1,1],dmg:1,push:1,d:'1.0× damage and push 1.'},/* the Amethyst Golem's (Rhyn's hits harder) */
   regenerate:{n:'Regenerate',cd:4,side:'self',solo:1,healPct:.3,d:'Heals 30% of its max HP.'}
 });
 const MKITS={
   Lamia:['stoneGaze','constrict'],MudMonster:['gunkShot','mudHeal'],BogLurker:['grip'],
   Wolf:['howl','hamstring'],BlightedTreant:['graspingRoots','barkSkin'],HollowBear:['maul','roar'],
   MagmaSprite:['fireball','flicker'],BoulderGolem:['moltenFist','eruption','boulderToss'],MagmaDragon:['searingBreath','wingGust'],
-  SandWorm:['burrow','sandBlast'],Krondis:['deathRoll','corruptedWave'],PyriteColossus:['stalagmite','boulderToss'],AmethystGolem:['boulderToss','shieldBash'],CaveBat:['leech','screech'],Armadillo:['roll','curlUp'],Scorpion:['venomSting'],Yeti:['groundSlam','yetiRoar'],BlightedStag:['charge'],AmethystTurtle:['hunkerDown','amethystBarrage'],GemSentinel:['gemGuard','shieldCharge'],FrostWolf:['frostBite','howl'],FrostWorm:['burrow','iceSpray'],HellHound:['flameBite','howl'],IceGolem:['iceBurst','regenerate']
+  SandWorm:['burrow','sandBlast'],Krondis:['deathRoll','corruptedWave'],PyriteColossus:['stalagmite','boulderToss'],AmethystGolem:['boulderToss','golemBash'],CaveBat:['leech','screech'],Armadillo:['roll','curlUp'],Scorpion:['venomSting'],Yeti:['groundSlam','yetiRoar'],BlightedStag:['charge'],AmethystTurtle:['hunkerDown','amethystBarrage'],GemSentinel:['gemGuard','shieldCharge'],FrostWolf:['frostBite','howl'],FrostWorm:['burrow','iceSpray'],HellHound:['flameBite','howl'],IceGolem:['iceBurst','regenerate']
 };
 /* the Moves block on an enemy's Details sheet */
 function monSheet(u){const l=u.team==='e'?MKITS[u.cls]:null,P=PASSIVE[pasOf(u)],ph=P?`<div class="skr"><b>${P.n}</b><span class="tag">Passive</span><small>${P.d}</small></div>`:'';if(!l)return P?`<div class="sskill"><div class="skh"><span class="sl">Passive</span></div><div class="skl">${ph}</div></div>`:'';
@@ -313,11 +315,15 @@ function abHits(u,id,tx,ty){
 /* where a Charge lands: a free tile next to both the charger and its target that it could step onto normally (not a wall, not
    too high), so it can't leap a wall or a cliff. null: no way to charge that target */
 function chargeLand(u,t){return DIRS.map(([dx,dy])=>({x:t.x+dx,y:t.y+dy})).find(p=>p.x>=0&&p.y>=0&&p.x<MW&&p.y<MH&&man(u,p)===1&&!unitAt(p.x,p.y)&&mcost(u,p.x,p.y)<99&&canStep(u,u.x,u.y,p.x,p.y))||null}
+/* Rescue (Rhyn): pick the ally (abTap), then which free tile next to her it lands on. rescPick: the ally's id while choosing the tile */
+let rescPick=null;
+function rescueTiles(u,t){const s=new Set();for(const[dx,dy]of DIRS){const x=u.x+dx,y=u.y+dy;if(inB(x,y)&&!unitAt(x,y)&&mcost(t,x,y)<99)s.add(key(x,y))}return s}
 function aimTiles(u,id){
   const a=ABIL[id],[r0,r1]=abRange(u,id)||[0,0],s=new Set();
   if(a.side==='self'){s.add(key(u.x,u.y));return s}
   for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const d=Math.abs(x-u.x)+Math.abs(y-u.y);if(d<r0||d>r1)continue;
     if(a.charge&&d>1){const t=unitAt(x,y);if(!t||!chargeLand(u,t))continue}/* a Charge needs a way through to its target */
+    if(a.rescue){const o=unitAt(x,y);if(o&&o!==u&&o.hp>0&&!hostile(o,u)&&!o.wall&&rescueTiles(u,o).size)s.add(key(x,y));continue}/* Rescue: an ally with somewhere next to her to go */
     if(a.aim==='dir'){if(d===1&&abHits(u,id,x,y).foes.length)s.add(key(x,y));continue}
     if(a.side==='tile'){const o=unitAt(x,y);if(!o&&mcost(u,x,y)<99&&!(a.wall&&shapeTiles(u,id,x,y).some(([wx,wy])=>{const e=unitAt(wx,wy);return e&&e.hp>0&&hostile(e,u)})))s.add(key(x,y));continue}/* an ice wall can't go where an enemy stands */
     if(a.aim==='any'){const h=abHits(u,id,x,y);if((a.side==='ally'?h.allies:h.foes).length)s.add(key(x,y));continue}
@@ -366,6 +372,7 @@ async function useAbility(u,id,tx,ty){
   const anim=!u.cast&&MON_SHEET[u.cls]&&MON_SHEET[u.cls].abil&&MON_SHEET[u.cls].abil[id];/* e.g. the Frost Wolf's howl */
   const land=!u.cast&&MON_SHEET[u.cls]&&MON_SHEET[u.cls].land&&MON_SHEET[u.cls].land[id];/* e.g. the Sand Worm surfacing after Burrow */
   pop(u,a.n,'heal');if(anim)await sheetPlay(u,anim,!!land);else await sleep(D(350));
+  if(a.rescue){const t=byId(rescPick);rescPick=null;if(t&&t.hp>0){t.x=tx;t.y=ty;pop(t,'Rescued','heal');sfx('move');render();await sleep(D(250))}}
   if(a.wall){(state.ice=state.ice||{});for(const[x,y]of shapeTiles(u,id,tx,ty))if(!unitAt(x,y)&&ter(x,y).c<99)state.ice[key(x,y)]=a.wall;sfx('ice');render();await sleep(D(250))}
   else if(a.fwall){(state.fire=state.fire||{});const ts=shapeTiles(u,id,tx,ty).filter(([x,y])=>ter(x,y).c<99);for(const[x,y]of ts)state.fire[key(x,y)]=a.fwall;mapPose(u,'swing',{x:tx,y:ty});sfx('fire');await TILE_FX.fire(ts,u);render();await sleep(D(200))}
   else if(a.side==='tile'){stepSfx(u,tx,ty);u.x=tx;u.y=ty;render();await sleep(D(250));if(land)sheetPlay(u,land);sfx('earth');shake();if(id==='leap'){const p=tileTop(tx,ty,vhOf(tx,ty));fxPlay(FX.shockwave,p.x,p.y+TH/2,{k:1.7})}/* the landing's shockwave ring */}
@@ -454,6 +461,7 @@ function abForecast(u,id,tx,ty){
   for(const t of allies){let txt='';if(a.heal)txt=`+<b>${healAmt(u,id,t)}</b> HP → ${t.hp+healAmt(u,id,t)}/${t.maxhp}`;if(a.cure){const c=[...stList(t).filter(k=>STATUS[k].bad).map(k=>STATUS[k].n),...(t.psn?['Poison']:[]),...(t.stone?['Stone']:[])];if(c.length)txt+=`${txt?' · ':''}cures ${c.join(', ')}`;else if(!a.heal)txt='nothing to cure'}if(a.give)txt+=`${txt?' · ':''}${STATUS[a.give[0]].n}`;if(a.encore)txt+=t.acted?'acts again this turn':'hasn’t acted yet';if(!txt&&!a.heal)continue;rows.push(`<div class="abf-r"><span class="pc">${t.name}</span>${txt||'–'}</div>`)}
   for(const[k]of a.self||[])rows.push(`<div class="abf-r"><span class="pc">${u.name}</span>${STATUS[k].n}: ${STATUS[k].d}</div>`);
   if(a.side==='tile'&&!a.wall&&!a.fwall)rows.unshift(`<div class="abf-r"><span class="pc">${u.name}</span>leaps here</div>`);
+  if(a.rescue&&byId(rescPick))rows.push(`<div class="abf-r"><span class="pc">${byId(rescPick).name}</span>is pulled here</div>`);
   if(a.tumble)rows.push(`<div class="abf-r"><span class="pc">${u.name}</span>moves up to 2 tiles, then can still act</div>`);
   return`<div class="ufc-h"><span class="pc">${u.name}</span><b class="abfn">${a.n}</b><span class="abfc">${abCostTxt(u,id)}</span></div>${rows.join('')||'<div class="abf-r">Nobody is in the area.</div>'}
     <div class="ufc-b"><button class="go" type="button" data-act="abuse">Use</button><button type="button" data-act="abil">Back</button></div>`+(a.dmg?devPanel(foes.map(t=>{const V=abVs(u,id,t);return devBreak(u,t,V.c,{n:a.n,m:V.m,flat:a.flat,dmg:V.dmg,hit:V.hit,hitAdd:a.sure?0:(a.hit||0)+ABIL_HIT,sure:a.sure,hits:a.hits||1})})):'');
@@ -463,7 +471,7 @@ function abPanel(u){
   if(ui==='abil')return{h:card(u)+'<p class="hint">Choose an ability.</p>',fm:abList(u)};
   const a=ABIL[abSel];
   if(abT)return{h:card(u)+`<p class="hint">${a.n}: click the same tile again, or press Use.</p>`,fm:abForecast(u,abSel,abT.x,abT.y)};
-  return{h:card(u)+`<p class="hint">${a.n}: ${a.wall||a.fwall?'click where to put it':a.side==='tile'?'click a tile to leap to':a.aim==='dir'?'click a direction next to '+u.name:a.side==='ally'?'click an ally':a.aim==='any'?'click where to aim it':'click a target'}.</p>`,fm:`<div class="acts"><button type="button" data-act="abil">Back</button></div>`};
+  return{h:card(u)+`<p class="hint">${a.n}: ${a.rescue?(rescPick?'click a free tile next to '+u.name:'click an ally up to 3 away'):a.wall||a.fwall?'click where to put it':a.side==='tile'?'click a tile to leap to':a.aim==='dir'?'click a direction next to '+u.name:a.side==='ally'?'click an ally':a.aim==='any'?'click where to aim it':'click a target'}.</p>`,fm:`<div class="acts"><button type="button" data-act="abil">Back</button></div>`};
 }
 /* the tiles to light up while aiming: range (aimSet) and the area of the chosen tile */
 function abTileCls(k){if(ui!=='aim'||!abSel)return null;const a=ABIL[abSel],out=[];
@@ -475,11 +483,12 @@ function abTileCls(k){if(ui!=='aim'||!abSel)return null;const a=ABIL[abSel],out=
 /* actions: open the list, pick an ability, use it */
 async function abAct(u,a){
   if(a==='abil'){abSel=null;abT=null;aimSet=null;ui='abil';render();return}
-  if(a.startsWith('ab:')){const id=a.slice(3);if(abBlock(u,id))return;abSel=id;const A=ABIL[id];
+  if(a.startsWith('ab:')){const id=a.slice(3);if(abBlock(u,id))return;abSel=id;rescPick=null;const A=ABIL[id];
     if(A.tumble){if(A.cd)(u.cd=u.cd||{})[id]=A.cd;abSel=null;moveSet=tumbleSet(u);fringe=new Set();u.tumbled=1;ui='move';sfx('select');render();return}
     aimSet=aimTiles(u,id);abT=A.side==='self'?{x:u.x,y:u.y}:null;ui='aim';sfx('select');render();return}
   if(a==='abuse'&&abSel&&abT){const id=abSel,t=abT,still=stillAt(u);commit();abSel=null;abT=null;aimSet=null;clearSel();ui='idle';await useAbility(u,id,t.x,t.y);if(over)return;
     if(ABIL[id].free&&u.hp>0){u.acted=false}if(still&&u.acted){afterAct(u,still);return}saveGame();promptEnd();render();return}
 }
-function abTap(x,y){const k=key(x,y),u=byId(sel);if(!aimSet||!aimSet.has(k)){if(ABIL[abSel].side==='self')return;abT=null;ui='abil';render();return}
+function abTap(x,y){const k=key(x,y),u=byId(sel);if(!aimSet||!aimSet.has(k)){if(ABIL[abSel].side==='self')return;abT=null;rescPick=null;ui='abil';render();return}
+  if(ABIL[abSel].rescue&&!rescPick){const t=unitAt(x,y);if(t){rescPick=t.id;aimSet=rescueTiles(u,t);abT=null;sfx('select');render()}return}/* Rescue: the ally first, then where it lands */
   if(abT&&abT.x===x&&abT.y===y){act('abuse');return}abT={x,y};sfx('select');render()}
