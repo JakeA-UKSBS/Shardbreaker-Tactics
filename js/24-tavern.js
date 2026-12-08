@@ -49,6 +49,13 @@ async function tavernNode(){
   tavEl.innerHTML=`<div class="tv-scene"><img class="tv-bg" src="${tavernArt()}" alt="${KEEPER.name} behind the bar"><span class="tv-gold"></span></div>
     <div class="tv-box"><div class="tv-name">${KEEPER.name}, the innkeeper</div><p class="tv-text"></p><div class="tv-opts"></div></div>`;
   tavEl.hidden=false;ambience(null);music('tavern');
+  /* the dialogue box starts at the size of its biggest menu (drinks, food or hires), so it doesn't jump about as you open them */
+  {const bx=tavEl.querySelector('.tv-box'),o=bx.querySelector('.tv-opts'),t=bx.querySelector('.tv-text');let mx=0;
+    const fit=(txt,l)=>{t.innerHTML=txt;o.innerHTML=l.map(([a,b])=>`<button type="button" class="tv-o">${a}${b?`<span>${b}</span>`:''}</button>`).join('');mx=Math.max(mx,bx.offsetHeight)};
+    fit('“Here’s what I’m pouring tonight.”',[...Object.values(DRINKS).map(x=>[`<img class="tv-ic" src="${mugArt()}" alt="">${x.n} · 00g`,x.d+' (sold out)']),['Back','']]);
+    fit('“Kitchen’s open. It all lasts a few fights, for the whole table.”',[...Object.entries(MEALS).filter(([,x])=>!x.fruit).map(([k,x])=>[`<img class="tv-ic" src="${mealArt(k)}" alt="">${x.n} · 00g`,`${x.d} for ${x.f} fights (already eaten)`]),['Back','']]);
+    fit('“They’ll follow you for the right price.” Your squad is full, so someone would have to stay behind.',[...hires.map(u=>[`<img class="tv-spr" src="${uSpr(u)}" alt="">${u.name} · 000g`,`${CLS[u.cls].n} · Lv ${u.lv} · HP ${u.maxhp} Str ${u.str} Mag ${u.mag} Spd ${u.spd} Def ${u.def}`]),['Back','']]);
+    bx.style.minHeight=mx+'px'}
   tip('tavern','The tavern','Spend the gold you earn from fights: one drink, one meal and one hire per visit. Food lasts a few fights; drink boosts are permanent.');
   let text=pick(GREET);
   for(;;){

@@ -20,7 +20,7 @@ const pasOf=u=>u&&u.team==='e'?MON_PASSIVE[u.cls]:null;
 /* Pincer Manoeuvre: another scorpion next to the same target */
 const pinc=(x,y)=>pasOf(x)==='pincer'&&y&&state.units.some(o=>o!==x&&o.hp>0&&o.team===x.team&&pasOf(o)==='pincer'&&Math.abs(o.x-y.x)+Math.abs(o.y-y.y)===1)?1:0;
 const SWIM=u=>pasOf(u)==='swampSwim'&&typeof ter==='function'&&typeof state!=='undefined'&&typeof MAP!=='undefined'&&MAP&&MAP[u.y]&&['water','shallow','mangrove'].includes((ter(u.x,u.y)||{}).k)?1:0;
-const AS=(u,w)=>Math.max(0,u.spd+OL(u)+SWIM(u)+(w&&w.quick||0)+(u.team==='p'&&R('cog')?1:0)+gearOf(u).spd-wtOver(u,w));/* Clockwork Cog */
+const AS=(u,w)=>Math.max(0,u.spd+OL(u)+SWIM(u)+(typeof hasSt==='function'&&hasSt(u,'quickened')?1:0)+(w&&w.quick||0)+(u.team==='p'&&R('cog')?1:0)+gearOf(u).spd-wtOver(u,w));/* Clockwork Cog */
 /* DIRS: the 4 neighbouring tiles (right, left, down, up). T: tile size in px for the old flat board. */
 const DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
 const T=48;
@@ -92,7 +92,7 @@ Object.assign(IT,{
   yewGreatbow:{n:'Yew Greatbow',t:'bow',kind:'bow',mt:9,hit:80,crit:5,r:[2,4],uses:30,wt:8,tint:'steel'},
   throwingKnives:{n:'Throwing Knives',t:'dagger',kind:'dagger',mt:3,hit:90,crit:10,r:[1,2],uses:30,thrown:true,wt:1},
   /* armoury stock (not dropped or given by events) */
-  flameSigil:{n:'Flame Sigil',t:'art',kind:'talisman',el:'fire',mt:8,hit:80,crit:5,r:[1,2],uses:30,mag:true,wt:4},
+  flameSigil:{n:'Flame Sigil',owner:'klaus',t:'art',kind:'talisman',el:'fire',mt:8,hit:80,crit:5,r:[1,2],uses:30,mag:true,wt:4},
   blizzardSigil:{n:'Blizzard Sigil',t:'art',kind:'talisman',el:'ice',mt:9,hit:80,crit:5,r:[1,2],uses:30,mag:true,wt:5},
   /* signature upgrades: Morrigan's dark seal (drains like the Umbral Sigil) and Maelis's light seal */
   tenebrousSeal:{n:'Tenebrous Seal',owner:'morrigan',t:'art',kind:'talisman',el:'dark',mt:8,hit:80,crit:5,r:[1,2],uses:30,mag:true,wt:4,drain:true},

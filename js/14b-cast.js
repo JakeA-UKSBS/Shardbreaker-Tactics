@@ -71,6 +71,10 @@ const ASC_BONUS = {
   Mercenary: [4, 4, 0, 2, 2, 0, 2, 0],
   "Horse Archer": [3, 2, 0, 2, 4, 0, 1, 1],
 };
+/* HORSE: the mounted characters' horses, named on their unit sheet */
+const HORSE = { arthur: 'Gwydion', celestine: 'Haven', kaya: 'Evenstar' };
+const horseOf = (u) => (u && u.cast && HORSE[u.cast]) || null;
+
 /* CAST_GROWTH: each character's growth % per stat (HP, Str, Mag, Skl, Spd, Lck, Def, Res); each level-up raises a stat by 1 at that chance.
    0 = the attack stat they don't use (it never levels). A character missing here rolls 60-80% (GROWTH in 06-rules.js) */
 const CAST_GROWTH = {
@@ -100,6 +104,7 @@ const BASE_ADJ = {
   Knight: [3, 0, 0, 0, 0, 0, -2, 0],
   Mender: [0, 0, 0, 0, 0, 0, 1, 0],
   Mercenary: [0, 0, 0, 0, -6, 0, 0, 0] /* Zwei: a slow, heavy hitter (Spd 14 → 8) */,
+  Adventurer: [0, 0, 0, 0, 1, 0, 0, 0] /* Raptor: +1 Spd */,
 };
 const castCls = (n) => `G.${CAST_CLASSES[n]}.${n.replace(/ /g, "")}`;
 for (const n in CAST_CLASSES) {

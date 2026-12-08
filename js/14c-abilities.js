@@ -24,6 +24,7 @@ const STATUS={
   steady:{n:'Steady',tick:'start',d:'Can’t be pushed.'},
   shell:{n:'Shell',tick:'start',d:'+2 Def and +2 Res.'},
   boon:{n:'Spirit Boon',tick:'start',d:'+2 to its attack (Str or Mag) and +2 Def.'},
+  quickened:{n:'Quickened',tick:'start',d:'+1 Move and +1 Spd.'},
   gemGuard:{n:'Gem Guard',tick:'start',d:'+1 Def and +1 Res.'},
   cowed:{n:'Cowed',tick:'end',bad:1,d:'−1 Str, Mag, Def and Res.'},
   shieldUp:{n:'Shield Up',tick:'start',d:'Counterattacks deal 1.3×.'},
@@ -141,7 +142,7 @@ const ABIL={
   /* Arthur (Cavalier) */
   lanceCharge:{n:'Lance Charge',cd:3,side:'foe',r:[2,4],dmg:1.3,charge:1,d:'Charges an enemy 2–4 tiles away, running up beside it: 1.3× damage.'},
   overrun:{n:'Overrun',cd:3,side:'foe',r:[1,1],shape:'pierce',aim:'dir',dmg:1,d:'Rides through 2 tiles in a line: 1.0× damage to both.'},
-  warCry:{n:'War Cry',cd:4,side:'self',shape:'burst2',st:['weak',1],d:'Enemies within 2 tiles are Weak (deal 30% less damage) for a turn.'},
+  warCry:{n:'Rally',cd:4,side:'self',shape:'burst2',give:['quickened',1],others:1,d:'Allies within 2 tiles get +1 Move and +1 Spd for a turn.'},/* Arthur's (id kept as warCry) */
   /* Kaya (Horse Archer) */
   quickShot:{n:'Quick Shot',cd:3,side:'foe',r:'wpn',dmg:.6,hits:2,d:'Two fast arrows of 0.6×.'},
   markPrey:{n:'Mark Prey',cd:2,side:'foe',r:'wpn',dmg:.8,st:['sunder',2],d:'0.8× damage, and the target has −3 Def for 2 turns.'},
