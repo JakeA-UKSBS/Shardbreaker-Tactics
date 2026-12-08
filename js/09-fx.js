@@ -53,6 +53,9 @@ async function swingAt(X,Y,w,crit,ranged){const wk=w&&w.key;
   /* light sigils (Dawn Sigil): a burst of light on the target; Maelis's (HOLY_BOLT) flies there as a holy bolt first */
   if(w&&w.t==='art'&&w.el==='light'){mapPose(X,crit?'critup':'windup',Y,wk);await sleep(D((crit?120:150)*k));mapPose(X,'swing',Y,wk);const[x,y]=fxMid(Y);
     if(HOLY_BOLT.has(X.cast)){lunge(X,Y,-6);const[fx,fy]=fxFrom(X,Y);await fxFly(FX.holyBolt,fx,fy,x,y-6,crit?1.4:1.1)}await fxPlay(FX.lightBurst,x,y-6,{k:crit?1.5:1.2});setTimeout(()=>mapPose(X,'follow',Y,wk),D(90));return}
+  /* the Crystal Heart's Eye Beam: a laser from its eye to the target, turned to face it and stretched to reach (the beam is ~56px long in its frames) */
+  if(w&&w.beam){const b=uBox(X),im=uEls[X.id]&&uEls[X.id].firstChild,r=im&&im.getBoundingClientRect(),q=im&&getComputedStyle(im),fl=q&&(/matrix\(-1/.test(q.transform)!==(q.scale||'').startsWith('-1')),sx=b.l+b.w*(fl?.74:.26),sy=b.t+b.h*.5,/* its eye: in the left of Rhi's art, the right when the sprite is flipped */[ex,ey]=fxMid(Y),L=Math.hypot(ex-sx,ey-sy),f=FX.laserBeam;sfx('thunder');
+    await fxPlay(f,sx,sy,{rot:Math.atan2(ey-sy,ex-sx)*180/Math.PI,k:1.2,sx:L/(56*1.2)});return}
   if(w&&w.acid){mapPose(X,'windup',Y,wk);await sleep(D(150));mapPose(X,'swing',Y,wk);await acidSpew(X,Y);setTimeout(()=>mapPose(X,'follow',Y,wk),D(90));return}
   /* casters with their own bolt strip (Morrigan): it charges at the hand, then flies to the target */
   if(w&&w.t==='art'&&castPng(X,'bolt')){mapPose(X,crit?'critup':'windup',Y,wk);const ch=boltCharge(X,Y);await sleep(D((crit?120:150)*k));
@@ -185,6 +188,7 @@ const FX={
   smoke:{src:'art/fx/smoke.png',fw:64,fh:64,n:11,ax:32,ay:34,ms:75,hit:3},/* Rook's Smoke Bomb: a pop, the cloud, then it thins out */
   acidGlob:{src:'art/fx/acid-glob.png',fw:44,fh:40,n:3,ax:40,ay:16,ms:60},/* the Spirit Frog's acid: a glob with a dripping trail... */
   acidSplash:{src:'art/fx/acid-splash.png',fw:56,fh:40,n:13,ax:37,ay:20,ms:60},/* ...that splashes and drips off the target */
+  laserBeam:{src:'art/fx/laser-beam.png',fw:96,fh:96,n:25,ax:20,ay:48,ms:40,hit:6}/* the Crystal Heart's Eye Beam (MrGoldVN's Pixel Beam VFX): charges, fires to the right, fades; stretched to reach */
   clawSlash:{src:'art/fx/claw-slash.png',fw:64,fh:64,n:13,ax:32,ay:32,ms:40},/* clawed monsters (CLAW_CLS): a white claw swipe on the target */
   leafGuard:{src:'art/fx/leaf-guard.png',fw:64,fh:64,n:15,ax:32,ay:58,ms:55}/* the Treant's Bark Skin: green leaves grow up round it */
   poisonBurst:{src:'art/fx/poison-burst.png',fw:64,fh:64,n:12,ax:32,ay:56,ms:55,hit:3},/* green burst: Grasping Roots, and anyone being Poisoned */
