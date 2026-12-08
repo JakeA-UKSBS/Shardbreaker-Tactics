@@ -5,7 +5,7 @@ const sgEl=document.createElement('div');sgEl.className='tav sg';sgEl.hidden=tru
 async function sageScene(){
   sgEl.innerHTML='';/* fresh tent each run */
   const sage='art/scenes/ithren.png';/* Rhi's Ithren and tent */
-  /* "Gemrot" shimmers: an iridescent sweep, each letter bobbing a little after the one before */
+  /* "Gemrot" in red, slowly shimmering, each letter bobbing a little after the one before */
   const gemrot=[...'Gemrot'].map((c,i)=>`<span style="--i:${i}">${c}</span>`).join('');
   const lines=[`The <b class="gemrot" aria-label="Gemrot">${gemrot}</b> has spread.`,'A vision of crystal. You will need to purge it from this land.'];
   /* difficulty: arrows over the crystal ball, only once Ascension is unlocked */
