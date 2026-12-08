@@ -7,7 +7,7 @@ async function sageScene(){
   const sage='art/scenes/ithren.png';/* Rhi's Ithren and tent */
   /* "Gemrot" in red, slowly shimmering, each letter bobbing a little after the one before */
   const gemrot=[...'Gemrot'].map((c,i)=>`<span style="--i:${i}">${c}</span>`).join('');
-  const lines=[`The <b class="gemrot" aria-label="Gemrot">${gemrot}</b> has spread.`,'A vision of crystal. You will need to purge it from this land.'];
+  const lines=[`The <b class="gemrot" aria-label="Gemrot">${gemrot}</b> has spread. A vision of crystal. You will need to purge it from this land.`];
   /* difficulty: arrows over the crystal ball, only once Ascension is unlocked */
   let asc=0;const diffHTML=()=>prof.asc?`<div class="sg-diff"><button type="button" data-d="-1" aria-label="Easier"${asc<=0?' disabled':''}>◀</button><span><b>${asc?'Ascension '+asc:'Normal'}</b><small>${asc?ASC[asc]:'The standard run.'}</small></span><button type="button" data-d="1" aria-label="Harder"${asc>=prof.asc?' disabled':''}>▶</button></div>`:'';
   const tint=()=>{const f=sgEl.querySelector('.sg-fg');if(f)f.style.filter=asc?`hue-rotate(${asc*20}deg) saturate(${1+asc*.12})`:''/* violet at Normal, a step nearer red each level, red at Ascension 5 */};
