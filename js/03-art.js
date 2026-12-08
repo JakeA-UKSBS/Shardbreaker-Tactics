@@ -79,8 +79,8 @@ const MON_SHEET={HellHound:{n:6,fw:120,fh:64,x0:20,w:100,disp:64,left:true,windu
   /* Rhi's Crystal Heart: idle, then smash (it bursts apart when a health bar breaks) */
   CrystalHeart:{n:2,fw:166,fh:166,x0:0,w:166,swing:0,smash:1},
   /* Rhi's desert beasts: idle frames, then the armadillo's roll / the scorpion's tail strike */
-  Armadillo:{n:10,fw:74,fh:64,x0:0,w:74,left:true,idle2:1,windup:[5,6],swing:7,follow:[8,9],abil:{roll:[5,6,7,8,9],curlUp:[5,5]}},
-  Scorpion:{n:6,fw:64,fh:64,x0:0,w:64,left:true,idle2:3,windup:[1,2],swing:4,follow:[5],abil:{venomSting:[1,2,4,5]}},
+  Armadillo:{n:10,fw:74,fh:64,x0:0,w:74,left:true,windup:[5,8],swing:6,follow:[7,9],abil:{roll:[5,8,6,7,9],curlUp:[5,5]}},/* curls, jumps (8), then spins (6, 7) and lands */
+  Scorpion:{n:6,fw:64,fh:64,x0:7,w:57,left:true,windup:[1,2],swing:4,follow:[5],abil:{venomSting:[1,2,4,5]}},
   AmethystTurtle:{n:4,fw:128,fh:128,x0:0,w:128,left:true,swing:1,abil:{hunkerDown:[2,3]},st:{shell:3}},
   MagmaDragon:{n:3,fw:175,fh:168,x0:0,w:175,cx:68,left:true,windup:[1],swing:2,roar:1,fireball:[8,42],abil:{searingBreath:[1,2,2]}}};/* frames: idle, roar (mouth open), rearing */
 const BLANK='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
@@ -111,7 +111,7 @@ function sheetFrame(u,f){const s=MON_SHEET[u.cls],st=s&&s.st;if(st)for(const k i
 /* idle animation: units with a second idle frame swap between the two every IDLE_MS (MON_SHEET idle2, or CAST_IDLE2 for the cast:
    the pose PNG to show as the second frame, from the same class art as the idle being shown: a Pyrolord still drawn as the Pyromancer
    uses the Pyromancer's) */
-let IDLE_T=0;const IDLE_MS=650,CAST_IDLE2={klaus:'critup'};
+let IDLE_T=0;const IDLE_MS=650,CAST_IDLE2={/* klaus:'critup' (off for now: only the floating crystals have a second idle frame) */};
 const idle2Cast=u=>{const p=u.cast&&CAST_IDLE2[u.cast]&&castPng(u,'idle'),q=p&&p.replace(/-idle\.png$/,'-'+CAST_IDLE2[u.cast]+'.png');return q&&q!==p&&ART_PNG.has(q.slice(4,-4))?q:null};
 const hasIdle2=u=>u.cast?!!idle2Cast(u):!!(MON_SHEET[u.cls]&&MON_SHEET[u.cls].idle2!=null);
 const BLANK_PNG='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
