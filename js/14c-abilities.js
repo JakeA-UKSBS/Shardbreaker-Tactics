@@ -23,6 +23,7 @@ const STATUS={
   cover:{n:'Covered',tick:'start',d:'Attacks on this unit hit its protector instead, if they can.'},
   steady:{n:'Steady',tick:'start',d:'Can’t be pushed.'},
   shell:{n:'Shell',tick:'start',d:'+2 Def and +2 Res.'},
+  halo:{n:'Halo',tick:'start',d:'The next time they would fall this fight, they get back up with half their HP and the halo is gone.'},
   boon:{n:'Spirit Boon',tick:'start',d:'+2 to its attack (Str or Mag) and +2 Def.'},
   quickened:{n:'Quickened',tick:'start',d:'+1 Move and +1 Spd.'},
   gemGuard:{n:'Gem Guard',tick:'start',d:'+1 Def and +1 Res.'},
@@ -96,7 +97,7 @@ const ABIL={
   frostWall:{n:'Frost Wall',mp:8,el:'ice',side:'tile',wall:2,r:[1,4],shape:'wall',d:'Three tiles in a row, up to 4 away, freeze into ice walls for 2 enemy turns. Enemies can’t move through them; allies can. It can’t be put where an enemy stands.'},
   blizzard:{n:'Blizzard',tfx:'ice',mp:10,mag:1,el:'ice',side:'foe',r:[1,4],shape:'area',aim:'any',dmg:.7,st:['chill',1],d:'A 3×3 storm of ice up to 4 away: 0.7× magic damage and Slow to every enemy in it.'},
   /* Drecken (Elemental Mage) */
-  spark:{n:'Spark',mp:4,mag:1,el:'lightning',side:'foe',r:[1,3],dmg:1,st:['stun',1,.15],d:'1.0× magic damage up to 3 away, 15% chance to Stun.'},
+  spark:{n:'Lightning Bolt',tfx:'bolt',mp:4,mag:1,el:'lightning',side:'foe',r:[1,3],dmg:1,st:['stun',1,.15],d:'A bolt from the sky on one enemy up to 3 away: 1.0× magic damage, 15% chance to Stun.'},/* id kept as spark */
   thunderclap:{n:'Thunderclap',mp:10,mag:1,el:'lightning',side:'self',shape:'burst1',dmg:1.1,st:['stun',1,.3],d:'1.1× magic damage to every enemy around him, 30% chance to Stun each.'},
   /* Pepr (Poisoner; cut, see docs/CHARACTERS.md): Poison Dart and Noxious Cloud are unused */
   poisonDart:{n:'Poison Dart',cd:2,side:'foe',r:[2,3],dmg:.6,psn:1,d:'0.6× damage from 2–3 tiles away, and the target is Poisoned.'},
@@ -176,7 +177,7 @@ const KITS={
   yvera:{passive:'coldSnap',mp:28,abil:['iceShard','frostWave','blizzard','iceShield','frostWall']},
   drecken:{passive:'twinBolt',mp:28,abil:['spark','chainLightning','thunderclap']},
   aldric:{passive:'plate',mp:0,abil:['sunder','valiantThrust','cover']},
-  maelis:{passive:'lastLight',mp:26,abil:['smite','mend','purify','circleOfRest','sanctuary'],add:{Saint:['holyBombardment']}},/* add: abilities gained on ascending */
+  maelis:{passive:'lastLight',mp:26,abil:['smite','mend','purify','circleOfRest','sanctuary','revivify'],add:{Saint:['holyBombardment']}},/* add: abilities gained on ascending */
   klaus:{mp:28,abil:['fireBolt','flameWall','circleOfFire','flameBurst'],add:{Pyrolord:['meteor']}},/* his passive is his personal skill, Ember Heart */
   /* these use their personal skill (PERSONAL) as the passive */
   arthur:{mp:0,abil:['lanceCharge','overrun','warCry']},
@@ -243,6 +244,7 @@ Object.assign(ABIL,{
   bound:{n:'Bound',cd:4,side:'tile',r:[1,3],bound:1,d:'Leaps up or down a ledge 2–3 high to a tile up to 3 away, at no Move cost.'},
   acidPool:{n:'Acid Pool',cd:3,side:'tile',r:[1,3],shape:'sq2',acid:3,d:'Spits a 2×2 pool of acid up to 3 away for 3 enemy turns: enemies that start their turn in it are Poisoned. Fire sets it off: it explodes for 12 damage to every enemy standing in it.'},
   spiritBoon:{n:'Spirit Boon',mp:5,side:'ally',r:[1,4],summonOnly:1,give:['boon',3],d:'Her familiar, up to 4 away, gets +2 to its attack (Str or Mag) and +2 Def for 3 turns.'},
+  revivify:{n:'Revivify',mp:12,once:1,side:'ally',r:[0,3],give:['halo',99],d:'An ally up to 3 away (or herself) gets a halo. The next time they would fall this fight, they get back up with half their HP instead, and the halo is gone. Once per fight.'},
   regenerate:{n:'Regenerate',cd:4,side:'self',solo:1,healPct:.3,d:'Heals 30% of its max HP.'}
 });
 const MKITS={
@@ -322,6 +324,8 @@ function abHits(u,id,tx,ty){
 function chargeLand(u,t){return DIRS.map(([dx,dy])=>({x:t.x+dx,y:t.y+dy})).find(p=>p.x>=0&&p.y>=0&&p.x<MW&&p.y<MH&&man(u,p)===1&&!unitAt(p.x,p.y)&&mcost(u,p.x,p.y)<99&&canStep(u,u.x,u.y,p.x,p.y))||null}
 /* Rescue (Rhyn): pick the ally (abTap), then which free tile next to her it lands on. rescPick: the ally's id while choosing the tile */
 let rescPick=null;
+/* Revivify (Maelis): a unit with a halo that falls gets back up with half its HP, and loses the halo. Checked before the Phoenix Feather */
+function haloSave(u){if(!u||u.hp>0||u.team!=='p'||!hasSt(u,'halo'))return false;delete u.st.halo;u.hp=Math.ceil(u.maxhp/2);pop(u,'Revivified!','heal');sfx('heal');if(typeof healFx==='function')healFx(u);return true}
 function rescueTiles(u,t){const s=new Set();for(const[dx,dy]of DIRS){const x=u.x+dx,y=u.y+dy;if(inB(x,y)&&!unitAt(x,y)&&mcost(t,x,y)<99)s.add(key(x,y))}return s}
 function aimTiles(u,id){
   const a=ABIL[id],[r0,r1]=abRange(u,id)||[0,0],s=new Set();
@@ -406,7 +410,7 @@ async function useAbility(u,id,tx,ty){
         if((rn()+rn())/2<V2.hit){const d=Math.min(V2.dmg,c.hp);c.hp-=d;pop(c,'-'+d,'dmg');flash(c);exp+=expFor(u,c,true,c.hp<=0);if(c.hp<=0)killed.push(c)}else pop(c,'Miss','miss');render();await sleep(D(260))}}
       if(t.hp<=0){killed.push(t);continue}}
     if(a.st&&landed&&t.hp>0&&!stImmune(t,a.st[0])&&(!a.st[2]||rn()<a.st[2]*100)){addSt(t,a.st[0],a.st[1],u);if(STATUS[a.st[0]].bad)sfx(a.st[0]==='chill'?'slow':'debuff');pop(t,STATUS[a.st[0]].n,'crit');await sleep(D(200))}
-    if(a.psn&&landed&&t.hp>0&&!(t.team==='p'&&M('soup'))){t.psn=3;sfx('poison');pop(t,'Poisoned','crit');await sleep(D(200))}
+    if(a.psn&&landed&&t.hp>0&&!(t.team==='p'&&M('soup'))){t.psn=3;sfx('poison');poisonFx(t);pop(t,'Poisoned','crit');await sleep(D(200))}
     if(a.stone&&landed&&t.hp>0&&!stImmune(t,'stone')&&rand()<a.stone){t.stone=1;pop(t,'Stone!','crit');sfx('earth');toast(`${t.name} is turned to stone and loses ${t.team==='p'?'their':'its'} next turn`);await sleep(D(200))}
     if(!a.dmg)exp+=10;
   }
@@ -432,6 +436,7 @@ async function useAbility(u,id,tx,ty){
   /* any ability earns at least the base EXP (walls and leaps used to give none) */
   if((a.el==='fire'||a.fwall)&&state.acid)acidBoom(shapeTiles(u,id,tx,ty));/* fire sets off an acid pool */
   if(u.team==='p'&&u.hp>0){const g=gainExp(u,Math.min(100,Math.round(Math.max(10,exp)*EXP_RATE*(R('tome')?1.5:1)*(has(u,'quickStudy')?2:1))));await showExp(u,g);if(g&&g.gains)await levelUp(u,g)}
+  for(const o of foes)haloSave(o);
   for(const o of foes)if(o.team==='p'&&o.hp<=0&&R('phoenix')&&!run.phx){o.hp=Math.min(10,o.maxhp);run.phx=1;pop(o,'Phoenix!','heal');sfx('heal');toast(`The Phoenix Feather saves ${o.name}`)}
   state.units=state.units.filter(o=>o.hp>0);busy=false;render();checkEnd();
 }
