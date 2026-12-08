@@ -66,7 +66,7 @@ Each base class ascends into one or two advanced classes at Lv 5.
 | Kili | Archer | Sniper | M |
 | Vaar | Brawler | Berserker | M |
 | Morrigan | Cultist | Witch | F |
-| Yvera (tavern or caged traveller) | Ice Mage | Frostlord | F |
+| Yvaine (tavern or caged traveller) | Ice Mage | Frostlord | F |
 | Drecken | Elemental Mage | Stormlord | M |
 | Aldric | Knight | Juggernaut | M |
 | Maelis | Mender | Saint | F |
@@ -109,13 +109,13 @@ A witch-hunter's daughter who took up the dark arts to hunt the blight instead. 
 - **Vortex** (5×5 diamond, range 4 · 7 MP): 0.4× Mag to every enemy within 2 tiles of the target tile, then they're all pulled 1 tile towards the centre (nearest first). Sets up area attacks.
 - **Dark Pulse** (burst r1 · 10 MP): 1.0× Mag to every adjacent enemy.
 
-### Yvera: Ice Mage (tavern or caged traveller)
-![Yvera](visuals/cast/yvera.png)
+### Yvaine: Ice Mage (tavern or caged traveller)
+![Yvaine](visuals/cast/yvaine.png)
 
 A court magician's apprentice who walked out when her master started making weapons for the war. Curious and methodical. Works in frost.
 - **Ascends into:** Frostlord.
 - **Look:** dress and formal cloak, casts from her hand.
-- **Weapon:** Frost Sigil. Only Yvera can wield ice sigils.
+- **Weapon:** Frost Sigil. Only Yvaine can wield ice sigils.
 - **Passive:** none yet (keeps a random skill).
 - Every attack spell Slows (−2 Move).
 - **Ice Shard** (single, range 3 · 4 MP): 1.0× Mag and Slow.

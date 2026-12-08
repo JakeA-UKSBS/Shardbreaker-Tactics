@@ -20,7 +20,7 @@ function flash(u){const el=uEls[u.id];if(!el)return;el.classList.add('flash');se
    Cast members have a PNG per frame; monsters only have idle and strike. */
 /* CAST_PAD: cast attack frames with room on the left too (Jun's sword sweeps out behind him): the body sits that many px further in */
 const CAST_PAD={jun:8};
-function mapPose(u,name,t,wk){const el=uEls[u.id];if(!el)return;
+function mapPose(u,name,t,wk){const el=uEls[u.id];if(!el)return;if(u._casting&&u.cast&&name!=='idle'&&castPng(u,'cast'))name=name==='windup'||name==='critup'?'castup':'cast';/* using an ability: the two-handed casting frames */
   /* bosses (2+ tiles): just swap between the idle and strike frames, refitted to their box */
   if(u.sz>1&&!(!u.cast&&MON_SHEET[u.cls])){if(name!=='idle'&&name!=='swing'&&name!=='follow')return;const img=el.firstChild,src=sprite(u,name==='idle'?'idle':'strike',mapWk(u));if(img.dataset.s===src)return;
     img.src=src;img.dataset.s=src;img.classList.toggle('artl',artLeft(src));if(u.sz===2||src.startsWith('data:'))fillBox(img,src,u.team==='e');return}/* keeps the current fit until the new frame's is measured, so it doesn't jump the first time */const img=el.firstChild;wk=wk||mapWk(u);let src;
@@ -167,7 +167,7 @@ const FX={
   holyBolt:{src:'art/fx/holy-bolt.png',fw:32,fh:32,n:8,ax:26,ay:16,ms:60},/* Maelis's Dawn Sigil: a looping holy bolt (faces right, ax/ay = its head) */
   lightBurst:{src:'art/fx/light-burst.png',fw:64,fh:72,n:18,ax:32,ay:18,ms:50,hit:3},/* light sigils (the Dawn Sigil): a starburst on the target, then golden shards fall */
   fireRing:{src:'art/fx/fire-ring.png',fw:96,fh:64,n:17,ax:48,ay:40,ms:65,hit:5},/* Klaus's Circle of Fire: a spark, the ring roars up, then burns down */
-  frostBreath:{src:'art/fx/frost-breath.png',fw:96,fh:40,n:14,ax:4,ay:22,ms:60,hit:3},/* Yvera's Frost Wave: a gust of ice from the hand, widening as it goes */
+  frostBreath:{src:'art/fx/frost-breath.png',fw:96,fh:40,n:14,ax:4,ay:22,ms:60,hit:3},/* Yvaine's Frost Wave: a gust of ice from the hand, widening as it goes */
   ballLightning:{src:'art/fx/ball-lightning.png',fw:44,fh:48,n:3,ax:30,ay:24,ms:60},/* lightning sigils (Drecken): the ball flies, crackling */
   ballBurst:{src:'art/fx/ball-lightning-burst.png',fw:58,fh:48,n:8,ax:32,ay:24,ms:65},/* ...and bursts on the target */
   chainArc:{src:'art/fx/chain-lightning.png',fw:180,fh:72,n:13,ax:8,ay:40,ms:55,hit:4},/* Chain Lightning: an arc jumping from one target to the next, stretched to fit */

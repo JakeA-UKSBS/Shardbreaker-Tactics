@@ -46,7 +46,7 @@ Gaps by element (signature sigils are locked to one person):
 - [x] **Dark** (Morrigan): Tenebrous Seal added as her upgrade.
 - [x] **Light** (Maelis): Holy Seal added as her upgrade.
 - [ ] **Summoner** (Seren): the Rune Crook is the only attack staff; no upgrade.
-- [ ] **Ice** (Yvera): only the Blizzard Sigil.
+- [ ] **Ice** (Yvaine): only the Blizzard Sigil.
 - [ ] **Fire** (Klaus): only the Flame Sigil.
 - [ ] **Healing staves:** 3 now (Mending, Far and the new Regen Staff: heal 10, then 3 HP a turn for 3 turns).
 - [x] **Bows:** the Longbow now reaches 2–4; the new Rapid Bow gets +2 Spd for doubling.
@@ -60,7 +60,7 @@ Skill rewards (The Sphinx, Tablet of the Ancients) offer 3 skills from the unit'
 |---|---|---|
 | Knight | Aldric, Celestine | 3: Steadfast, Iron Skin, Retaliate |
 | Summoner | Seren | 3: Kindle, Focus, Quick Study |
-| Sigilist | Morrigan, Yvera, Drecken, Klaus | 4: Kindle, Focus, Spell Ward, Quick Study |
+| Sigilist | Morrigan, Yvaine, Drecken, Klaus | 4: Kindle, Focus, Spell Ward, Quick Study |
 | Mender | Maelis, Lysander | 4: Renewal, Spell Ward, Fleet Foot, Quick Study |
 | Shieldmaiden | Rhyn, Raptor | 4: Guardian, Steadfast, Taunt, Spell Ward |
 | Guard | Arthur | 5: Steadfast, Taunt, Iron Skin, Retaliate, Fiendbane |

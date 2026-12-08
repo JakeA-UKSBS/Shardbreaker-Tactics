@@ -11,7 +11,7 @@ function dropGone(o){if(!o||typeof o!=='object')return;
   if(o.cast==='vaar'&&o.skill==='ironBody')o.skill='outlander';/* Vaar's old personal skill (Nov 2026) */
   if(o.cls==='CursedStag')o.cls='BlightedStag';/* renamed (Nov 2026) */
   if(o.cls==='FireSprite')o.cls='MagmaSprite';if(o.cls==='IceTroll')o.cls='IceGolem';if(o.cls==='IceWorm')o.cls='FrostWorm';if(o.cls==='GemGolem')o.cls='AmethystGolem';if(o.cls==='CrystalSentinel'||o.cls==='Shardling'||o.cls==='Prism')o.cls='GemSentinel';/* renamed or removed (Dec 2026) */
-  if(o.cast==='yvera'&&o.name==='Corvin')o.name='Yvera';/* renamed (Nov 2026) */
+  if(o.cast==='yvaine'&&(o.name==='Corvin'||o.name==='Yvera'))o.name='Yvaine';/* renamed (Corvin → Yvera Nov 2026, → Yvaine Dec 2026) */
   if(o.cast==='trent'){o.cast='arthur';if(o.name==='Trent')o.name='Arthur'}/* renamed (Nov 2026) */
   if(Array.isArray(o.roster))o.roster=o.roster.filter(u=>!u||u.cast!=='holt');/* Holt cut (Nov 2026) */
   if(Array.isArray(o.skills))o.skills.forEach(x=>{if(x&&x.id==='spiritbane')x.id='fiendbane'});/* renamed (Nov 2026) */
@@ -23,7 +23,7 @@ function dropGone(o){if(!o||typeof o!=='object')return;
   if(Array.isArray(o.units))o.units=o.units.filter(u=>!u||!u.cls||CLS[u.cls]);
   for(const v of Object.values(o))dropGone(v)}
 /* renamed cast ids, so older saves keep their characters */
-const CAST_RENAMED={brin:'raptor',celest:'celestine',ash:'klaus',corvin:'yvera'};
+const CAST_RENAMED={brin:'raptor',celest:'celestine',ash:'klaus',corvin:'yvaine',yvera:'yvaine'};
 function renameCast(o){if(!o||typeof o!=='object')return;if(CAST_RENAMED[o.cast])o.cast=CAST_RENAMED[o.cast];if(Array.isArray(o.castUsed))o.castUsed=o.castUsed.map(id=>CAST_RENAMED[id]||id);for(const v of Object.values(o))renameCast(v)}
 function loadGame(){if(!SAVES_ON){try{localStorage.removeItem(SAVE)}catch(_){}return null}try{const sv=JSON.parse(localStorage.getItem(SAVE));renameCast(sv);dropGone(sv);return sv}catch(_){return null}}
 function setupBattle(roster){
