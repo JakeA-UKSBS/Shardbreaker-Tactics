@@ -909,11 +909,13 @@ const powS = u => (usesMag(u) ? 'mag' : 'str');
 const isRoleU = (u, r) => u.cls.startsWith(`G.${r}.`);
 const canAny = k => run.roster.some(u => canUse(u, k));
 /* the jade (killer) weapon that suits a unit, if any */
+/* an item's name, green for healing items (salves) */
+const itName = (k) => (IT[k].t === 'item' && IT[k].amt ? `<span class="healname">${IT[k].n}</span>` : IT[k].n);
 /* every item the squad gains goes through this picker; found=true shows it as "Found: X" with a Leave it option */
 async function giveTo(k, why, found) {
   for (;;) {
     const u = await pickUnit(
-      found ? `Found: ${IT[k].n}` : `Who takes the ${IT[k].n}?`,
+      found ? `Found: ${itName(k)}` : `Who takes the ${itName(k)}?`,
       found ? `${why ? why + ' ' : ''}${itemText(k)}` : why || itemText(k),
       u =>
         (isWpn(k) || IT[k].t === 'spirit') && !canUse(u, k)
