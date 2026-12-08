@@ -104,6 +104,7 @@ const BASE_ADJ = {
   Knight: [3, 0, 0, 0, 0, 0, -2, 0],
   Mender: [0, 0, 0, 0, 0, 0, 1, 0],
   Mercenary: [0, 0, 0, 0, -6, 0, 0, 0] /* Zwei: a slow, heavy hitter (Spd 14 → 8) */,
+  Adventurer: [0, 0, 0, 0, 1, 0, 0, 0] /* Raptor: +1 Spd */,
 };
 const castCls = (n) => `G.${CAST_CLASSES[n]}.${n.replace(/ /g, "")}`;
 for (const n in CAST_CLASSES) {
