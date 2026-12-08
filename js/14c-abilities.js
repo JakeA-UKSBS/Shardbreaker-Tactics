@@ -133,7 +133,7 @@ const ABIL={
   rescue:{n:'Rescue',cd:3,side:'ally',r:[2,3],rescue:1,d:'Pulls an ally up to 3 away to a free tile next to her (you pick which).'},
   challenge:{n:'Challenge',cd:3,side:'self',shape:'burst2',st:['challenged',1],d:'Enemies within 2 tiles must attack her next turn, if they can reach her.'},
   holdTheLine:{n:'Hold the Line',cd:4,side:'self',self:[['guard',1],['steady',1]],d:'Guard (30% less damage), and she can’t be pushed, until your next turn.'},
-  /* Raptor (Adventurer) */
+  /* Raptor (Fighter) */
   rally:{n:'Rally',cd:3,side:'self',shape:'burst1',give:['rally',2],others:1,d:'Allies around him get +2 Str and +2 Def for 2 turns.'},
   stormOfSteel:{n:'Storm of Steel',cd:3,side:'foe',r:[1,1],dmg:.6,hits:4,crit:1,d:'Four cuts from both swords at 0.6× each; every cut can crit.'},
   /* Lysander (Minstrel) */

@@ -8,7 +8,7 @@ Aldric	Knight	Juggernaut	Starting roster	M	heavy armour, lance, red and yellow
 Maelis	Mender	Saint	Starting roster	F	white gown + shawl, gold staff
 Rook	Rogue	Assassin	Starting roster	M	leather armour, wrapped hands, dark outfit
 Rhyn	Shieldmaiden	Valkyrie	Starting roster	F	sword + decorative shield, olive outfit
-Raptor	Adventurer	Hero	Tavern only	M	twin khopesh, light armour, orange
+Raptor	Fighter	Hero	Tavern only	M	twin khopesh, light armour, orange
 Arthur	Cavalier	Warlord	Found during run	M	armour with a green tint
 Kaya	Horse Archer	–	After Act 1	F	white/purple hair, shortbow, leathers
 Jun	Swordsman	Swordmaster	Starting roster	M	blue Taoist robes

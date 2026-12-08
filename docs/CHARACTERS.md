@@ -246,7 +246,7 @@ Recruited from recruit stops, the caged-traveller event and the tavern, alongsid
 |---|---|---|---|
 | Arthur | Cavalier | Paladin or Warlord | M |
 | Klaus | Pyromancer | Pyrolord | M |
-| Raptor (tavern only) | Adventurer | Hero | M |
+| Raptor (tavern only) | Fighter | Hero | M |
 | Seren | Summoner | Grand Summoner | F |
 
 ### Arthur: Cavalier
@@ -295,7 +295,7 @@ A spirit-speaker who bargained with something old to save her village. Gentle, b
 - **Soul Swap** (familiar · 4 MP): she and the familiar swap places.
 - **Ascends into Grand Summoner** (from Lv 5): +4 HP, +5 Mag, +2 Spd, +2 Luck, +2 Def, +4 Res; summons twice a fight instead of once and her familiar is 3 levels higher. Darker teal robes with a pale collar and a circlet.
 
-### Raptor: Adventurer (tavern only)
+### Raptor: Fighter (tavern only)
 ![Raptor](visuals/cast/raptor.png)
 
 A farm boy who left home with a borrowed sword the day the beasts came. Eager, lucky, and better at this than anyone expected.
