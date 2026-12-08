@@ -19,6 +19,7 @@
   }
   .nm-head,
   .nm-info,
+  .nm-party,
   .nm-squad,
   .nm-relics {
     max-width: 760px;
@@ -394,9 +395,13 @@
     overflow: auto;
     align-self: start;
   }
-  .nmap .nm-squad {
+  .nmap .nm-party {
     grid-column: 1;
     grid-row: 3;
+    max-width: none;
+    margin: 0;
+  }
+  .nmap .nm-squad {
     max-width: none;
     flex-wrap: wrap;
     overflow: visible;
@@ -788,4 +793,16 @@
   width: 24px;
   height: 24px;
   image-rendering: pixelated;
+}
+
+/* map squad: boxed like the side panel, with a heading */
+.nm-party {
+  background: rgba(18, 16, 24, 0.82);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 4px 10px 8px;
+  box-sizing: border-box;
+}
+.nm-party > .ns-h {
+  margin: 4px 0 6px;
 }
