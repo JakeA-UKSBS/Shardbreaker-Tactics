@@ -55,7 +55,10 @@ Object.assign(SKILLS,{
   lastLight:{n:'Last Light',kit:1,d:'Her heals restore 50% more on allies below half HP.'},
   slippery:{n:'Slippery',kit:1,d:'Can move through enemy tiles, and can’t be Rooted.'},
   heroic:{n:'Heroic',kit:1,d:'+2 damage while next to an ally.'},
-  swiftStriker:{n:'Swift Striker',kit:1,d:'+1 Spd for each enemy next to him, and he hits twice when he’s 3+ Spd faster than the target (instead of 4).'},
+  twinFangs:{n:'Twin Fangs',kit:1,d:'Every attack is two strikes in a row.'},
+  /* Raptor's own skill pool (SKILL_POOL): learnable, not personal */
+  swiftStriker:{n:'Swift Striker',d:'+1 Spd for each adjacent enemy, and doubles when 3+ Spd faster than the target (instead of 4).'},
+  ambush:{n:'Ambush from the Reeds',d:'In shallow water, mud or mangroves: +20 Avoid, and +3 damage when attacking from there.'},
   beginnersLuck:{n:'Beginner’s Luck',kit:1,d:'+10 Crit and +10 Avoid while at full HP.'},
   audience:{n:'Audience',kit:1,d:'Allies within 2 tiles of him get +10 Hit.'},
   coldSnap:{n:'Cold Snap',kit:1,d:'His ice sigil attacks also Slow the target.'},
@@ -134,7 +137,7 @@ const ABIL={
   challenge:{n:'Challenge',cd:3,side:'self',shape:'burst2',st:['challenged',1],d:'Enemies within 2 tiles must attack her next turn, if they can reach her.'},
   holdTheLine:{n:'Hold the Line',cd:4,side:'self',self:[['guard',1],['steady',1]],d:'Guard (30% less damage), and she can’t be pushed, until your next turn.'},
   /* Raptor (Fighter) */
-  rally:{n:'Rally',cd:3,side:'self',shape:'burst1',give:['rally',2],others:1,d:'Allies around him get +2 Str and +2 Def for 2 turns.'},
+  warCry:{n:'War Cry',cd:3,side:'self',shape:'burst1',st:['weak',1],d:'A crocodile’s bellow: enemies around him are Weakened (deal 30% less damage).'},
   stormOfSteel:{n:'Storm of Steel',cd:3,side:'foe',r:[1,1],dmg:.6,hits:4,crit:1,d:'Four cuts from both swords at 0.6× each; every cut can crit.'},
   /* Lysander (Minstrel) */
   songOfValour:{n:'Song of Valour',mp:6,side:'self',shape:'burst2',give:['valour',2],others:1,d:'Allies within 2 tiles deal 20% more damage for 2 turns.'},
@@ -188,7 +191,7 @@ const KITS={
   zwei:{mp:0,abil:['heavyBlow','whirlwind','battleFocus']},
   rook:{passive:'slippery',mp:0,abil:['backstab','smokeBomb','tumble']},
   rhyn:{passive:'heroic',mp:0,abil:['shieldBash','challenge','holdTheLine','rescue']},
-  raptor:{passive:'swiftStriker',mp:0,abil:['rally','stormOfSteel','whirlwind','counterStance']},
+  raptor:{passive:'twinFangs',mp:0,abil:['warCry','stormOfSteel','whirlwind','counterStance']},
   lysander:{passive:'audience',mp:24,abil:['songOfValour','lullaby','soothingBallad','encore'],
     asc:{'Bard':{songOfValour:'anthem',lullaby:'grandLullaby',soothingBallad:'soothingHymn'}}}/* as a Bard: stronger songs, shorter waits */
 };
