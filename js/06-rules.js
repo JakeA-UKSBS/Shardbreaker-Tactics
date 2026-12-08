@@ -10,6 +10,8 @@ function mcost(u,x,y){const t=ter(x,y);if(t.v)return 99;if(t.k==='water'&&pasOf(
    both sides can attack an object, and it never acts. */
 const hostile=(a,b)=>a.wall||b.wall?!(a.wall&&b.wall):(a.team==='e')!==(b.team==='e');
 /* Skills: u.skill is the personal skill. u.skills holds the ones learned since: {id,src:"learned"} (older saves say "scroll"). No limit on how many. */
+/* Ambush from the Reeds: the tiles it works on */
+const REEDS=new Set(['shallow','mud','mangrove']);
 const has=(u,id)=>u.skill===id||!!(u.skills&&u.skills.some(x=>x.id===id));
 function learnBlock(u,k){return has(u,k)?`${u.name} already knows ${SKILLS[k].n}.`:null}
 const elv=u=>u.lv+(CLS[u.cls].tier===2?15:0);
@@ -68,6 +70,7 @@ function calc(x,xw,y,yw,ctx){
   let pow=add(bp,'High ground',Math.max(0,hd))+add(bp,xw.mag?'Mag':'Str',xw.mag?x.mag:x.str)+add(bp,`${xw.n||'Weapon'} Mt${eff?` (${xw.mt}, ×${eff} effective)`:''}`,xw.mt*(eff||1))+add(bp,'Trophies',eff&&R('trophies')?2:0)+add(bp,'Relics, meals, early ease',RB.pow)+add(bp,'Statuses, passives',SB.pow)+add(bp,'Gear Str',xw.mag?0:gx.str);if(has(x,'kindle')&&ctx.init===x)pow+=add(bp,'Kindle',2);
   /* personal skills */const myTurn=ctx.init===x&&x.team==='p'&&phase==='player'&&typeof origin!=='undefined'&&origin;
   if(has(x,'charger')&&myTurn&&man(origin,x)>=3)pow+=add(bp,'Charger',2);
+  if(has(x,'ambush')&&REEDS.has(ter(x.x,x.y).k))pow+=add(bp,'Ambush from the Reeds',3);
   if(has(x,'heroic')&&state.units.some(o=>o!==x&&o.team===x.team&&o.hp>0&&man(o,x)===1))pow+=add(bp,'Heroic',2);
   const yf=!!CLS[y.cls].fly;let df=add(bd,xw.mag?'Res':'Def',xw.mag?y.res:y.def)+add(bd,xw.mag?'Gear Res':'Gear Def',xw.mag?gy.res:gy.def)+add(bd,(t.n||'Terrain')+(has(x,'clearShot')&&t.df>0?' (Clear Shot ignores)':''),yf||(has(x,'clearShot')&&t.df>0)?0:t.df)+add(bd,'Relics, meals',RB.df)+add(bd,'Statuses, passives',SB.df);if(has(y,'steadfast')&&ctx.phase==='enemy'&&ctx.init!==y)df+=add(bd,'Steadfast',4);
   if(state.units.some(o=>o!==y&&o.team===y.team&&o.hp>0&&man(o,y)===1&&has(o,'guardian')))df+=add(bd,'Guardian ally',2);if(xw.mag&&state.units.some(o=>o!==y&&o.team===y.team&&o.hp>0&&man(o,y)===1&&has(o,'lightWard')))df+=add(bd,'Light Ward ally',2);
@@ -76,10 +79,10 @@ function calc(x,xw,y,yw,ctx){
   
   const dead=has(x,'keenEye');
   const acc=add(ba,'Height',Math.max(-10,hd*10))+add(ba,'Weapon Hit',xw.hit)+add(ba,'Skl ×2',(x.skl+OL(x))*2)+add(ba,'Lck /2',Math.floor(LK(x)/2))+add(ba,'Character bonus',CAST_HIT[x.cast]||0)+add(ba,'Early Edge',has(x,'earlyEdge')&&state.turn<=5?20:0)+add(ba,'Command aura',aura(x))+add(ba,'Keen Eye',dead?20:0)+add(ba,'Pack Tactics',pasOf(x)==='pack'&&state.units.some(o=>o!==x&&o.hp>0&&o.team===x.team&&pasOf(o)==='pack'&&man(o,x)===1)?10:0)+add(ba,'Relics, meals',RB.acc)+add(ba,'Statuses, passives',SB.acc);
-  const avo=add(bv,'AS ×2',AS(y,yw)*2)+add(bv,'Lck',LK(y))+add(bv,'Early Edge',has(y,'earlyEdge')&&state.turn<=5?20:0)+add(bv,(t.n||'Terrain')+(dead?' (Keen Eye ignores)':has(x,'clearShot')&&t.av>0?' (Clear Shot ignores)':''),dead||yf||(has(x,'clearShot')&&t.av>0)?0:t.av)+add(bv,'Command aura',aura(y))+add(bv,'Relics, meals',RB.avo)+add(bv,'Statuses, passives',SB.avo);
+  const avo=add(bv,'AS ×2',AS(y,yw)*2)+add(bv,'Lck',LK(y))+add(bv,'Early Edge',has(y,'earlyEdge')&&state.turn<=5?20:0)+add(bv,(t.n||'Terrain')+(dead?' (Keen Eye ignores)':has(x,'clearShot')&&t.av>0?' (Clear Shot ignores)':''),dead||yf||(has(x,'clearShot')&&t.av>0)?0:t.av)+add(bv,'Command aura',aura(y))+add(bv,'Ambush from the Reeds',has(y,'ambush')&&REEDS.has(ter(y.x,y.y).k)?20:0)+add(bv,'Relics, meals',RB.avo)+add(bv,'Statuses, passives',SB.avo);
   let crit=add(bc,'Relics, meals',RB.crit)+add(bc,'Statuses, passives',SB.crit)+add(bc,'Weapon Crit',xw.crit||0)+add(bc,'Class Crit',CLS[x.cls].crit||0)+add(bc,'Skl /2',Math.floor((x.skl+OL(x))/2))+add(bc,'Target Lck /2',-Math.floor(LK(y)/2));if(has(x,'focus')&&!state.units.some(o=>o!==x&&o.team===x.team&&o.hp>0&&man(o,x)===1))crit+=add(bc,'Focus',10);if(has(x,'wrath')&&x.hp*2<=x.maxhp)crit+=add(bc,'Wrath',15);
   const asx=AS(x,xw)+pinc(x,y),bonus=(has(x,'swiftstrike')&&ctx.init===x?3:0)+(has(x,'swiftStriker')?1:0)/* Swift Striker doubles at 3+ */+(has(x,'twinBolt')&&xw.el==='lightning'?3:0),asy=AS(y,yw);
-  return{dmg:resHalf(x,xw,y,dmgMods(x,y,ctx,Math.max(0,pow-df),mods)),pow,df,hit:clamp(acc-avo,0,100),crit:x.team==='e'?0:clamp(crit,0,100),n:asx+bonus-asy>=4?2:1,x2:xw.brave?2:1,eff,hd,
+  return{dmg:resHalf(x,xw,y,dmgMods(x,y,ctx,Math.max(0,pow-df),mods)),pow,df,hit:clamp(acc-avo,0,100),crit:x.team==='e'?0:clamp(crit,0,100),n:asx+bonus-asy>=4?2:1,x2:xw.brave||has(x,'twinFangs')?2:1,eff,hd,
     br:{pow:bp,df:bd,acc:ba,avo:bv,crit:bc,mods,accT:acc,avoT:avo,critT:crit,noCrit:x.team==='e',asx,bonus,asy,mag:!!xw.mag}};
 }
 /* forecast: the numbers for the combat preview, before anything is rolled.
@@ -98,8 +101,8 @@ function resolve(a,ai,d){
   const order=['a'];if(f.D)order.push('d');if(f.A.n>1)order.push('a');if(f.D&&f.D.n>1)order.push('d');
   /* Quick Draw: a defender at half HP or less strikes first */
   if(f.D&&has(d,'quickDraw')&&d.hp*2<=d.maxhp){order.splice(order.indexOf('d'),1);order.unshift('d')}
-  /* brave weapons (Twin Khopesh): each of that side's attacks is two strikes in a row, like FE's Brave Sword */
-  {const bv=s=>s==='a'?f.aw.brave:f.dw&&f.dw.brave;for(let i=order.length-1;i>=0;i--)if(bv(order[i]))order.splice(i+1,0,order[i])}
+  /* brave weapons and Raptor's Twin Fangs: each of that side's attacks is two strikes in a row, like FE's Brave Sword */
+  {const bv=s=>s==='a'?f.aw.brave||has(a,'twinFangs'):f.dw&&(f.dw.brave||has(d,'twinFangs'));for(let i=order.length-1;i>=0;i--)if(bv(order[i]))order.splice(i+1,0,order[i])}
   /* Flurry: Spd% chance of one extra strike, straight after that side's first */
   for(const sd of['a','d'])if((sd==='a'||f.D)&&has(sd==='a'?a:d,'flurry')&&rn()<(sd==='a'?a:d).spd){order.splice(order.indexOf(sd)+1,0,sd)}
   let whirled=false;/* Whirlwind can only fire once per exchange */
