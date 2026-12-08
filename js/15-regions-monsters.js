@@ -19,8 +19,8 @@ IT.mallet={n:'Mallet',t:'heavy',kind:'claw',mt:6,hit:85,crit:0,r:[1,1],uses:99,k
 IT.armClaws={n:'Claws',t:'heavy',kind:'claw',mt:6,hit:80,crit:0,r:[1,1],uses:99,key:'fangs'};
 IT.pincers={n:'Pincers',t:'blade',kind:'claw',mt:5,hit:90,crit:5,r:[1,1],uses:99,key:'fangs'};
 IT.hooves={n:'Hooves',t:'blade',kind:'claw',mt:5,hit:90,crit:0,r:[1,1],uses:99,key:'hooves'};
-/* the Crystal Heart's attacks: Shatter (crystals grow on the target and shatter) at range, Crystal Spikes on anyone standing next to it */
-IT.shatter={n:'Shatter',t:'art',kind:'talisman',el:'crystal',mt:6,hit:85,crit:0,r:[2,6],uses:99,mag:true,key:'shatter'};
+/* the Crystal Heart's attacks: Eye Beam (a laser from its eye, art/fx/laser-beam.png) at range, Crystal Spikes on anyone standing next to it */
+IT.shatter={n:'Eye Beam',t:'art',kind:'talisman',el:'crystal',mt:6,hit:85,crit:0,r:[2,6],uses:99,mag:true,key:'shatter',beam:true};
 IT.crystalSpikes={n:'Crystal Spikes',t:'art',kind:'talisman',el:'crystal',mt:8,hit:90,crit:0,r:[1,1],uses:99,mag:true,key:'shatter'};
 IT.magmaBreath={n:'Magma Breath',t:'art',kind:'talisman',el:'fire',mt:9,hit:80,crit:0,r:[1,2],uses:99,mag:true,key:'magmaBreath'};
 SKILLS.venom={n:'Venom',cost:15,d:'On a hit, poisons the target: it loses 2 HP at the start of each of its turns for 3 turns (never below 1 HP).'};
