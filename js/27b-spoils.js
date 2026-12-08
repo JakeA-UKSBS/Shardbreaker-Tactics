@@ -13,7 +13,7 @@ async function spoilsScreen(o){
     const nIt=items.filter((k,j)=>S.give[j]==null&&U.some(u=>takes(u,k))).length;
     const left=[nIt&&`Item ×${nIt}`,rel.length&&S.relic==null&&'Relic ×1',forgers.length&&S.forge==null&&'Weapon upgrade ×1',learners.length&&S.skill==null&&'Skill ×1'].filter(Boolean);
     const needRel=rel.length&&S.relic==null;
-    const squad=`<section class="sp-sec sp-squad"><h3>Squad${items.length?' &amp; items':''}</h3>${items.length?`<p>Found ${items.map(k=>`<b>${IT[k].n}</b>`).join(', ')}. Tap an item on the unit who takes it.</p>`:''}
+    const squad=`<section class="sp-sec sp-squad"><h3>Squad${items.length?' · Items':''}</h3>${items.length?`<p>Found ${items.map(k=>`<b>${IT[k].n}</b>`).join(', ')}. Tap an item on the unit who takes it.</p>`:''}
       ${U.map((u,i)=>`<div class="sp-u"><img src="${uSpr(u)}" alt=""><div class="sp-ui"><b>${u.name}</b><span>${(o.note&&o.note[u.id])||`${CLS[u.cls].n} · Lv ${u.lv}`}</span>${squadHp(u)}</div>
         <div class="sp-its">${items.map((k,j)=>`<button type="button" class="sp-it${S.give[j]===i?' on':''}" data-sp="g${j}:${i}" aria-label="Give ${IT[k].n} to ${u.name}"${takes(u,k)?'':' disabled title="Can’t use it"'}><img src="${icon(k)}" alt=""></button>`).join('')}</div></div>`).join('')}</section>`;
     const relic=rel.length?`<section class="sp-sec sp-wide"><h3>${o.relics.title||'Relic'}${sub('Take one')}</h3><div class="sp-rels">${rel.map((k,x)=>`<button type="button" class="sp-rel${S.relic===x?' on':''}" data-sp="r${x}"><span><img src="${relicArt(k)}" alt=""><b>${RELICS[k].n}</b></span><em>${RELICS[k].d}</em></button>`).join('')}</div></section>`:'';
