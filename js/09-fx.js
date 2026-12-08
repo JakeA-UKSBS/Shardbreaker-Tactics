@@ -224,7 +224,7 @@ const TILE_FX={
   /* the Swamp Ooze's Gunk Shot: a lump of mud (the acid glob, tinted brown) flies to the target and splats */
   gunk:async(tiles,u)=>{const[x,y]=tiles[0]||[u.x,u.y],o=unitAt(x,y)||{x,y,sz:1},b=uBox(u),[ex,ey]=fxMid(o);FX_TINT='sepia(1) saturate(1.6) hue-rotate(-15deg) brightness(.62)';
     try{await fxFly(FX.acidGlob,b.l+b.w/2,b.t+b.h*.5,ex,ey,1.3);fxPlay(FX.acidSplash,ex,ey,{k:1.4})}finally{setTimeout(()=>FX_TINT='',D(400))}},
-  leafGuard:(tiles,u)=>{const b=uBox(u);return fxPlay(FX.leafGuard,b.l+b.w/2,b.t+b.h-2,{k:1.4})},/* Bark Skin: leaves grow up round the Treant */
+  leafGuard:(tiles,u)=>{const b=uBox(u);return fxPlay(FX.leafGuard,b.l+b.w/2,b.t-4,{k:.7})},/* Bark Skin: a small bloom opens over the Treant's head */
   tendrils:tiles=>Promise.all(tiles.map(([x,y])=>{const p=tileTop(x,y,vhOf(x,y));return fxPlay(FX.tendrils,p.x,p.y+TH/2+4,{k:1.4})})),
   leaves:tiles=>Promise.all(tiles.map(([x,y])=>{const p=tileTop(x,y,vhOf(x,y));return fxPlay(FX.vineLeaves,p.x,p.y+TH/2-6,{k:1.4})})),
   spike:tiles=>Promise.all(tiles.map(([x,y])=>{const p=tileTop(x,y,vhOf(x,y));return fxPlay(FX.earthSpike,p.x,p.y+TH/2+2,{k:.75})})),
