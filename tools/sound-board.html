@@ -64,7 +64,7 @@ REGIONS.forEach(([k,n])=>add('Ambience',k,n+' (loops on its map, events and batt
 add('Magic','holy','Mender / Saint / Paladin light abilities','sfx',false);add('Magic','summon','Seren’s familiar appearing','sfx',false);
 /* statuses */
 [['poison','Poison lands'],['debuff','a debuff lands (Weak, Sundered, Blind, Root)'],['slow','Slow lands']].forEach(([k,w])=>add('Statuses',k,w));
-add('Statuses','stun','Stun lands','sfx',false);add('Statuses','buff','a buff lands (Rally, Valour, Anthem, Shield Up...)','sfx',false);add('Statuses','statusoff','a status wears off','sfx',false);
+add('Statuses','stun','Stun lands','sfx',false);add('Statuses','buff','a buff lands (Rally, Valour, Anthem, Counter Stance...)','sfx',false);add('Statuses','statusoff','a status wears off','sfx',false);
 /* movement */
 [['step','footsteps (grass)'],['hoof','cavalry moving'],['flap','fliers moving'],['jump','climbing to higher ground'],['move','unit picked up to move']].forEach(([k,w])=>add('Movement',k,w));
 [['step-sand','footsteps on sand'],['step-snow','footsteps on snow'],['step-stone','footsteps on stone'],['step-mud','footsteps in mud / shallow water']].forEach(([k,w])=>add('Movement',k,w,'sfx',false));

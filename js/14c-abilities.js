@@ -28,7 +28,7 @@ const STATUS={
   quickened:{n:'Quickened',tick:'start',d:'+1 Move and +1 Spd.'},
   gemGuard:{n:'Gem Guard',tick:'start',d:'+1 Def and +1 Res.'},
   cowed:{n:'Cowed',tick:'end',bad:1,d:'−1 Str, Mag, Def and Res.'},
-  shieldUp:{n:'Shield Up',tick:'start',d:'Counterattacks deal 1.3×.'},
+  shieldUp:{n:'Counter Stance',tick:'start',d:'Counterattacks deal 1.3×.'},
   valour:{n:'Valour',tick:'start',d:'Deals 20% more damage.'},
   anthem:{n:'Anthem',tick:'start',d:'Deals 30% more damage and +10 Hit.'},
   iceShield:{n:'Ice Shield',tick:'start',d:'+3 Def.'},
@@ -136,8 +136,6 @@ const ABIL={
   /* Raptor (Adventurer) */
   rally:{n:'Rally',cd:3,side:'self',shape:'burst1',give:['rally',2],others:1,d:'Allies around him get +2 Str and +2 Def for 2 turns.'},
   stormOfSteel:{n:'Storm of Steel',cd:3,side:'foe',r:[1,1],dmg:.6,hits:4,crit:1,d:'Four cuts from both swords at 0.6× each; every cut can crit.'},
-  cleanCut:{n:'Clean Cut',cd:2,side:'foe',r:[1,1],dmg:1.2,hit:10,d:'1.2× damage, as accurate as a normal attack.'},
-  shieldUp:{n:'Shield Up',cd:3,side:'self',self:[['guard',1],['shieldUp',1]],d:'Guard, and his counterattacks deal 1.3×, until your next turn.'},
   /* Lysander (Minstrel) */
   songOfValour:{n:'Song of Valour',mp:6,side:'self',shape:'burst2',give:['valour',2],others:1,d:'Allies within 2 tiles deal 20% more damage for 2 turns.'},
   lullaby:{n:'Lullaby',mp:8,side:'foe',r:[1,1],shape:'cone',aim:'dir',st:['stun',1,.5],d:'A cone of song (4 tiles): 50% chance to Stun each enemy hit.'},
@@ -190,7 +188,7 @@ const KITS={
   zwei:{mp:0,abil:['heavyBlow','whirlwind','battleFocus']},
   rook:{passive:'slippery',mp:0,abil:['backstab','smokeBomb','tumble']},
   rhyn:{passive:'heroic',mp:0,abil:['shieldBash','challenge','holdTheLine','rescue']},
-  raptor:{passive:'swiftStriker',mp:0,abil:['stormOfSteel','whirlwind','counterStance']},
+  raptor:{passive:'swiftStriker',mp:0,abil:['rally','stormOfSteel','whirlwind','counterStance']},
   lysander:{passive:'audience',mp:24,abil:['songOfValour','lullaby','soothingBallad','encore'],
     asc:{'Bard':{songOfValour:'anthem',lullaby:'grandLullaby',soothingBallad:'soothingHymn'}}}/* as a Bard: stronger songs, shorter waits */
 };
@@ -275,7 +273,7 @@ function abBlock(u,id){const a=ABIL[id],cd=(u.cd||{})[id]||0;if(a.once&&cd>0)ret
   if(a.side!=='self'&&!aimTiles(u,id).size)return'No target in range';return null}
 
 /* ---- combat hooks (called from calc, reach and the turn loop) ---- */
-/* the last step of every damage roll: Weak, Guard, Bulwark, Shield Up */
+/* the last step of every damage roll: Weak, Guard, Bulwark, Counter Stance */
 /* br (optional): collects [label, multiplier] for the dev-mode breakdown */
 function dmgMods(x,y,ctx,dmg,br){
   let m=1;const f=(l,v)=>{m*=v;if(br)br.push([l,v])};if(hasSt(x,'weak'))f('Weak',.7);if(hasSt(x,'anthem'))f('Anthem',1.3);else if(hasSt(x,'valour'))f('Valour',1.2);if(hasSt(y,'guard'))f('Target on Guard',.7);if(hasSt(x,'shieldUp')&&ctx&&ctx.init!==x)f('Shield Up counter',1.3);

@@ -301,11 +301,12 @@ A spirit-speaker who bargained with something old to save her village. Gentle, b
 A farm boy who left home with a borrowed sword the day the beasts came. Eager, lucky, and better at this than anyone expected.
 - **Ascends into:** Hero.
 - **Weapons:** twin khopesh (swords); as a Hero he also gets an atlatl (throwing spears, range 1–2) and can use spears and lances as well as swords.
-- **Look:** light armour in orange, sword and round shield.
-- **Passive: Beginner’s Luck.** +10 Crit and +10 Avoid while at full HP.
+- **Look:** light armour in orange, two swords (new art to come from Rhi).
+- **Passive: Swift Striker.** +1 Spd for each adjacent enemy, and he doubles at 3+ Spd faster instead of 4.
 - **Rally** (burst r1 · CD 3): adjacent allies get +2 Str and +2 Def for 2 turns.
-- **Clean Cut** (single, adjacent · CD 2): 1.2× Str, as accurate as a normal attack.
-- **Shield Up** (self · CD 3): Guard, and his counters deal 1.3× until your next turn.
+- **Storm of Steel** (single, adjacent · CD 3): four cuts at 0.6× Str; every cut can crit.
+- **Whirlwind** (burst r1 · CD 3): 0.9× to every adjacent enemy (shared with Zwei).
+- **Counter Stance** (self · CD 3): Guard, and his counters deal 1.3× until your next turn (shared with Jun).
 
 ## Old / unused characters
 
