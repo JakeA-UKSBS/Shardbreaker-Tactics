@@ -10,9 +10,10 @@ async function spoilsScreen(o){
   const forgeOk=u=>{const w=weaponOf(u);return!!w&&forgeLv(w)<FORGE_MAX},forgers=o.forge?U.map((u,i)=>i).filter(i=>forgeOk(U[i])):[];
   const sub=t=>t?` <small>· ${t}</small>`:'';
   const draw=()=>{
-    const left=[...items.map((k,j)=>S.give[j]==null&&U.some(u=>takes(u,k))&&`who takes the ${IT[k].n}`),forgers.length&&S.forge==null&&'the weapon upgrade',learners.length&&S.skill==null&&'a skill'].filter(Boolean);
+    const nIt=items.filter((k,j)=>S.give[j]==null&&U.some(u=>takes(u,k))).length;
+    const left=[nIt&&`Item ×${nIt}`,rel.length&&S.relic==null&&'Relic ×1',forgers.length&&S.forge==null&&'Weapon upgrade ×1',learners.length&&S.skill==null&&'Skill ×1'].filter(Boolean);
     const needRel=rel.length&&S.relic==null;
-    const squad=`<section class="sp-sec sp-squad"><h3>Squad${items.length?' &amp; items':''}</h3>${items.length?`<p>Found ${items.map(k=>`<b>${IT[k].n}</b>`).join(', ')}. Tap an item on the unit who takes it.</p>`:''}
+    const squad=`<section class="sp-sec sp-squad"><h3>Squad${items.length?' · Items':''}</h3>${items.length?`<p>Found ${items.map(k=>`<b>${IT[k].n}</b>`).join(', ')}. Tap an item on the unit who takes it.</p>`:''}
       ${U.map((u,i)=>`<div class="sp-u"><img src="${uSpr(u)}" alt=""><div class="sp-ui"><b>${u.name}</b><span>${(o.note&&o.note[u.id])||`${CLS[u.cls].n} · Lv ${u.lv}`}</span>${squadHp(u)}</div>
         <div class="sp-its">${items.map((k,j)=>`<button type="button" class="sp-it${S.give[j]===i?' on':''}" data-sp="g${j}:${i}" aria-label="Give ${IT[k].n} to ${u.name}"${takes(u,k)?'':' disabled title="Can’t use it"'}><img src="${icon(k)}" alt=""></button>`).join('')}</div></div>`).join('')}</section>`;
     const relic=rel.length?`<section class="sp-sec sp-wide"><h3>${o.relics.title||'Relic'}${sub('Take one')}</h3><div class="sp-rels">${rel.map((k,x)=>`<button type="button" class="sp-rel${S.relic===x?' on':''}" data-sp="r${x}"><span><img src="${relicArt(k)}" alt=""><b>${RELICS[k].n}</b></span><em>${RELICS[k].d}</em></button>`).join('')}</div></section>`:'';
@@ -21,7 +22,7 @@ async function spoilsScreen(o){
     const right=relic+forge+skill;
     modalEl.innerHTML=`<div class="mbox spoils"><div class="sp-head"><div><div class="eyebrow">${o.eyebrow}</div><h2>${o.title}</h2>${o.text?`<p>${o.text}</p>`:''}</div><div class="sp-gold"><img src="${coinArt()}" alt="">+${o.gold} gold<span>· ${gold()} total</span></div></div>
       <div class="sp-body">${squad}${right?`<div class="sp-right">${right}</div>`:''}</div>
-      <div class="sp-foot"><span>${needRel?'Choose a relic to continue.':left.length?`Still to choose: ${left.join(', ')}. Anything left goes unclaimed.`:'All set.'}</span><button class="go" type="button" data-sp="ok"${needRel?' disabled':''}>${o.btn||'Continue'}</button></div></div>`;
+      <div class="sp-foot"><span>${left.length?`Still to choose: ${left.join(', ')}`:'All set.'}</span><button class="go" type="button" data-sp="ok"${needRel?' disabled':''}>${o.btn||'Continue'}</button></div></div>`;
     modalEl.hidden=false;
   };
   draw();
