@@ -50,16 +50,14 @@ async function winScreen(){
   const bossWin=run.kind==='boss',final=bossWin&&(run.act||1)>=ACTS,rw=battleRewards();
   if(perma){run.lost=(run.lost||0)+fallen.length;(run.fallen=run.fallen||[]).push(...fallen.map(u=>({n:u.name,c:CLS[u.cls].n,act:run.act||1,floor:run.n})))}if(bossWin&&!prof.bosses.includes(actBiome().id)){prof.bosses.push(actBiome().id);saveProf()}
   const gg=(GOLDWIN[run.kind]||GOLDWIN.battle)+(R('plenty')?15:0)+(rw.gold||0);run.gold=gold()+gg;afterFightMeals();
-  const ro=survivors.map(u=>`<div><img src="${portrait(u)}" alt="">${u.name}<span class="hint">Lv ${u.lv} · ${Math.min(u.maxhp,u.hp+afterHeal())}/${u.maxhp} HP</span></div>`).join('')+fallen.map(u=>`<div class="dead"><img src="${portrait(u)}" alt="">${u.name}<span class="hint">${perma?'Fallen':'Back up at 1 HP'}</span></div>`).join('');
   /* beating the Crystal Heart ends the run: straight to Victory, no floor summary, loot or skills */
-  if(!final){await modal(`<div class="eyebrow">Act ${run.act||1} · Floor ${run.n} of ${actLen()} won · Turn ${state.turn}</div><h2>${BATTLE.title}</h2><p>${final?'The run is complete.':bossWin?`${TheN(actBiome())} is cleared. The road leads on to ${theN(run.act>=2?BIOMES.heart:BIOMES[run.biomes[run.act]])}.`:''}</p><div class="roster">${ro}</div><p>${rw.length?`Found: ${rw.map(k=>`<b>${IT[k].n}</b>`).join(', ')}. `:''}<span class="gold">+${gg} gold</span></p><div class="mbtns"><button class="go" type="button" data-m="next">${final?'Finish':'Press on'}</button></div>`);
-  for(const k of rw)await giveTo(k,'From the battlefield.',true);
-  if(run.pendSkill){run.pendSkill=null;await learnSkill()}}
-  else run.pendSkill=null;
-  if(run.kind==='elite'){await relicPick(2,['c','u'],'The elite’s spoils','');
-    const u=await pickUnit(`Choose a unit for a ${rwTag('weapon')} upgrade +1`,'',u=>{const w=weaponOf(u);return!w?'No weapon':forgeLv(w)>=FORGE_MAX?'Already +3':null},'Leave it',undefined,'weapon');
-    if(u){const w=weaponOf(u);forge(w);sfx('item');toast(`${u.name}’s weapon is now the ${IT[w.k].n}`)}}
-  if(bossWin&&!final)await relicPick(3,['u','r'],'The boss’s hoard','');
+  /* beating the Crystal Heart ends the run: straight to Victory, no spoils */
+  if(!final){const note={};for(const u of fallen)note[u.id]=perma?'Fallen':'Back up at 1 HP';
+    await spoilsScreen({eyebrow:`Act ${run.act||1} · Floor ${run.n} of ${actLen()} won · Turn ${state.turn}${run.kind==='elite'?' · Elite':bossWin?' · Boss':''}`,title:BATTLE.title,
+      text:bossWin?`${TheN(actBiome())} is cleared. The road leads on to ${theN(run.act>=2?BIOMES.heart:BIOMES[run.biomes[run.act]])}.`:'',gold:gg,items:rw,note,
+      relics:run.kind==='elite'?{n:2,rs:['c','u'],title:'Relic'}:bossWin?{n:3,rs:['u','r'],title:'The boss’s hoard'}:null,forge:run.kind==='elite',skill:!!run.pendSkill,btn:'Press on'});
+  }
+  run.pendSkill=null;
   if(final){const news=endRun(true);sfx('fanfare');await modal(`<div class="endban win">Victory</div><div class="eyebrow">${seedTag(run.seed)}${run.asc?` · Ascension ${run.asc}`:''} · ${fmtTime(run.time)}</div><h2>The blight is broken</h2>${newsHTML(news)}<div class="roster">${run.roster.map(u=>`<div><img src="${portrait(u)}" alt="">${u.name}<span class="hint">${CLS[u.cls].n}</span></div>`).join('')}</div><div class="mbtns"><button class="go" type="button" data-m="ok">Back to title</button></div>`);
     try{localStorage.removeItem(SAVE)}catch(_){}run=null;titleScreen();return}
   if(bossWin){run.act=(run.act||1)+1;run.map=genMap();run.pos=null;run.path=[];const B=actBiome();
