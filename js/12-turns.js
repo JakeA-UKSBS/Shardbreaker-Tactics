@@ -95,7 +95,7 @@ function effChart(){
   const names=f=>[...new Set(mons.filter(f).map(k=>CLS[k].n))].sort();
   /* one row per kind of attack: what it is ×2 against (types, plus single monsters weak to that element) and who resists it (½) */
   const rows=[[['warHammer'],null,['armoured']],[['huntingSpear','shortBow','longbow','yewGreatbow','horseBow','rapidBow'],null,['beast']],[['giantslayer'],null,['colossal']],
-    [['dawnSigil','holySeal','holySword'],'light',['infernal']],[['fireSigil'],'fire',['plant','ice']],[['stormSigil'],'lightning',['ooze']],[['frostSigil'],'ice',['scaled']]];
+    [['dawnSigil','holySword'],'light',['infernal']],[['fireSigil'],'fire',['plant','ice']],[['stormSigil'],'lightning',['ooze']],[['frostSigil'],'ice',['scaled']]];
   const row=([ws,el,tags])=>{const ts=tags.map(t=>t==='colossal'?['Every 2×2 or 3×3 boss']:names(k=>tagsOf({cls:k}).includes(t))).flat(),
       wk=el?names(k=>weakOf({cls:k}).includes(el)&&!ts.includes(CLS[k].n)):[],rs=el?names(k=>resOf({cls:k}).includes(el)):[];
     return`<div class="ec-r"><div class="ec-w">${ws.map(ic).join('')}${el?`<b>${{light:'Light',fire:'Fire',lightning:'Lightning',ice:'Ice'}[el]}</b>`:''}</div><span class="ec-a">▶<em>×2</em></span>
@@ -163,6 +163,8 @@ async function fight(a,ai,d){
   if(a.hp>0&&has(a,'cleave'))for(const o of state.units)if(o!==d&&o.hp>1&&hostile(o,a)&&man(o,d)===1){const h=Math.min(3,o.hp-1);o.hp-=h;pop(o,'-'+h,'crit')}
   if(a.hp>0&&has(a,'hitAndRun')&&man(a,d)===1){let best=null,bd=-1;for(const[dx,dy]of DIRS){const x=a.x+dx,y=a.y+dy;if(x<0||y<0||x>=MW||y>=MH||unitAt(x,y)||mcost(a,x,y)>=99||!canStep(a,a.x,a.y,x,y))continue;
     const dd=Math.min(99,...state.units.filter(o=>hostile(o,a)&&o.hp>0).map(o=>man(o,{x,y})));if(dd>bd){bd=dd;best={x,y}}}if(best&&bd>1){a.x=best.x;a.y=best.y}}
+  /* a fire hit on someone standing in acid sets the pool off */
+  {const el=(u,i)=>i>=0&&u.items[i]?(IT[u.items[i].k]||{}).el:null,ts=[];for(const e of res.ev)if(e.dmg>0){const[by,i,t]=e.by==='a'?[a,ai,d]:[d,res.f.di,a];if(el(by,i)==='fire')ts.push([t.x,t.y])}if(ts.length)acidBoom(ts)}
   render();if(a.hp<=0||d.hp<=0)await sleep(380);
   state.units=state.units.filter(u=>u.hp>0);busy=false;render();checkEnd();
 }
@@ -203,6 +205,15 @@ function refreeze(){for(const u of state.units){if(u.hp<=0||pasOf(u)!=='refreeze
    It can kill: the dead are cleared and the fight checked straight away */
 const FIRE_DMG=4;
 function fireHurt(u){const d=Math.min(FIRE_DMG,u.hp);u.hp-=d;pop(u,'Flame Wall -'+d,'crit');sfx('fire');if(u.hp<=0){render();state.units=state.units.filter(o=>o.hp>0);checkEnd()}}
+/* the frog's Acid Pool (state.acid: tile -> {t: enemy turns left, p: which pool}): enemies that start their turn in it are Poisoned.
+   Fire sets a pool off: every enemy standing in it takes ACID_BOOM, and the pool is gone */
+const ACID_BOOM=12;
+function acidTick(){if(!state.acid)return;for(const u of state.units)if(u.team==='e'&&u.hp>0&&state.acid[key(u.x,u.y)]&&!u.psn){u.psn=3;pop(u,'Poisoned','crit');sfx('poison')}}
+function acidBoom(ts){if(!state.acid||!ts||!ts.length)return false;const pools=new Set(ts.map(([x,y])=>state.acid[key(x,y)]).filter(Boolean).map(o=>o.p));if(!pools.size)return false;
+  const ks=Object.keys(state.acid).filter(k=>pools.has(state.acid[k].p));sfx('fire');shake();
+  for(const k of ks){const[x,y]=k.split(',').map(Number),t=tileTop(x,y,vhOf(x,y));if(typeof FX!=='undefined'&&FX.shockwave)fxPlay(FX.shockwave,t.x,t.y+TH/2,{k:1});const u=unitAt(x,y);
+    if(u&&u.team==='e'&&u.hp>0){const d=Math.min(ACID_BOOM,u.hp);u.hp-=d;pop(u,'Acid blast -'+d,'crit')}delete state.acid[k]}
+  render();if(state.units.some(u=>u.hp<=0)){state.units=state.units.filter(u=>u.hp>0);checkEnd()}return true}
 function fireTick(){if(!state.fire)return;for(const u of state.units.slice())if(u.team==='e'&&u.hp>0&&state.fire[key(u.x,u.y)])fireHurt(u)}
 /* does the cheapest path from where it stands to (tx,ty) cross a fire tile (its start tile not counted)? */
 function fireCrossed(u,tx,ty){if(!state.fire||!Object.keys(state.fire).length)return false;const S=key(u.x,u.y),dist={[S]:0},prev={},q=[[0,u.x,u.y]];
@@ -252,7 +263,7 @@ async function enemyPhase(){
   for(const u of state.units)if(u.team==='p')u.stone=0;
   banner('Enemy Phase','e');await sleep(950);
   for(const u of state.units)if(u.team==='e')for(const k in u.cd||{})if(u.cd[k]>0)u.cd[k]--;
-  phaseHeal('e');refreeze();tickSt('e','start');burnTick('e');fireTick();render();await runAI('e');tickSt('e','end');
+  phaseHeal('e');refreeze();tickSt('e','start');burnTick('e');fireTick();acidTick();render();await runAI('e');tickSt('e','end');
   busy=false;if(over)return;
   spawnWaves(state.turn+1);
   state.turn++;state.units.forEach(u=>{u.acted=false;u.canto=0});phase='player';phaseHeal('p');abPlayerStart();
@@ -288,7 +299,8 @@ function aiAbil(e,tiles,ps,canAtk){
     const from=a.side==='tile'?[[e.x,e.y]]:tiles;
     for(const[x,y]of from){const v={...e,x,y};
       for(const k of aimTiles(v,id)){const[tx,ty]=k.split(',').map(Number);let s=ter(x,y).av/10;
-        if(a.side==='tile'&&!a.dmg){/* Flicker: escape to the tile furthest from the nearest foe */
+        if(a.bound){const nf=(px,py)=>Math.min(99,...state.units.filter(o=>o.hp>0&&hostile(o,e)&&!o.wall).map(o=>Math.abs(o.x-px)+Math.abs(o.y-py))),d0=nf(e.x,e.y),d1=nf(tx,ty);s=d1<d0?(d0-d1)*3:0}/* Bound: worth it for getting closer up or down a ledge */
+        else if(a.side==='tile'&&!a.dmg){/* Flicker: escape to the tile furthest from the nearest foe */
           if(e.hp*2>=e.maxhp||!near(e.x,e.y,1))continue;s+=15+Math.min(...ps.map(p=>man({x:tx,y:ty},p)))}
         else{const lx=a.side==='tile'?tx:x,ly=a.side==='tile'?ty:y,w={...e,x:lx,y:ly},h=abHits(a.side==='tile'?w:v,id,tx,ty),s0=s;h.foes=h.foes.filter(t=>!t.wall);/* monster moves aren't wasted on walls */
           for(const t of h.foes){const V=a.dmg?abVs(w,id,t):abVs(w,id,t,0),hc=V.hit/100,dm=V.dmg*V.n;

@@ -71,7 +71,7 @@ function render(){breakWalls();
   const tk=danger&&phase==='player'?(ui==='terrain'?threatTile:(sel&&(ui==='menu'||ui==='target'||ui==='confirm'||ui==='items'))?key(byId(sel).x,byId(sel).y):null):null,thr=new Set(tk&&dg.get(tk)||[]);
   const tset=new Set(targets.flatMap(u=>cellsOf(u.x,u.y,u.sz||1).map(c=>key(...c)))),su=sel&&byId(sel),healer=su&&staffIdx(su)>=0&&!atkTargets(su).length&&eqIdx(su)<0;
   boardEl.querySelectorAll('.tile').forEach(t=>{
-    const k=t.dataset.k;t.classList.remove('mv','atk','hl','dg','tg','cur');t.classList.toggle('ice',!!(state.ice&&state.ice[k]));t.classList.toggle('fwall',!!(state.fire&&state.fire[k]));t.classList.toggle('frz',!!(state.frz&&state.frz[k]));
+    const k=t.dataset.k;t.classList.remove('mv','atk','hl','dg','tg','cur');t.classList.toggle('ice',!!(state.ice&&state.ice[k]));t.classList.toggle('fwall',!!(state.fire&&state.fire[k]));t.classList.toggle('acid',!!(state.acid&&state.acid[k]));t.classList.toggle('frz',!!(state.frz&&state.frz[k]));
     if(dg.has(k))t.classList.add('dg');
     if((ui==='move'||(ui==='idle'&&inspect))&&moveSet){if(moveSet.has(k))t.classList.add('mv');else if(fringe.has(k))t.classList.add(healer?'hl':'atk')}
     if((ui==='target'||ui==='confirm')&&tset.has(k))t.classList.add(tmode==='heal'?'hl':'atk','tg');
@@ -207,7 +207,7 @@ function drawSheet(){
   const dis=L.length<2?' disabled':'';
   el.innerHTML=`<div class="sbx ${u.team}" role="dialog" aria-label="${u.name} details">
    <div class="snav"><button type="button" data-s="prev" aria-label="Previous unit"${dis}>◀</button><span>${{p:'Allies',e:'Enemies',g:'Others'}[u.team]} · ${idx}/${L.length}</span><button type="button" data-s="next" aria-label="Next unit"${dis}>▶</button><button type="button" class="sx" data-s="x" aria-label="Close">✕</button></div>
-   <div class="shd"><img ${picAttrs(portrait(u),92)} alt=""><div class="shi"><b class="sn">${u.name}</b><span class="sc">${CLS[u.cls].n}${u.boss?' <em>Boss</em>':''}</span>${tagsOf(u).length?`<button type="button" class="stags" data-s="chart" aria-label="Effective damage chart">${tagsOf(u).map(t=>`<img src="${tagArt(t)}" alt="">${TAGS[t].n}`).join(' · ')}</button>`:''}<span class="slv">Lv ${u.lv}${u.team==='p'?` · ${u.exp} EXP`:''}</span><div class="hp"><span class="bar"><i style="width:${u.bars?barsOf(u).frac*100:u.hp/u.maxhp*100}%${u.bars?`;background:${BAR_COL[barsOf(u).n]}`:''}"></i></span><span>${u.hp}/${u.maxhp} HP${u.bars?` · Bar ${barsOf(u).n}/${u.bars}`:''}</span></div></div></div>
+   <div class="shd"><img ${picAttrs(portrait(u),92)} alt=""><div class="shi"><b class="sn">${u.name}</b><span class="sc">${CLS[u.cls].n}${u.boss?' <em>Boss</em>':''}</span>${horseOf(u)?`<span class="sc">Horse: ${horseOf(u)}</span>`:''}${tagsOf(u).length?`<button type="button" class="stags" data-s="chart" aria-label="Effective damage chart">${tagsOf(u).map(t=>`<img src="${tagArt(t)}" alt="">${TAGS[t].n}`).join(' · ')}</button>`:''}<span class="slv">Lv ${u.lv}${u.team==='p'?` · ${u.exp} EXP`:''}</span><div class="hp"><span class="bar"><i style="width:${u.bars?barsOf(u).frac*100:u.hp/u.maxhp*100}%${u.bars?`;background:${BAR_COL[barsOf(u).n]}`:''}"></i></span><span>${u.hp}/${u.maxhp} HP${u.bars?` · Bar ${barsOf(u).n}/${u.bars}`:''}</span></div></div></div>
    <div class="stabs"><button type="button" data-s="p0" class="${sheetPg===0?'cur':''}">Personal</button><button type="button" data-s="p1" class="${sheetPg===1?'cur':''}">${isHi(u.cls,u.sz)||u.team==='p'?'Items':'Stats'}</button></div>
    <div class="spg">${pg}</div></div>`;
 }
