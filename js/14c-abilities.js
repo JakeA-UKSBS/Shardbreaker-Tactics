@@ -89,10 +89,10 @@ const ABIL={
   vortex:{n:'Vortex',tfx:'tendrils',mp:7,mag:1,el:'dark',side:'foe',r:[1,4],shape:'diamond2',aim:'any',dmg:.4,pull:1,d:'A dark whirl up to 4 away: 0.4× magic damage to every enemy within 2 tiles of it, and they are all pulled 1 tile towards the centre.'},
   darkPulse:{n:'Dark Pulse',mp:10,mag:1,el:'dark',side:'self',shape:'burst1',dmg:1,d:'1.0× magic damage to every enemy around her.'},
   /* Yvera (Ice Mage) */
-  iceShard:{n:'Ice Shard',mp:4,mag:1,el:'ice',side:'foe',r:[1,3],dmg:1,st:['chill',1],d:'1.0× magic damage up to 3 away, and Slow (−2 Move).'},
-  iceShield:{n:'Ice Shield',mp:5,el:'ice',side:'ally',r:[0,3],give:['iceShield',3],d:'An ally up to 3 away (or herself) gets +3 Def for 3 turns.'},
-  frostWall:{n:'Frost Wall',mp:8,el:'ice',side:'tile',wall:2,r:[1,3],shape:'wall',d:'Three tiles in a row, up to 3 away, freeze into ice walls for 2 enemy turns. Enemies can’t move through them; allies can.'},
-  blizzard:{n:'Blizzard',tfx:'ice',mp:10,mag:1,el:'ice',side:'foe',r:[1,3],shape:'area',aim:'any',dmg:.7,st:['chill',1],d:'A 3×3 storm of ice up to 3 away: 0.7× magic damage and Slow to every enemy in it.'},
+  iceShard:{n:'Ice Shard',mp:4,mag:1,el:'ice',side:'foe',r:[1,4],dmg:1,st:['chill',1],d:'1.0× magic damage up to 4 away, and Slow (−2 Move).'},
+  iceShield:{n:'Ice Shield',mp:5,el:'ice',side:'ally',r:[0,4],give:['iceShield',3],d:'An ally up to 4 away (or herself) gets +3 Def for 3 turns.'},
+  frostWall:{n:'Frost Wall',mp:8,el:'ice',side:'tile',wall:2,r:[1,4],shape:'wall',d:'Three tiles in a row, up to 4 away, freeze into ice walls for 2 enemy turns. Enemies can’t move through them; allies can. It can’t be put where an enemy stands.'},
+  blizzard:{n:'Blizzard',tfx:'ice',mp:10,mag:1,el:'ice',side:'foe',r:[1,4],shape:'area',aim:'any',dmg:.7,st:['chill',1],d:'A 3×3 storm of ice up to 4 away: 0.7× magic damage and Slow to every enemy in it.'},
   /* Drecken (Elemental Mage) */
   spark:{n:'Spark',mp:4,mag:1,el:'lightning',side:'foe',r:[1,3],dmg:1,st:['stun',1,.15],d:'1.0× magic damage up to 3 away, 15% chance to Stun.'},
   thunderclap:{n:'Thunderclap',mp:10,mag:1,el:'lightning',side:'self',shape:'burst1',dmg:1.1,st:['stun',1,.3],d:'1.1× magic damage to every enemy around him, 30% chance to Stun each.'},
@@ -319,7 +319,7 @@ function aimTiles(u,id){
   for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const d=Math.abs(x-u.x)+Math.abs(y-u.y);if(d<r0||d>r1)continue;
     if(a.charge&&d>1){const t=unitAt(x,y);if(!t||!chargeLand(u,t))continue}/* a Charge needs a way through to its target */
     if(a.aim==='dir'){if(d===1&&abHits(u,id,x,y).foes.length)s.add(key(x,y));continue}
-    if(a.side==='tile'){const o=unitAt(x,y);if(!o&&mcost(u,x,y)<99)s.add(key(x,y));continue}
+    if(a.side==='tile'){const o=unitAt(x,y);if(!o&&mcost(u,x,y)<99&&!(a.wall&&shapeTiles(u,id,x,y).some(([wx,wy])=>{const e=unitAt(wx,wy);return e&&e.hp>0&&hostile(e,u)})))s.add(key(x,y));continue}/* an ice wall can't go where an enemy stands */
     if(a.aim==='any'){const h=abHits(u,id,x,y);if((a.side==='ally'?h.allies:h.foes).length)s.add(key(x,y));continue}
     const o=unitAt(x,y);if(o&&o.hp>0&&(a.side==='foe'?hostile(o,u):!hostile(o,u)&&(o!==u||r0===0)&&(!a.encore||o.acted)))s.add(key(x,y))}
   return s;
