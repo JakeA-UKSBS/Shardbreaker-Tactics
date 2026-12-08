@@ -238,14 +238,13 @@ Object.assign(ABIL,{
   roll:{n:'Roll',cd:3,side:'foe',r:[1,3],dmg:1.2,charge:1,d:'Curls into a ball and rolls into a target up to 3 away: 1.2× damage.'},
   curlUp:{n:'Curl Up',cd:4,side:'self',solo:1,self:[['guard',1]],d:'Curls into its armour: takes 30% less damage until its next turn.'},
   venomSting:{n:'Venom Sting',cd:3,side:'foe',r:[1,1],dmg:.8,psn:1,d:'Strikes with its tail: 0.8× damage, and the target is Poisoned.'},
-  golemBash:{n:'Shield Bash',cd:2,side:'foe',r:[1,1],dmg:1,push:1,d:'1.0× damage and push 1.'},/* the Amethyst Golem's (Rhyn's hits harder) */
   regenerate:{n:'Regenerate',cd:4,side:'self',solo:1,healPct:.3,d:'Heals 30% of its max HP.'}
 });
 const MKITS={
   Lamia:['stoneGaze','constrict'],MudMonster:['gunkShot','mudHeal'],BogLurker:['grip'],
   Wolf:['howl','hamstring'],BlightedTreant:['graspingRoots','barkSkin'],HollowBear:['maul','roar'],
   MagmaSprite:['fireball','flicker'],BoulderGolem:['moltenFist','eruption','boulderToss'],MagmaDragon:['searingBreath','wingGust'],
-  SandWorm:['burrow','sandBlast'],Krondis:['deathRoll','corruptedWave'],PyriteColossus:['stalagmite','boulderToss'],AmethystGolem:['boulderToss','golemBash'],CaveBat:['leech','screech'],Armadillo:['roll','curlUp'],Scorpion:['venomSting'],Yeti:['groundSlam','yetiRoar'],BlightedStag:['charge'],AmethystTurtle:['hunkerDown','amethystBarrage'],GemSentinel:['gemGuard','shieldCharge'],FrostWolf:['frostBite','howl'],FrostWorm:['burrow','iceSpray'],HellHound:['flameBite','howl'],IceGolem:['iceBurst','regenerate']
+  SandWorm:['burrow','sandBlast'],Krondis:['deathRoll','corruptedWave'],PyriteColossus:['stalagmite','boulderToss'],AmethystGolem:['boulderToss','shieldBash'],CaveBat:['leech','screech'],Armadillo:['roll','curlUp'],Scorpion:['venomSting'],Yeti:['groundSlam','yetiRoar'],BlightedStag:['charge'],AmethystTurtle:['hunkerDown','amethystBarrage'],GemSentinel:['gemGuard','shieldCharge'],FrostWolf:['frostBite','howl'],FrostWorm:['burrow','iceSpray'],HellHound:['flameBite','howl'],IceGolem:['iceBurst','regenerate']
 };
 /* the Moves block on an enemy's Details sheet */
 function monSheet(u){const l=u.team==='e'?MKITS[u.cls]:null,P=PASSIVE[pasOf(u)],ph=P?`<div class="skr"><b>${P.n}</b><span class="tag">Passive</span><small>${P.d}</small></div>`:'';if(!l)return P?`<div class="sskill"><div class="skh"><span class="sl">Passive</span></div><div class="skl">${ph}</div></div>`:'';
