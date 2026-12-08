@@ -90,6 +90,7 @@ function render(){breakWalls();
     live.add(u.id);let el=uEls[u.id];
     if(!el){el=document.createElement('div');el.innerHTML='<img alt=""><div class="hpb"><i></i></div>';boardEl.appendChild(el);uEls[u.id]=el}
     el.className='unit '+u.team+(u.summon?' sum':'')+(u.stone?' stone':'')+(u.psn?' psn':'')+(u.boss?' boss':'')+(u.acted&&!u.canto&&!(busy&&u.id===lastActor)&&u.team==='p'?' done':'')+(thr.has(u.id)?' threat':'');
+    {let s=el.querySelector('.elder-mark');if(u.elder&&u.hp>0&&!s){s=document.createElement('img');s.className='elder-mark';s.alt='Elite';s.src=art('nodes/elite');el.appendChild(s)}else if(!(u.elder&&u.hp>0)&&s)s.remove()}/* an elite fight's Elder: the map's red skull by its health bar */
     {let h=el.querySelector('.halo');const on=u.hp>0&&hasSt(u,'halo');if(on&&!h){h=document.createElement('div');h.className='halo';el.appendChild(h)}else if(!on&&h)h.remove()}/* Revivify's halo floats over their head */
     const ub=uBox(u);
     /* units with a move frame (horses: Kaya) show it while they slide to a new tile */

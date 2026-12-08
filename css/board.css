@@ -493,3 +493,14 @@
     background-position: 111.111% 0;
   }
 }
+
+/* an elite fight's Elder: a small red skull (the map's elite icon) by its health bar */
+.unit .elder-mark {
+  position: absolute;
+  left: -6px;
+  bottom: -4px;
+  width: 16px !important;
+  height: 16px !important;
+  pointer-events: none;
+  image-rendering: pixelated;
+}

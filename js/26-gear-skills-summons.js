@@ -59,7 +59,7 @@ const FAMILIARS={spiritFrog:{cls:'SpiritFrog',n:'Spirit Frog',d:'wades through w
 /* CLS / FOE fields: see the CLASSES and ENEMY STATS keys in 01-data.js */
 Object.assign(CLS,{SpiritFrog:{n:'Spirit Frog',w:['blade'],body:'beast',mov:5,wade:true}});
 IT.tongue={n:'Tongue Lash',t:'blade',kind:'claw',mt:5,hit:90,crit:5,r:[1,2],uses:99,key:'fangs',reach:1};/* reach: lashes out to 2 tiles, no projectile */
-Object.assign(FOE,{SpiritFrog:{b:[21,6,0,7,7,3,4,5],g:[.65,.65,.65,.65,.65,.65,.65,.65],items:['tongue']}});
+Object.assign(FOE,{SpiritFrog:{b:[26,8,0,8,7,3,6,6],g:[.65,.65,.65,.65,.65,.65,.65,.65],items:['tongue']}});
 const famOf=u=>FAMILIARS[u.familiar]||FAMILIARS.spiritFrog;
 function summonTile(u){const probe={cls:famOf(u).cls};let best=null,bd=1e9;
   for(const[dx,dy]of DIRS){const x=u.x+dx,y=u.y+dy;if(x<0||y<0||x>=MW||y>=MH||unitAt(x,y)||mcost(probe,x,y)>=99)continue;
