@@ -621,7 +621,7 @@ const unitBox = (u) =>
 function unitDetail(u) {
   const C = CLS[u.cls],
     sk = [u.skill, ...(u.skills || []).map((x) => x.id)].filter(Boolean);
-  return `<div class="nu-head"><img src="${portrait(u)}" alt=""><div><b>${u.name}</b><span>${C.n} · Lv ${u.lv} · ${u.exp} EXP</span><span>HP ${u.hp}/${u.maxhp} · Move ${u.mov}</span></div></div>
+  return `<div class="nu-head"><img src="${portrait(u)}" alt=""><div><b>${u.name}</b><span>${C.n} · Lv ${u.lv} · ${u.exp} EXP</span><span>HP ${u.hp}/${u.maxhp} · Move ${u.mov}</span>${horseOf(u) ? `<span>Horse: ${horseOf(u)}</span>` : ""}</div></div>
   <div class="nu-stats">${shown(u)
     .filter((k) => k !== "hp")
     .map((k) => `<div><span>${SL[k]}</span><b>${u[k]}</b></div>`)
