@@ -459,3 +459,21 @@
   background-repeat: no-repeat;
   image-rendering: pixelated;
 }
+
+/* Maelis's Revivify: a white halo (art/fx/halo.png, 10 frames) floats over the unit's head */
+.unit .halo {
+  position: absolute;
+  left: 20%;
+  top: -52%;
+  width: 60%;
+  aspect-ratio: 1;
+  pointer-events: none;
+  background: url(../art/fx/halo.png) 0 0 / 1000% 100% no-repeat;
+  image-rendering: pixelated;
+  animation: halo 1s steps(10) infinite;
+}
+@keyframes halo {
+  to {
+    background-position: 111.111% 0;
+  }
+}
