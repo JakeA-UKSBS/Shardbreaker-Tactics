@@ -78,7 +78,7 @@ function calc(x,xw,y,yw,ctx){
   const avo=add(bv,'AS ×2',AS(y,yw)*2)+add(bv,'Lck',LK(y))+add(bv,'Early Edge',has(y,'earlyEdge')&&state.turn<=5?20:0)+add(bv,(t.n||'Terrain')+(dead?' (Keen Eye ignores)':has(x,'clearShot')&&t.av>0?' (Clear Shot ignores)':''),dead||yf||(has(x,'clearShot')&&t.av>0)?0:t.av)+add(bv,'Command aura',aura(y))+add(bv,'Relics, meals',RB.avo)+add(bv,'Statuses, passives',SB.avo);
   let crit=add(bc,'Relics, meals',RB.crit)+add(bc,'Statuses, passives',SB.crit)+add(bc,'Weapon Crit',xw.crit||0)+add(bc,'Class Crit',CLS[x.cls].crit||0)+add(bc,'Skl /2',Math.floor((x.skl+OL(x))/2))+add(bc,'Target Lck /2',-Math.floor(LK(y)/2));if(has(x,'focus')&&!state.units.some(o=>o!==x&&o.team===x.team&&o.hp>0&&man(o,x)===1))crit+=add(bc,'Focus',10);if(has(x,'wrath')&&x.hp*2<=x.maxhp)crit+=add(bc,'Wrath',15);
   const asx=AS(x,xw)+pinc(x,y),bonus=(has(x,'swiftstrike')&&ctx.init===x?3:0)+(has(x,'swiftStriker')?1:0)/* Swift Striker doubles at 3+ */+(has(x,'twinBolt')&&xw.el==='lightning'?3:0),asy=AS(y,yw);
-  return{dmg:resHalf(x,xw,y,dmgMods(x,y,ctx,Math.max(0,pow-df),mods)),pow,df,hit:clamp(acc-avo,0,100),crit:x.team==='e'?0:clamp(crit,0,100),n:asx+bonus-asy>=4?2:1,eff,hd,
+  return{dmg:resHalf(x,xw,y,dmgMods(x,y,ctx,Math.max(0,pow-df),mods)),pow,df,hit:clamp(acc-avo,0,100),crit:x.team==='e'?0:clamp(crit,0,100),n:asx+bonus-asy>=4?2:1,x2:xw.brave?2:1,eff,hd,
     br:{pow:bp,df:bd,acc:ba,avo:bv,crit:bc,mods,accT:acc,avoT:avo,critT:crit,noCrit:x.team==='e',asx,bonus,asy,mag:!!xw.mag}};
 }
 /* forecast: the numbers for the combat preview, before anything is rolled.
@@ -97,6 +97,8 @@ function resolve(a,ai,d){
   const order=['a'];if(f.D)order.push('d');if(f.A.n>1)order.push('a');if(f.D&&f.D.n>1)order.push('d');
   /* Quick Draw: a defender at half HP or less strikes first */
   if(f.D&&has(d,'quickDraw')&&d.hp*2<=d.maxhp){order.splice(order.indexOf('d'),1);order.unshift('d')}
+  /* brave weapons (Twin Khopesh): each of that side's attacks is two strikes in a row, like FE's Brave Sword */
+  {const bv=s=>s==='a'?f.aw.brave:f.dw&&f.dw.brave;for(let i=order.length-1;i>=0;i--)if(bv(order[i]))order.splice(i+1,0,order[i])}
   /* Flurry: Spd% chance of one extra strike, straight after that side's first */
   for(const sd of['a','d'])if((sd==='a'||f.D)&&has(sd==='a'?a:d,'flurry')&&rn()<(sd==='a'?a:d).spd){order.splice(order.indexOf(sd)+1,0,sd)}
   let whirled=false;/* Whirlwind can only fire once per exchange */
