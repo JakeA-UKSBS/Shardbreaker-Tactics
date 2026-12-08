@@ -242,7 +242,7 @@ Object.assign(ABIL,{
   curlUp:{n:'Curl Up',cd:4,side:'self',solo:1,self:[['guard',1]],d:'Curls into its armour: takes 30% less damage until its next turn.'},
   venomSting:{n:'Venom Sting',cd:3,side:'foe',r:[1,1],dmg:.8,psn:1,d:'Strikes with its tail: 0.8× damage, and the target is Poisoned.'},
   bound:{n:'Bound',cd:4,side:'tile',r:[1,3],bound:1,d:'Leaps up or down a ledge 2–3 high to a tile up to 3 away, at no Move cost.'},
-  acidPool:{n:'Acid Pool',cd:3,side:'tile',r:[1,3],shape:'sq2',acid:3,d:'Spits a 2×2 pool of acid up to 3 away for 3 enemy turns: enemies that start their turn in it are Poisoned. Fire sets it off: it explodes for 12 damage to every enemy standing in it.'},
+  acidPool:{n:'Acid Pool',cd:3,side:'tile',r:[1,3],shape:'sq2',acid:3,dmg:.5,d:'Spits a 2×2 pool of acid up to 3 away: 0.5× damage to every enemy it lands on. It lasts 3 enemy turns: enemies that start their turn in it are Poisoned. Fire sets it off: it explodes for 12 damage to every enemy standing in it.'},
   spiritBoon:{n:'Spirit Boon',mp:5,side:'ally',r:[1,4],summonOnly:1,give:['boon',3],d:'Her familiar, up to 4 away, gets +2 to its attack (Str or Mag) and +2 Def for 3 turns.'},
   revivify:{n:'Revivify',mp:12,once:1,side:'ally',r:[0,3],give:['halo',99],d:'An ally up to 3 away (or herself) gets a halo. The next time they would fall this fight, they get back up with half their HP instead, and the halo is gone. Once per fight.'},
   regenerate:{n:'Regenerate',cd:4,side:'self',solo:1,healPct:.3,d:'Heals 30% of its max HP.'}
