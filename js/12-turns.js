@@ -148,7 +148,7 @@ async function fight(a,ai,d){
   for(const u of[a,d])if(u.team==='p'&&u.hp<=0&&R('phoenix')&&!run.phx){u.hp=Math.min(10,u.maxhp);run.phx=1;pop(u,'Phoenix!','heal');sfx('heal');toast(`The Phoenix Feather saves ${u.name}`)}
   for(const[u,i,n]of[[a,ai,res.used.a],[d,res.f.di,res.used.d]]){if(i<0||!n)continue;const it=u.items[i];if(endless(it.k))continue;it.u-=n;if(it.u<=0){u.items.splice(i,1);sfx('broke');toast(`${u.name}'s ${IT[it.k].n} shattered`)}}
   const p=a.team==='p'?a:d.team==='p'?d:null,o=p===a?d:a;
-  for(const e of res.ev)if(e.psn){const t=e.by==='a'?d:a;if(t.team==='p'&&M('soup'))continue;if(t.hp>0){t.psn=3;sfx('poison');pop(t,'Poisoned','crit')}}
+  for(const e of res.ev)if(e.psn){const t=e.by==='a'?d:a;if(t.team==='p'&&M('soup'))continue;if(t.hp>0){t.psn=3;sfx('poison');poisonFx(t);pop(t,'Poisoned','crit')}}
   for(const e of res.ev)if(e.sts){const t=e.by==='a'?d:a,by=e.by==='a'?a:d;if(t.hp>0)for(const[k,n]of e.sts){if(stImmune(t,k))continue;addSt(t,k,n,by);pop(t,STATUS[k].n,'crit')}}
   for(const e of res.ev)if(e.stone){const t=e.by==='a'?d:a;if(t.hp>0&&!stImmune(t,'stone')){t.stone=1;pop(t,'Stone!','crit');sfx('earth');toast(`${t.name} is turned to stone and loses ${t.team==='p'?'their':'its'} next turn`)}}
   /* a summon's EXP goes to the unit that summoned it */
@@ -208,7 +208,7 @@ function fireHurt(u){const d=Math.min(FIRE_DMG,u.hp);u.hp-=d;pop(u,'Flame Wall -
 /* the frog's Acid Pool (state.acid: tile -> {t: enemy turns left, p: which pool}): enemies that start their turn in it are Poisoned.
    Fire sets a pool off: every enemy standing in it takes ACID_BOOM, and the pool is gone */
 const ACID_BOOM=12;
-function acidTick(){if(!state.acid)return;for(const u of state.units)if(u.team==='e'&&u.hp>0&&state.acid[key(u.x,u.y)]&&!u.psn){u.psn=3;pop(u,'Poisoned','crit');sfx('poison')}}
+function acidTick(){if(!state.acid)return;for(const u of state.units)if(u.team==='e'&&u.hp>0&&state.acid[key(u.x,u.y)]&&!u.psn){u.psn=3;pop(u,'Poisoned','crit');sfx('poison');poisonFx(u)}}
 function acidBoom(ts){if(!state.acid||!ts||!ts.length)return false;const pools=new Set(ts.map(([x,y])=>state.acid[key(x,y)]).filter(Boolean).map(o=>o.p));if(!pools.size)return false;
   const ks=Object.keys(state.acid).filter(k=>pools.has(state.acid[k].p));sfx('fire');shake();
   for(const k of ks){const[x,y]=k.split(',').map(Number),t=tileTop(x,y,vhOf(x,y));if(typeof FX!=='undefined'&&FX.shockwave)fxPlay(FX.shockwave,t.x,t.y+TH/2,{k:1});const u=unitAt(x,y);

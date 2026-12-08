@@ -66,10 +66,16 @@ function fillBox(img,src,flip){const go=f=>{if(img.dataset.s!==src)return;img.st
 /* the idle animation tick: swap units with a second idle frame (not while anything is animating) */
 setInterval(()=>{IDLE_T++;if(typeof state==='undefined'||!state||busy||typeof uEls==='undefined')return;
   for(const u of state.units){if(u.hp<=0||!hasIdle2(u))continue;const el=uEls[u.id];if(!el)continue;const img=el.firstChild,src=sprite(u,'idle',mapWk(u));if(img.dataset.s===src)continue;img.dataset.s=src;if(!sheetFit(img,src,u.sz))img.src=src}},IDLE_MS);
+/* Klaus's Flame Wall: a looping flame (art/fx/flame-wall.png) stands on each burning tile */
+const FLAMES={};
+function syncFlames(){const F=state.fire||{};for(const k in FLAMES)if(!F[k]||!FLAMES[k].isConnected){FLAMES[k].remove();delete FLAMES[k]}
+  for(const k in F)if(!FLAMES[k]){const[x,y]=k.split(',').map(Number),p=tileTop(x,y,vhOf(x,y)),d=document.createElement('div');d.className='flame-wall';
+    Object.assign(d.style,{left:p.x-32+'px',top:p.y+TH/2-50+'px',zIndex:(x+y)*4+3});boardEl.appendChild(d);FLAMES[k]=d}}
 function render(){breakWalls();
   const dg=danger&&phase==='player'?threatMap():new Map();
   const tk=danger&&phase==='player'?(ui==='terrain'?threatTile:(sel&&(ui==='menu'||ui==='target'||ui==='confirm'||ui==='items'))?key(byId(sel).x,byId(sel).y):null):null,thr=new Set(tk&&dg.get(tk)||[]);
   const tset=new Set(targets.flatMap(u=>cellsOf(u.x,u.y,u.sz||1).map(c=>key(...c)))),su=sel&&byId(sel),healer=su&&staffIdx(su)>=0&&!atkTargets(su).length&&eqIdx(su)<0;
+  syncFlames();
   boardEl.querySelectorAll('.tile').forEach(t=>{
     const k=t.dataset.k;t.classList.remove('mv','atk','hl','dg','tg','cur');t.classList.toggle('ice',!!(state.ice&&state.ice[k]));t.classList.toggle('fwall',!!(state.fire&&state.fire[k]));t.classList.toggle('acid',!!(state.acid&&state.acid[k]));t.classList.toggle('frz',!!(state.frz&&state.frz[k]));
     if(dg.has(k))t.classList.add('dg');
