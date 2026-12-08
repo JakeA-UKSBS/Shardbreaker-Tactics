@@ -185,7 +185,7 @@ const FX={
   acidSplash:{src:'art/fx/acid-splash.png',fw:56,fh:40,n:13,ax:37,ay:20,ms:60},/* ...that splashes and drips off the target */
   poisonBurst:{src:'art/fx/poison-burst.png',fw:64,fh:64,n:12,ax:32,ay:56,ms:55,hit:3},/* green burst: Grasping Roots, and anyone being Poisoned */
   slimeBurst:{src:'art/fx/slime-burst.png',fw:64,fh:64,n:12,ax:32,ay:32,ms:50,hit:2},/* the Swamp Ooze's Gunk Shot: brown slime splats on the target */
-  lightningBolt:{src:'art/fx/lightning-bolt.png',fw:64,fh:64,n:14,ax:32,ay:62,ms:45,hit:2}/* Drecken's Lightning Bolt: a bolt strikes down on the target */
+  lightningBolt:{src:'art/fx/lightning-bolt.png',fw:64,fh:64,n:14,ax:32,ay:0,ms:45,hit:2}/* Drecken's Lightning Bolt: a bolt from his hand to the target (drawn top to bottom, stretched to fit) */
 };
 /* the green poison burst on a unit as it's Poisoned */
 function poisonFx(t){if(!t||!uEls[t.id])return;const b=uBox(t);fxPlay(FX.poisonBurst,b.l+b.w/2,b.t+b.h-4,{k:1.1})}
@@ -226,7 +226,10 @@ const TILE_FX={
   gunk:async(tiles,u)=>{const[x,y]=tiles[0]||[u.x,u.y],o=unitAt(x,y)||{x,y,sz:1},b=uBox(u),[ex,ey]=fxMid(o);FX_TINT='sepia(1) saturate(1.6) hue-rotate(-15deg) brightness(.62)';
     try{await fxFly(FX.acidGlob,b.l+b.w/2,b.t+b.h*.5,ex,ey,1.3)}finally{FX_TINT=''}fxPlay(FX.slimeBurst,ex,ey,{k:1.3})},
   tendrils:tiles=>Promise.all(tiles.map(([x,y])=>{const p=tileTop(x,y,vhOf(x,y));return fxPlay(FX.tendrils,p.x,p.y+TH/2+4,{k:1.4})})),
-  bolt:tiles=>Promise.all(tiles.map(([x,y])=>{const p=tileTop(x,y,vhOf(x,y));sfx('thunder');return fxPlay(FX.lightningBolt,p.x,p.y+TH/2,{k:1.8})})),/* Lightning Bolt: struck from the sky */
+  /* Lightning Bolt: from the caster's hand to the target, the strip turned to point at it and stretched to reach */
+  bolt:(tiles,u)=>{const[x,y]=tiles[0]||[u.x,u.y],o=unitAt(x,y)||{x,y,sz:1},f=FX.lightningBolt,[sx,sy]=fxFrom(u,o),[ex,ey]=fxMid(o),L=Math.hypot(ex-sx,ey-sy),
+      rot=Math.atan2(ey-sy,ex-sx)*180/Math.PI-90,d=fxEl(f,sx,sy);d.style.transform=`translate(${sx-f.ax}px,${sy-f.ay}px) rotate(${rot}deg) scale(1.4,${L/f.fh})`;sfx('thunder');
+    let i=0;fxFrame(d,f,0);return new Promise(res=>{const t=setInterval(()=>{i++;if(i>=f.n){clearInterval(t);d.remove();res();return}fxFrame(d,f,i);if(i===f.hit)res()},D(f.ms))})},
   roots:tiles=>Promise.all(tiles.map(([x,y])=>{const p=tileTop(x,y,vhOf(x,y));return fxPlay(FX.poisonBurst,p.x,p.y+TH/2+2,{k:1.3})})),/* Grasping Roots: the green burst on the target's tile */
   leaves:tiles=>Promise.all(tiles.map(([x,y])=>{const p=tileTop(x,y,vhOf(x,y));return fxPlay(FX.vineLeaves,p.x,p.y+TH/2-6,{k:1.4})})),
   spike:tiles=>Promise.all(tiles.map(([x,y])=>{const p=tileTop(x,y,vhOf(x,y));return fxPlay(FX.earthSpike,p.x,p.y+TH/2+2,{k:.75})})),
