@@ -1203,7 +1203,11 @@
   font-weight: 700;
 }
 .dmg-up[data-tip]:hover::after,
-.dmg-up[data-tip]:focus::after {
+.dmg-up[data-tip]:focus::after,
+.eff-up[data-tip]:hover::after,
+.eff-up[data-tip]:focus::after,
+.eff-down[data-tip]:hover::after,
+.eff-down[data-tip]:focus::after {
   content: attr(data-tip);
   position: absolute;
   left: 50%;
@@ -1245,4 +1249,19 @@
 }
 .mrs {
   color: #9ab8d8;
+}
+
+/* forecast: ▲ effective, ▼ resisted */
+.eff-up,
+.eff-down {
+  font-size: 0.7em;
+  margin-left: 3px;
+  cursor: help;
+  position: relative;
+}
+.eff-up {
+  color: #7ddc6a;
+}
+.eff-down {
+  color: #e8483a;
 }

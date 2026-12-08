@@ -229,7 +229,9 @@ const BASE_POW=/^(High ground|Str|Mag|Gear Str|.* Mt( \(.*\))?)$/;
 function dmgBonus(r){const src=(r.br&&r.br.pow||[]).filter(([l,v])=>v>0&&!BASE_POW.test(l));return{n:src.reduce((a,[,v])=>a+v,0),src}}
 /* the small green +N after a damage number; src = [[label, amount]] */
 const bonusChip=src=>{const n=src.reduce((a,[,v])=>a+v,0);return n?`<small class="dmg-up" data-tip="${src.map(([l,v])=>`${l} +${v}`).join(' · ')}" tabindex="0">+${n}</small>`:''};
-function dmgTxt(r){const k=r.n*(r.x2||1);/* doubling × brave */return `${r.dmg}${bonusChip(dmgBonus(r).src)}${k>1?' ×'+k:''}`}
+/* ▲ effective (×2 might: weakness or slayer), ▼ resisted (half damage) */
+const effMark=r=>r.eff?'<b class="eff-up" data-tip="Effective: weapon might ×2" tabindex="0">▲</b>':r.res?'<b class="eff-down" data-tip="Resisted: half damage" tabindex="0">▼</b>':'';
+function dmgTxt(r){const k=r.n*(r.x2||1);/* doubling × brave */return `${r.dmg}${effMark(r)}${bonusChip(dmgBonus(r).src)}${k>1?' ×'+k:''}`}
 function renderPanel(){
   let h='',fm='';const u=sel&&byId(sel);
   if(over)h=`<p class="hint">${over==='win'?'Battle won.':'The run has ended.'}</p>`;
