@@ -19,7 +19,7 @@ function fringeOf(u,ms){
   return f;
 }
 /* can u, standing on (x,y), hit or heal (nx,ny) at distance d? (bows get their height bonus) */
-function hitsFrom(u,x,y,nx,ny,d){return u.items.some(it=>{const w=IT[it.k];if(!(isWpn(it.k)||w.t==='spirit')||!canUse(u,it.k))return false;return d>=w.r[0]&&d<=w.r[1]+rngBonus(w,{x,y},{x:nx,y:ny})+eagle(u,w)})}
+function hitsFrom(u,x,y,nx,ny,d){return u.items.some(it=>{const w=IT[it.k];if(it.d&&u.team==='e')return false;/* a carried drop */if(!(isWpn(it.k)||w.t==='spirit')||!canUse(u,it.k))return false;return d>=w.r[0]&&d<=w.r[1]+rngBonus(w,{x,y},{x:nx,y:ny})+eagle(u,w)})}
 const atkTargets=u=>state.units.filter(o=>o.hp>0&&hostile(o,u)&&wpnsAt(u,man(u,o),o).length);
 function spiritFor(u,o){const d=man(u,o);return u.items.findIndex(it=>IT[it.k].t==='spirit'&&canUse(u,it.k)&&it.u>0&&d>=IT[it.k].r[0]&&d<=IT[it.k].r[1])}
 function healTargets(u){if(staffIdx(u)<0)return[];return state.units.filter(o=>o.hp>0&&o.team===u.team&&o!==u&&o.hp<o.maxhp&&spiritFor(u,o)>=0)}
