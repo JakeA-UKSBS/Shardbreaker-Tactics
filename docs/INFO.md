@@ -152,9 +152,9 @@ Learned skills cost capacity (base 20, +5 when promoted). Personal skills are fr
 | Herbal Poultice | Starter | Salves heal 2 more HP. |
 | Sage’s Satchel | Heirloom | Everyone in your starting squad carries an extra Salve. |
 | Waybread | Heirloom | Units recover 3 more HP after each fight. |
-| Coin Purse | Starter | Start the run with 30 more gold. |
+| Coin Purse | Starter | Start the run with 50 more gold. |
 | Ithren’s Ward | Starter | All your units get +1 Res. |
-| Sprig of Renewal | Starter | Every unit heals 1 HP at the start of each player phase. |
+| Sprig of Renewal | Starter | Every unit heals 3 HP at the start of each player phase. |
 
 ## Rules of thumb
 

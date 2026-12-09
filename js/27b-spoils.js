@@ -27,7 +27,7 @@ async function spoilsScreen(o){
   };
   draw();
   await new Promise(res=>{modalEl.onclick=e=>{const b=e.target.closest('[data-sp]');if(!b||b.disabled)return;const v=b.dataset.sp;uiSfx(v,b.textContent.trim());
-    if(v==='ok'){modalEl.hidden=true;modalEl.onclick=null;return res()}
+    if(v==='ok'){sfx('select');/* a confirm noise moving on */modalEl.hidden=true;modalEl.onclick=null;return res()}
     const c=v[0],r=v.slice(1);
     if(c==='g'){const[j,i]=r.split(':').map(Number);S.give[j]=S.give[j]===i?null:i}
     else if(c==='r')S.relic=+r;else if(c==='f')S.forge=r==='x'?-1:+r;else if(c==='l'){S.learner=+r;S.skill=null}else if(c==='s')S.skill=r==='x'?'':r;
