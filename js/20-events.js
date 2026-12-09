@@ -13,8 +13,9 @@ const REG_GROUND={heart:'#1e1416',swamp:'#3f5a4a',forest:'#3e4436',mountain:'#3a
 const PROP_FIG={well:'well',smith:'anvil',shrine:'altar',bloodshrine:'blood-shrine',throne:'throne',library:'desk',study:'potions'},PROP_OWN=['well','smith','shrine','bloodshrine','throne'];
 const propFig=prop=>PROP_FIG[prop]&&ART_PNG.has('scenes/'+PROP_FIG[prop])?PROP_FIG[prop]:null;
 /* painted backdrops for outdoor event scenes, by region (art/scenes/<png>.png): the scene's props are drawn over it, its own sky and ground skipped */
-const REG_BG={forest:'bg-woodland'},INDOOR_EV=['smith','spar','witch','library','armoury','study','chapel','throne','antiques'];
-const evBg=prop=>{const n=REG_BG[actBiome().id];return n&&!INDOOR_EV.includes(prop)&&ART_PNG.has('scenes/'+n)?art('scenes/'+n):null};
+const REG_BG={forest:'bg-woodland',mountain:['bg-volcano-altar','bg-volcano-chamber','bg-volcano-deep']},INDOOR_EV=['smith','spar','witch','library','armoury','study','chapel','throne','antiques'];
+/* a region with several backdrops: each event keeps the same one (picked by its scene's name) */
+const evBg=prop=>{let n=REG_BG[actBiome().id];if(Array.isArray(n))n=n[[...String(prop)].reduce((a,c)=>a+c.charCodeAt(0),0)%n.length];return n&&!INDOOR_EV.includes(prop)&&ART_PNG.has('scenes/'+n)?art('scenes/'+n):null};
 function eventScene(prop){
   if(prop==='witch'&&ART_PNG.has('scenes/witch-hut'))return'art/scenes/witch-hut.png';/* Rhi's hut, drawn at 640x360 */
   const B=actBiome(),c='EV|'+prop+'|'+B.id;if(sprCache[c])return sprCache[c];
