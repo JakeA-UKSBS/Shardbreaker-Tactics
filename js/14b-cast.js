@@ -659,7 +659,7 @@ const castPngKey = (id, cls, pose) =>
   pose;
 /* an ascended class with no PNGs of its own yet uses the base class's (hand-drawn art arrives class by class) */
 /* characters whose drawn idle is a relaxed pose: everywhere but the campfire they stand in this ready pose instead */
-const READY_POSE = { rook: "windup", rhyn: "windup" };
+const READY_POSE = { rook: "ready", rhyn: "windup" };
 function castPng(u, pose, rest) {
   if (!u || !u.cast) return null;
   if (pose === "idle" && !rest && READY_POSE[u.cast]) pose = READY_POSE[u.cast];
