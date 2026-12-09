@@ -382,13 +382,13 @@ function pushUnit(u,t,n){
    swing frame); anyone else (Celestine's sword swing, say) holds still rather than attack an ally */
 const buffPose=u=>ART_PNG.has(castPngKey(u.cast,u.cls,'cast'))?'cast':CLS[u.cls].w.some(t=>t==='spirit'||t==='art'||t==='instrument')?'swing':null;
 /* abilities: a cast member with two-handed casting art (castup, cast PNGs: Yvaine) uses it instead of the one-handed attack frames */
-async function useAbility(u,id,tx,ty){u._casting=true;try{return await useAbility0(u,id,tx,ty)}finally{delete u._casting;if(u.hp>0&&uEls[u.id])mapPose(u,'idle')}}
+async function useAbility(u,id,tx,ty){u._casting=id;try{return await useAbility0(u,id,tx,ty)}finally{delete u._casting;if(u.hp>0&&uEls[u.id])mapPose(u,'idle')}}
 async function useAbility0(u,id,tx,ty){
   const a=ABIL[id];busy=true;
   if(a.mp){u.mp-=abCost(u,id);if(a.el)u.lastEl=a.el}if(a.cd)(u.cd=u.cd||{})[id]=abCd(u,id);if(a.once)(u.cd=u.cd||{})[id]=99;
   const anim=!u.cast&&MON_SHEET[u.cls]&&MON_SHEET[u.cls].abil&&MON_SHEET[u.cls].abil[id];/* e.g. the Frost Wolf's howl */
   const land=!u.cast&&MON_SHEET[u.cls]&&MON_SHEET[u.cls].land&&MON_SHEET[u.cls].land[id];/* e.g. the Sand Worm surfacing after Burrow */
-  pop(u,a.n,'heal');if(anim)await sheetPlay(u,anim,!!land);else{const tw=castPng(u,'castup')?{x:tx,y:ty}:null;if(tw)mapPose(u,'windup',tw);await sleep(D(350));if(tw){mapPose(u,'swing',tw);await sleep(D(220))}}
+  pop(u,a.n,'heal');if(anim)await sheetPlay(u,anim,!!land);else{const tw=castPng(u,'castup')||castPng(u,id+'-windup')?{x:tx,y:ty}:null;if(tw)mapPose(u,'windup',tw);await sleep(D(350));if(tw){mapPose(u,'swing',tw);await sleep(D(220))}}
   if(a.rescue){const t=byId(rescPick);rescPick=null;if(t&&t.hp>0){t.x=tx;t.y=ty;pop(t,'Rescued','heal');sfx('move');render();await sleep(D(250))}}
   if(a.wall){(state.ice=state.ice||{});for(const[x,y]of shapeTiles(u,id,tx,ty))if(!unitAt(x,y)&&ter(x,y).c<99)state.ice[key(x,y)]=a.wall;sfx('ice');render();await sleep(D(250))}
   else if(a.fwall){(state.fire=state.fire||{});const ts=shapeTiles(u,id,tx,ty).filter(([x,y])=>ter(x,y).c<99);for(const[x,y]of ts)state.fire[key(x,y)]=a.fwall;mapPose(u,'swing',{x:tx,y:ty});sfx('fire');await TILE_FX.fire(ts,u);render();await sleep(D(200))}
