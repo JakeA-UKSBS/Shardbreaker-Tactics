@@ -71,11 +71,17 @@ const FLAMES={};
 function syncFlames(){const F=state.fire||{};for(const k in FLAMES)if(!F[k]||!FLAMES[k].isConnected){FLAMES[k].remove();delete FLAMES[k]}
   for(const k in F)if(!FLAMES[k]){const[x,y]=k.split(',').map(Number),p=tileTop(x,y,vhOf(x,y)),d=document.createElement('div');d.className='flame-wall';
     Object.assign(d.style,{left:p.x-32+'px',top:p.y+TH/2-50+'px',zIndex:(x+y)*4+3});boardEl.appendChild(d);FLAMES[k]=d}}
+/* Frost Wall tiles (state.ice) get MrGoldVN's ice wall, frozen water (state.frz) his frozen ground: each rises in once, holds, and crumbles when it goes */
+const ICE_OV={};
+function syncIce(){const want={};for(const k in state.ice||{})want['w'+k]='ice-wall';for(const k in state.frz||{})want['g'+k]='frozen-ground';
+  for(const id in ICE_OV)if(!want[id]||!ICE_OV[id].isConnected){const d=ICE_OV[id];delete ICE_OV[id];if(d.isConnected&&!d.classList.contains('gone')){d.classList.add('gone');setTimeout(()=>d.remove(),D(450))}else d.remove()}
+  for(const id in want)if(!ICE_OV[id]){const[x,y]=id.slice(1).split(',').map(Number),p=tileTop(x,y,vhOf(x,y)),d=document.createElement('div');d.className=want[id];
+    Object.assign(d.style,{left:p.x-48+'px',top:p.y+TH/2-(id[0]==='w'?78:76)+'px',zIndex:(x+y)*4+(id[0]==='w'?3:1)});boardEl.appendChild(d);ICE_OV[id]=d}}
 function render(){breakWalls();
   const dg=danger&&phase==='player'?threatMap():new Map();
   const tk=danger&&phase==='player'?(ui==='terrain'?threatTile:(sel&&(ui==='menu'||ui==='target'||ui==='confirm'||ui==='items'))?key(byId(sel).x,byId(sel).y):null):null,thr=new Set(tk&&dg.get(tk)||[]);
   const tset=new Set(targets.flatMap(u=>cellsOf(u.x,u.y,u.sz||1).map(c=>key(...c)))),su=sel&&byId(sel),healer=su&&staffIdx(su)>=0&&!atkTargets(su).length&&eqIdx(su)<0;
-  syncFlames();
+  syncFlames();syncIce();
   boardEl.querySelectorAll('.tile').forEach(t=>{
     const k=t.dataset.k;t.classList.remove('mv','atk','hl','dg','tg','cur');t.classList.toggle('ice',!!(state.ice&&state.ice[k]));t.classList.toggle('fwall',!!(state.fire&&state.fire[k]));t.classList.toggle('acid',!!(state.acid&&state.acid[k]));t.classList.toggle('frz',!!(state.frz&&state.frz[k]));
     if(dg.has(k))t.classList.add('dg');
