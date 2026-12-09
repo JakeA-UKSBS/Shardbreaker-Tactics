@@ -20,7 +20,7 @@ const pasOf=u=>u&&(u.team==='e'||u.summon)?MON_PASSIVE[u.cls]:null;/* monsters, 
 /* Pincer Manoeuvre: another scorpion next to the same target */
 const pinc=(x,y)=>pasOf(x)==='pincer'&&y&&state.units.some(o=>o!==x&&o.hp>0&&o.team===x.team&&pasOf(o)==='pincer'&&Math.abs(o.x-y.x)+Math.abs(o.y-y.y)===1)?1:0;
 const SWIM=u=>pasOf(u)==='swampSwim'&&typeof ter==='function'&&typeof state!=='undefined'&&typeof MAP!=='undefined'&&MAP&&MAP[u.y]&&['water','shallow','mangrove'].includes((ter(u.x,u.y)||{}).k)?1:0;
-const AS=(u,w)=>Math.max(0,u.spd+OL(u)+SWIM(u)+(typeof hasSt==='function'&&hasSt(u,'quickened')?1:0)+(w&&w.quick||0)+(u.team==='p'&&R('cog')?1:0)+gearOf(u).spd-wtOver(u,w)+(typeof has==='function'&&typeof state!=='undefined'&&state&&state.units&&u.hp>0&&has(u,'swiftStriker')?state.units.filter(o=>o.hp>0&&o!==u&&hostile(o,u)&&man(o,u)===1).length:0));/* Swift Striker: +1 per adjacent enemy *//* Clockwork Cog */
+const AS=(u,w)=>Math.max(0,u.spd+OL(u)+SWIM(u)+(typeof hasSt==='function'&&hasSt(u,'quickened')?1:0)+(w&&w.quick||0)+(u.team==='p'&&R('cog')?1:0)+(u.team==='p'&&R('sunCat')?1:0)+gearOf(u).spd-wtOver(u,w)+(typeof has==='function'&&typeof state!=='undefined'&&state&&state.units&&u.hp>0&&has(u,'swiftStriker')?state.units.filter(o=>o.hp>0&&o!==u&&hostile(o,u)&&man(o,u)===1).length:0));/* Swift Striker: +1 per adjacent enemy *//* Clockwork Cog */
 /* DIRS: the 4 neighbouring tiles (right, left, down, up). T: tile size in px for the old flat board. */
 const DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
 const T=48;

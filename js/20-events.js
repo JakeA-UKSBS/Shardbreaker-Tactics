@@ -13,11 +13,13 @@ const REG_GROUND={heart:'#1e1416',swamp:'#3f5a4a',forest:'#3e4436',mountain:'#3a
 const PROP_FIG={well:'well',smith:'anvil',shrine:'altar',bloodshrine:'blood-shrine',throne:'throne',library:'desk',study:'potions'},PROP_OWN=['well','smith','shrine','bloodshrine','throne'];
 const propFig=prop=>PROP_FIG[prop]&&ART_PNG.has('scenes/'+PROP_FIG[prop])?PROP_FIG[prop]:null;
 /* painted backdrops for outdoor event scenes, by region (art/scenes/<png>.png): the scene's props are drawn over it, its own sky and ground skipped */
+/* events Rhi drew as one whole picture: shown as is, no backdrop or props */
+const FULL_SCENE={witch:'witch-hut',cats:'day-night-cats'};
 const REG_BG={forest:'bg-woodland',mountain:['bg-volcano-altar','bg-volcano-chamber','bg-volcano-deep']},INDOOR_EV=['smith','spar','witch','library','armoury','study','chapel','throne','antiques'];
 /* a region with several backdrops: each event keeps the same one (picked by its scene's name) */
-const evBg=prop=>{let n=REG_BG[actBiome().id];if(Array.isArray(n))n=n[[...String(prop)].reduce((a,c)=>a+c.charCodeAt(0),0)%n.length];return n&&!INDOOR_EV.includes(prop)&&ART_PNG.has('scenes/'+n)?art('scenes/'+n):null};
+const evBg=prop=>{let n=REG_BG[actBiome().id];if(Array.isArray(n))n=n[[...String(prop)].reduce((a,c)=>a+c.charCodeAt(0),0)%n.length];return n&&!INDOOR_EV.includes(prop)&&!FULL_SCENE[prop]&&ART_PNG.has('scenes/'+n)?art('scenes/'+n):null};
 function eventScene(prop){
-  if(prop==='witch'&&ART_PNG.has('scenes/witch-hut'))return'art/scenes/witch-hut.png';/* Rhi's hut, drawn at 640x360 */
+  if(FULL_SCENE[prop]&&ART_PNG.has('scenes/'+FULL_SCENE[prop]))return art('scenes/'+FULL_SCENE[prop]);/* Rhi's full scenes (the witch's hut, the day and night cats) */
   const B=actBiome(),c='EV|'+prop+'|'+B.id;if(sprCache[c])return sprCache[c];
   const W=160,H=90,p=Px(W,H),sky=REG_SKY[B.id]||REG_SKY.forest,gr=REG_GROUND[B.id]||'#3e4436';
   if(INDOOR_EV.includes(prop)){const wl=prop==='witch'?'#3a3028':'#4a4038',wl2=shade(wl,.8);p.rect(0,0,W,64,wl);for(let y=0;y<64;y+=8)for(let x=(y/8%2)*8;x<W;x+=16)p.rect(x,y,15,7,wl2);
@@ -1064,6 +1066,36 @@ Object.assign(EVENTS, {
         }
       },
       { l: 'Leave it', go: async () => 'You give it a wide berth.' }
+    ]
+  },
+
+  /* Two great cats by a ruined castle, one in night and one in day: each gives a different relic. */
+  cats: {
+    t: 'Day and Night Cats',
+    art: 'cats',
+    ok: () => !R('moonCat') && !R('sunCat'),
+    d: 'Where the road passes an old ruin, the sky splits down the middle: night on one side, day on the other. A great black-and-white cat drinks from a dark pool under the stars; a great striped one suns itself on the warm cobbles of a collapsed fort. Both are watching you with great interest. Which do you approach?',
+    o: [
+      {
+        l: 'The night cat',
+        sub: 'Night Cat’s Favour relic: all units +1 Def and +1 Res',
+        go: async () => {
+          (run.relics = run.relics || []).push('moonCat');
+          sfx('item');
+          toast(`${RELICS.moonCat.n} obtained`);
+          return 'The night cat lets you come close, then presses its head against your hand. The cold of the pool settles into your bones and stays there, like armour. <b>Night Cat’s Favour</b>: all units +1 Def and +1 Res.';
+        }
+      },
+      {
+        l: 'The day cat',
+        sub: 'Day Cat’s Favour relic: all units +1 Spd and +1 Skl',
+        go: async () => {
+          (run.relics = run.relics || []).push('sunCat');
+          sfx('item');
+          toast(`${RELICS.sunCat.n} obtained`);
+          return 'The day cat stretches, yawns, and rolls onto its back in the sun. When you leave, the warmth goes with you, and everyone moves a little quicker and surer. <b>Day Cat’s Favour</b>: all units +1 Spd and +1 Skl.';
+        }
+      }
     ]
   },
 
