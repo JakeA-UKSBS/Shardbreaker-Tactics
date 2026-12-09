@@ -208,7 +208,8 @@ function drawIso(){
     c.strokeStyle=starts.has(x+','+y)?'#5aaaff':'#0004';c.lineWidth=starts.has(x+','+y)?2:1;c.stroke();
     if(solid(x,y)){c.fillStyle=shade(base,.8);c.beginPath();c.moveTo(px-TW/4,py+TH/2+2);c.lineTo(px,py-TH*.6);c.lineTo(px+TW/4,py+TH/2+2);c.fill()}}
 }
-function buildPalette(){const used=[...new Set(cur.map.join(''))],common=['^','w','=','_',...(used.includes('n')?['C']:[])];/* desert maps (sand) also offer Cactus */
+function buildPalette(){const r=REG[$('region').value],/* every terrain used on any of this region's maps, so painting a tile out never takes it off the brush list */
+  used=[...new Set(cur.map.join('')+(r?r.ids.map(id=>MAPS[id].map.join('')).join(''):''))],common=['^','w','=','_',...(used.includes('n')?['C']:[])];/* desert maps (sand) also offer Cactus */
   const keys=[...used,...Object.keys(TER).filter(k=>!used.includes(k)&&common.includes(k))];if(!tbrush||!keys.includes(tbrush))tbrush=keys[0];
   $('tpal').innerHTML=keys.map(k=>`<button class="sw${k===tbrush?' on':''}" data-t="${k}"><i style="background:${colOf(k)}"></i>${TER[k].n} <span class="msg">${k==='_'?'(no tile)':TER[k].c>=99?'(solid)':''}</span></button>`).join('');
   $('tpal').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tbrush=b.dataset.t;buildPalette()});
