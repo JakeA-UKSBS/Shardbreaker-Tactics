@@ -21,11 +21,11 @@ const REGION_ROCKS={desert:[['sand-rock',1.1]],snow:[['ice-block',.9],['snow-pea
 /* ROCK_W: widest a single rock prop is drawn, in px (a tile is 68 wide) */
 const ROCK_W=54;
 const KIND_ROCKS={sandstone:[['desert-rock-1',1.2],['desert-rock-2',1.2],['desert-rock-3',1.2],['desert-rock-4',1.2],['desert-rock-5',1.2],['desert-rock-6',1.2]],
-  /* the Cursed Woodland: Dead Wood (f) is bare dead trees; the Cursed Thicket (y) is a bramble bush or a dark mushroom tree */
-  forest:[['wood-deadtree-1',1],['wood-deadtree-2',1],['wood-deadtree-3',.95],
-    /* Forgotten Memories trees: only where picked in the map editor's Items tool (third value 1: never the by-tile pick). The willow spreads over its neighbours */
-    ['fm-tree-orange',1.2,1],['fm-tree-teal',1.2,1],['fm-tree-birch',1.25,1],['fm-tree-pine',1.35,1],['fm-willow',1.9,1]],
-  curse:[['wood-bush',.8],['wood-shroom-1',.9],['wood-shroom-2',.9],['wood-shroom-3',.9]],
+  /* the Cursed Woodland: Dead Wood (f) is the old dead tree and Forgotten Memories' trees, picked by tile; the big willow only where
+     picked in the map editor's Items tool (third value 1: never the by-tile pick), spreading over its neighbours.
+     The Cursed Thicket (y) uses the same trees for now (its bush and mushroom trees were removed) */
+  forest:[['wood-deadtree-1',1],['fm-tree-orange',1.2],['fm-tree-teal',1.2],['fm-tree-birch',1.25],['fm-tree-pine',1.35],['fm-willow',1.9,1]],
+  curse:[['fm-tree-teal',1.2],['fm-tree-pine',1.35],['fm-tree-orange',1.2]],
   /* the desert's Cactus (C): tall, branching and small (the art's own sizes), picked by tile */
   cactus:[['cactus-1',1],['cactus-2',1],['cactus-3',1]],
   /* the Great Tree: a big gnarled dead tree (felled, it leaves great-tree-stump) */

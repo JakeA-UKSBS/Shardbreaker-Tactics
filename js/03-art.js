@@ -117,7 +117,7 @@ const hasIdle2=u=>u.cast?!!(u.team==='p'&&CAST_IDLE2[u.cast]):!!(MON_SHEET[u.cls
 const BLANK_PNG='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 function sprite(u,pose){if(u.wall)return BLANK_PNG;/* a Cracked Wall is the tile itself; the unit only carries its HP bar */if(!u.cast&&MON_SHEET[u.cls])return`sheet:${u.cls}:${sheetFrame(u,pose==='strike'?MON_SHEET[u.cls].swing??0:0)}`;return u.cast?(pose!=='strike'&&IDLE_T%2&&idle2Cast(u)||castPng(u,pose==='strike'?'swing':'idle')):monPng(u.cls,pose,u.sz)}
 /* cast members use their idle PNG (hand-drawn, like Vaar, or exported from the rig) so portraits match the map sprite */
-function portrait(u){if(u.wall)return u.cls==='GreatTree'?'art/props/wood-deadtree-2.png':art('tiles/wall-cracked');if(u.pic&&PICS[u.pic])return PICS[u.pic];return u.cast?castPng(u,'idle'):monPng(u.cls,'idle',u.sz)}
+function portrait(u){if(u.wall)return u.cls==='GreatTree'?'art/props/great-tree.png':art('tiles/wall-cracked');if(u.pic&&PICS[u.pic])return PICS[u.pic];return u.cast?castPng(u,'idle'):monPng(u.cls,'idle',u.sz)}
 const icon=k=>iconArt(k);
 
 /* ==================================================================
