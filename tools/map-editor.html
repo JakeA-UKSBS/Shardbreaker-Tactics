@@ -228,7 +228,7 @@ const featK=(x,y)=>{const k=(TER[ch(x,y)]||{}).k;return PROPS[k]!==undefined?k:n
 /* item art drawn on the grid: a decoration, or the art a feature uses (chosen, or the game's pick by tile) */
 const PIMG={};function propImg(n){if(!PIMG[n]){PIMG[n]=new Image();PIMG[n].onload=()=>cur&&draw();PIMG[n].src='../art/props/'+n+'.png'}return PIMG[n].complete&&PIMG[n].naturalWidth?PIMG[n]:null}
 function itemArt(x,y){const i=cur.d&&cur.d[y]?ITEM_CODES.indexOf(cur.d[y][x])+1:0,k=featK(x,y);
-  if(k){const l=propList(k);return l?(l[(i||(x*7+y*13)%l.length+1)-1]||l[0])[0]:null}return i&&DECOR_ITEMS[i-1]?DECOR_ITEMS[i-1][0]:null}
+  if(k){const l=propList(k);if(!l)return null;const ld=l.filter(r=>!r[2]);return(i?l[i-1]||l[0]:ld[(x*7+y*13)%ld.length])[0]}return i&&DECOR_ITEMS[i-1]?DECOR_ITEMS[i-1][0]:null}
 
 function cell(e){const r=$('grid').getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*W()),y=Math.floor((e.clientY-r.top)/r.height*H());return x>=0&&y>=0&&x<W()&&y<H()?[x,y]:null}
 function apply(e,first){const p=cell(e);if(!p)return;const[x,y]=p;
