@@ -553,6 +553,13 @@
   }
 }
 
+/* the final fight's embers (the .tembers look from the title screen), behind the board */
+.vp > .fembers {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
 /* Revivify: the fallen unit fades slowly back in, bright, then settles */
 .unit.revive {
   animation: revive 1.6s ease-out both;

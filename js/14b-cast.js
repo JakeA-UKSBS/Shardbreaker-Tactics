@@ -391,7 +391,7 @@ function castUnit(id, lv) {
     [, role, mv, , t] = c.cls.split("."),
     R = ROLES[role],
     M = MOVES[mv];
-  if (t === "2") lv = 1; /* already-advanced characters always join at Lv 1 */
+  if (t === "2") lv = 1; /* already-advanced characters join at Lv 5 (set below), like a unit that just ascended there */
   const s = R.b.slice();
   if (BASE_ADJ[CLS[c.cls].n])
     BASE_ADJ[CLS[c.cls].n].forEach((d, i) => (s[i] += d));
@@ -400,7 +400,7 @@ function castUnit(id, lv) {
     CLS[c.cls].bonus.forEach((d, i) => (s[i] += d));
   const g = R.gr.map(([a, b]) => Math.round((a + b) / 2)),
     items = [];
-  /* advanced joiners start at Lv 1 but with the average growth of Lv 1 to 5, so they match a unit that ascended at Lv 5 */
+  /* advanced joiners get the average growth of Lv 1 to 5, so they match a unit that ascended at Lv 5 */
   if (t === "2")
     g.forEach((p, i) => (s[i] += Math.round((p * (PROMO_LV - 1)) / 100)));
   if (c.wk) items.push({ k: c.wk, u: IT[c.wk].uses });
@@ -441,6 +441,7 @@ function castUnit(id, lv) {
         else u[k]++;
       }
     });
+  if (t === "2") u.lv = PROMO_LV; /* their Lv 1-5 growth is already in their stats (above) */
   if (role === "summoner")
     u.familiar = c.familiar || pick(Object.keys(FAMILIARS));
   u.hp = u.maxhp;

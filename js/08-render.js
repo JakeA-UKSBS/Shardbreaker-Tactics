@@ -8,8 +8,11 @@ function barsOf(u){if(!u.bars)return null;const per=u.maxhp/u.bars,n=Math.max(0,
    THE BOARD: tiles and unit elements
    ================================================================== */
 const uEls={};
+/* the final fight (Heart of the Blight): the title screen's red embers drift up behind the board */
+function fightEmbers(){let e=vp.querySelector('.fembers');const on=!!(BATTLE&&BATTLE.biome==='heart');if(!on){if(e)e.remove();return}
+  if(!e){e=document.createElement('div');e.className='tembers fembers';e.innerHTML=Array.from({length:34},(_,i)=>`<i class="${i%3?'':'sh'}" style="left:${(i*37+11)%100}%;animation-delay:${((i*0.73)%7).toFixed(2)}s;animation-duration:${(6+(i%6)*1.3).toFixed(1)}s;--dx:${(i%2?1:-1)*(10+(i*7)%40)}px"></i>`).join('');vp.prepend(e)}}
 function buildBoard(){
-  boardEl.innerHTML='';for(const id in uEls)delete uEls[id];
+  boardEl.innerHTML='';for(const id in uEls)delete uEls[id];fightEmbers();
   boardEl.style.background=MAP.some(r=>r.includes('~'))?'linear-gradient(#26304a,#56668c 55%,#8e9ab8)':'';
   /* isometric: each tile is its square art mapped onto a diamond (the top face), over a block of side faces down to the ground */
   const mx=Math.max(0,...MAP.flatMap((r,y)=>[...r].map((_,x)=>vhOf(x,y))));
