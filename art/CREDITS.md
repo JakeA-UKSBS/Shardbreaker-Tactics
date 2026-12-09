@@ -33,3 +33,4 @@
 
 - **Forgotten Memories 32x32 Tileset** by Immunity451 ([itch.io](https://immunitys.itch.io/fm32x32)): usable commercially, credit appreciated, no repackaging or redistribution of the assets. Single cut-outs only: the Cursed Woodland event backdrop (`art/scenes/bg-woodland.png`) and the living trees and willow (`art/props/fm-*.png`).
 - **Free Chest Animations** by Admurin ([itch.io](https://admurin.itch.io/free-chest-animations)): free for any game project, personal or commercial, modifications allowed, not to be resold or redistributed as an asset. The snowy chests' closed and open frames: `art/props/chest-*.png`.
+- **Pixel Worlds: Desert & Egypt Props** by sdavgha ([itch.io](https://sdavgha.itch.io/pixel-worlds-desert-egypt-props); licence still to check): map decorations: cacti, sphinxes, cart, ankh, tablet, crook and flail, lotus pillar, throne, sun disc, brazier, papyrus (`art/props/egypt-*.png`, `cactus-barrel`, `cactus-pink`, `desert-cart`, `papyrus`).
