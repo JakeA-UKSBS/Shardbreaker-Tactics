@@ -88,7 +88,7 @@ const KCOL={void:'#0b0b10',cactus:'#5a9a3a',plain:'#7a8060',forest:'#3a5234',cur
   cave:'#5a5068',emerald:'#3aa868',ruby:'#c83a4a',sapphire:'#3a5ac8',cavewall:'#2a2236',chest:'#c89a3a',
   grave:'#4a4656',tent:'#b89a6a',tomb:'#8a8494',floor:'#8a8478',light:'#fff2b0',carpet:'#8a2a3a',wall:'#8a8478',crackwall:'#6a6058',ruin:'#d8b060',flagstone:'#8a6a4a',stonebridge:'#9a9490',greattree:'#2a3a1c',log:'#7a4a2a',path:'#8a6a44',
   shallow:'#3a6a6a',mangrove:'#3a5a2a',mud:'#4a3a2a',basalt:'#4a3a3a',lava:'#e8582a',hill:'#7a6a5a',cliff:'#3a2a2a'};
-let dslot=1,TER={},MAPS={},HSET={},VSET={},DSET={},PROPS={},KIND_ROCKS={},REGION_ROCKS={},DECOR_ITEMS=[],ITEM_CODES='123456789abcdefghijklmnopqrstuvwxyz',ibrush={k:'decor',i:1},TILE_VARS={},have=new Set(),vk=null,vi=0,REG=[],cur=null,tool='height',brush=1,tbrush=null,undo=[],drag=false;
+let tart=0,dslot=1,TER={},MAPS={},HSET={},VSET={},DSET={},PROPS={},KIND_ROCKS={},REGION_ROCKS={},DECOR_ITEMS=[],ITEM_CODES='123456789abcdefghijklmnopqrstuvwxyz',ibrush={k:'decor',i:1},TILE_VARS={},have=new Set(),vk=null,vi=0,REG=[],cur=null,tool='height',brush=1,tbrush=null,undo=[],drag=false;
 const $=id=>document.getElementById(id);
 const S=40;/* tile size on the top-down grid */
 const TEX={};/* tile name -> loaded image (art/tiles/<name>.png): each terrain key's main tile and its variants, drawn as each square's texture */
@@ -210,16 +210,24 @@ function drawIso(){
 }
 function buildPalette(){const r=REG[$('region').value],/* every terrain used on any of this region's maps, so painting a tile out never takes it off the brush list */
   used=[...new Set(cur.map.join('')+(r?r.ids.map(id=>MAPS[id].map.join('')).join(''):''))],common=['^','w','=','_',...(used.includes('n')?['C']:[])];/* desert maps (sand) also offer Cactus */
-  const keys=[...used,...Object.keys(TER).filter(k=>!used.includes(k)&&common.includes(k))];if(!tbrush||!keys.includes(tbrush))tbrush=keys[0];
-  $('tpal').innerHTML=keys.map(k=>`<button class="sw${k===tbrush?' on':''}" data-t="${k}"><i style="background:${colOf(k)}"></i>${TER[k].n} <span class="msg">${k==='_'?'(no tile)':TER[k].c>=99?'(solid)':''}</span></button>`).join('');
-  $('tpal').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tbrush=b.dataset.t;buildPalette()});
+  /* this region's terrain first, then every other terrain in the game (so any tile can go on any map) */
+  const keys=[...used,...Object.keys(TER).filter(k=>!used.includes(k)&&common.includes(k))].filter(k=>TER[k]),more=Object.keys(TER).filter(k=>!keys.includes(k));if(!tbrush||!TER[tbrush])tbrush=keys[0];
+  const tb=k=>`<button class="sw${k===tbrush?' on':''}" data-t="${k}"><i style="background:${colOf(k)}"></i>${TER[k].n} <span class="msg">${k==='_'?'(no tile)':TER[k].c>=99?'(solid)':''}</span></button>`;
+  /* a feature (tree, rock, cactus...): pick which art it gets as you paint, or "By tile" for the game's pick */
+  const tk=(TER[tbrush]||{}).k,tl=propList(tk);if(!tl||tart>tl.length)tart=0;
+  const tbtn=(i,n,t)=>`<button class="vt${tart===i?' on':''}" data-ta="${i}" title="${t}" style="padding:3px;min-width:42px">${n?`<img src="../art/props/${n}.png" width="34" height="34" style="display:block;image-rendering:pixelated">`:t}</button>`;
+  $('tpal').innerHTML=keys.map(tb).join('')+(tl?`<div class="msg" style="margin-top:8px">${TER[tbrush].n}: art to paint</div><div class="row" style="margin-bottom:8px">${tbtn(0,'','By tile')}${tl.map(([n],i)=>tbtn(i+1,n,n)).join('')}</div>`:'')
+    +(more.length?`<details style="margin-top:8px"${more.includes(tbrush)?' open':''}><summary class="msg">More terrain (${more.length})</summary>${more.map(tb).join('')}</details>`:'');
+  $('tpal').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tbrush=b.dataset.t;tart=0;buildPalette()});
+  $('tpal').querySelectorAll('[data-ta]').forEach(b=>b.onclick=()=>{tart=+b.dataset.ta;buildPalette()});
   /* tile art: one row per terrain on this map that has variants; the main tile first */
   const ks=[...new Set(used.map(c=>(TER[c]||{}).k))].filter(k=>(TILE_VARS[k]||[]).some(v=>have.has(v)));if(!ks.includes(vk)){vk=ks[0]||null;vi=0}
   $('vpal').innerHTML=ks.length?ks.map(k=>`<div class="msg">${Object.values(TER).find(t=>t.k===k).n}</div><div class="row" style="margin-bottom:8px">${[k,...TILE_VARS[k]].map((n,i)=>have.has(n)?`<button class="vt${k===vk&&i===vi?' on':''}" data-vk="${k}" data-vi="${i}" title="${n}" style="padding:3px"><img src="../art/tiles/${n}.png" width="34" height="34" style="display:block"></button>`:'').join('')}</div>`).join(''):'<p class="msg">No terrain on this map has other versions.</p>';
   $('vpal').querySelectorAll('[data-vk]').forEach(b=>b.onclick=()=>{vk=b.dataset.vk;vi=+b.dataset.vi;buildPalette()});
   /* items: the decorations, then each feature on this map with its art choices */
   const btn=(k,i,n,t)=>`<button class="vt${ibrush.k===k&&ibrush.i===i?' on':''}" data-ik="${k}" data-ii="${i}" title="${t}" style="padding:3px;min-width:42px">${n?`<img src="../art/props/${n}.png" width="34" height="34" style="display:block;image-rendering:pixelated">`:t}</button>`;
-  const fk=[...new Set(used.map(c=>(TER[c]||{}).k))].filter(k=>propList(k));if(ibrush.k!=='decor'&&!fk.includes(ibrush.k))ibrush={k:'decor',i:1};
+  /* every feature with art choices (not only those on this map) */
+  const fk=[...new Set(Object.values(TER).map(t=>t.k))].filter(k=>propList(k));if(ibrush.k!=='decor'&&!fk.includes(ibrush.k))ibrush={k:'decor',i:1};
   $('ipal').innerHTML=`<div class="msg">Decoration</div><div class="row" style="margin-bottom:8px">${btn('decor',0,'','None')}${DECOR_ITEMS.map(([n,,,t],i)=>t==='chest'?'':btn('decor',i+1,n,t==='block'?n+' (blocks movement)':t==='cover'?n+' (+10 Avoid)':n)).join('')}</div>`
     +(DECOR_ITEMS.some(d=>d[3]==='chest')?`<div class="msg">Chest (opened by a unit ending its move on it: 15 gold and an item)</div><div class="row" style="margin-bottom:8px">${DECOR_ITEMS.map(([n,,,t],i)=>t==='chest'?btn('decor',i+1,n,n):'').join('')}</div>`:'')
     +fk.map(k=>`<div class="msg">${Object.values(TER).find(t=>t.k===k).n}</div><div class="row" style="margin-bottom:8px">${btn(k,0,'','By tile')}${propList(k).map(([n],i)=>btn(k,i+1,n,n)).join('')}</div>`).join('');
@@ -235,7 +243,7 @@ function itemArt(x,y){const i=cur.d&&cur.d[y]?ITEM_CODES.indexOf(cur.d[y][x])+1:
 function cell(e){const r=$('grid').getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*W()),y=Math.floor((e.clientY-r.top)/r.height*H());return x>=0&&y>=0&&x<W()&&y<H()?[x,y]:null}
 function apply(e,first){const p=cell(e);if(!p)return;const[x,y]=p;
   if(tool==='height'){let v=e.button===2?hh(x,y)-1:e.shiftKey?hh(x,y)+1:brush;if(!first&&(e.button===2||e.shiftKey))return;v=Math.max(0,Math.min(6,v));if(v===hh(x,y))return;setStr(cur.h,x,y,String(v))}
-  else if(tool==='terrain'){if(ch(x,y)===tbrush)return;setStr(cur.map,x,y,tbrush);setStr(cur.v,x,y,'0');setStr(cur.d,x,y,'0');buildPalette()}
+  else if(tool==='terrain'){const dc=tart?ITEM_CODES[tart-1]:'0';if(ch(x,y)===tbrush&&cur.d[y][x]===dc)return;const nw=ch(x,y)!==tbrush;setStr(cur.map,x,y,tbrush);setStr(cur.v,x,y,'0');setStr(cur.d,x,y,dc);if(nw)buildPalette()}/* tart: the feature art picked to paint (0: by tile) */
   else if(tool==='variant'){if(!vk||(TER[ch(x,y)]||{}).k!==vk||+cur.v[y][x]===vi)return;setStr(cur.v,x,y,String(vi))}
   else if(tool==='items'){const k=featK(x,y),c=e.button===2||!ibrush.i?'0':ITEM_CODES[ibrush.i-1];
     if(c!=='0'&&(ibrush.k==='decor'?k||isVoid(x,y):k!==ibrush.k))return;/* decorations on open tiles only; a feature's art only on that feature */
