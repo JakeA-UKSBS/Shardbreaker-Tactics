@@ -189,6 +189,7 @@ const FX={
   smoke:{src:'art/fx/smoke.png',fw:64,fh:64,n:11,ax:32,ay:34,ms:75,hit:3},/* Rook's Smoke Bomb: a pop, the cloud, then it thins out */
   acidGlob:{src:'art/fx/acid-glob.png',fw:44,fh:40,n:3,ax:40,ay:16,ms:60},/* the Spirit Frog's acid: a glob with a dripping trail... */
   acidSplash:{src:'art/fx/acid-splash.png',fw:56,fh:40,n:13,ax:37,ay:20,ms:60},/* ...that splashes and drips off the target */
+  avalanche:{src:'art/fx/avalanche.png',fw:96,fh:96,n:23,ax:48,ay:84,ms:45,hit:15},/* MrGoldVN: snowballs tumble down and pile up (the Yeti's Avalanche) */
   laserBeam:{src:'art/fx/laser-beam.png',fw:96,fh:96,n:25,ax:20,ay:48,ms:40,hit:6},/* the Crystal Heart's Eye Beam (MrGoldVN's Pixel Beam VFX): charges, fires to the right, fades; stretched to reach */
   clawSlash:{src:'art/fx/claw-slash.png',fw:64,fh:64,n:13,ax:32,ay:32,ms:40},/* clawed monsters (CLAW_CLS): a white claw swipe on the target */
   leafGuard:{src:'art/fx/leaf-guard.png',fw:64,fh:64,n:15,ax:32,ay:58,ms:55},/* the Treant's Bark Skin: green leaves grow up round it */
@@ -242,6 +243,8 @@ const TILE_FX={
   leaves:tiles=>Promise.all(tiles.map(([x,y])=>{const p=tileTop(x,y,vhOf(x,y));return fxPlay(FX.vineLeaves,p.x,p.y+TH/2-6,{k:1.4})})),
   spike:tiles=>Promise.all(tiles.map(([x,y])=>{const p=tileTop(x,y,vhOf(x,y));return fxPlay(FX.earthSpike,p.x,p.y+TH/2+2,{k:.75})})),
   smoke:(tiles,u)=>{const[x,y]=fxMid(u);return fxPlay(FX.smoke,x,y+8,{k:2.6})},
+  /* avalanche (the Yeti): one big snowfall over the middle of the area */
+  avalanche:tiles=>{const n=tiles.length,cx=Math.round(tiles.reduce((a,t)=>a+t[0],0)/n),cy=Math.round(tiles.reduce((a,t)=>a+t[1],0)/n),p=tileTop(cx,cy,vhOf(cx,cy));return fxPlay(FX.avalanche,p.x,p.y+TH/2,{k:2.6})},
   holy:tiles=>Promise.all(tiles.map(([x,y])=>sleep(D(Math.random()*260)).then(()=>{const p=tileTop(x,y,vhOf(x,y));return fxPlay(FX.holyBeam,p.x,p.y+TH/2,{k:1.4})})))};
 /* an arc of lightning from unit A to unit B (Chain Lightning's jumps); resolves when it strikes */
 function arcFx(A,B){const[sx,sy]=fxMid(A),[ex,ey]=fxMid(B),L=Math.hypot(ex-sx,ey-sy);return fxPlay(FX.chainArc,sx,sy,{rot:Math.atan2(ey-sy,ex-sx)*180/Math.PI,sx:Math.max(.4,L/165)})}
