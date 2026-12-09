@@ -59,7 +59,7 @@
   </div>
   <div id="terrainTools" hidden><h2>Terrain brush</h2><div id="tpal"></div></div>
   <div id="variantTools" hidden><h2>Tile art</h2><div id="vpal"></div><p class="msg">Pick which version of a ground tile goes where. Paints only tiles of that terrain; painting terrain puts the main tile back.</p></div>
-  <div id="itemTools" hidden><h2>Items</h2><div id="ipal"></div><p class="msg">Click or drag to place the picked item; right-click clears a tile. Decorations go on any open tile and have no effect on play. A feature (boulder, tree, cactus...) takes the art you pick for it; <i>By tile</i> lets the game choose.</p></div>
+  <div id="itemTools" hidden><h2>Items</h2><div id="ipal"></div><p class="msg">Click or drag to place the picked item; None (or right-click) clears a tile. Decorations go on any open tile and have no effect on play. A feature (boulder, tree, cactus...) takes the art you pick for it; <i>By tile</i> lets the game choose.</p></div>
   <div id="deployTools" hidden><h2>Deploy tiles</h2><div class="row" id="dbtns"></div><p class="msg">Pick a unit number, then click the tile where that unit starts (unit 1 is the first in your party). Clicking a tile that already has a number swaps the two. Right-click removes one. Keys <kbd>1</kbd>–<kbd>6</kbd> pick the number.</p></div>
   <div><h2>Checks</h2><p class="msg" id="checks"></p></div>
   <div class="row">
@@ -219,7 +219,7 @@ function buildPalette(){const used=[...new Set(cur.map.join(''))],common=['^','w
   /* items: the decorations, then each feature on this map with its art choices */
   const btn=(k,i,n,t)=>`<button class="vt${ibrush.k===k&&ibrush.i===i?' on':''}" data-ik="${k}" data-ii="${i}" title="${t}" style="padding:3px;min-width:42px">${n?`<img src="../art/props/${n}.png" width="34" height="34" style="display:block;image-rendering:pixelated">`:t}</button>`;
   const fk=[...new Set(used.map(c=>(TER[c]||{}).k))].filter(k=>propList(k));if(ibrush.k!=='decor'&&!fk.includes(ibrush.k))ibrush={k:'decor',i:1};
-  $('ipal').innerHTML=`<div class="msg">Decoration</div><div class="row" style="margin-bottom:8px">${DECOR_ITEMS.map(([n],i)=>btn('decor',i+1,n,n)).join('')}</div>`
+  $('ipal').innerHTML=`<div class="msg">Decoration</div><div class="row" style="margin-bottom:8px">${btn('decor',0,'','None')}${DECOR_ITEMS.map(([n],i)=>btn('decor',i+1,n,n)).join('')}</div>`
     +fk.map(k=>`<div class="msg">${Object.values(TER).find(t=>t.k===k).n}</div><div class="row" style="margin-bottom:8px">${btn(k,0,'','By tile')}${propList(k).map(([n],i)=>btn(k,i+1,n,n)).join('')}</div>`).join('');
   $('ipal').querySelectorAll('[data-ik]').forEach(b=>b.onclick=()=>{ibrush={k:b.dataset.ik,i:+b.dataset.ii};buildPalette()})}
 /* the art choices for a feature kind on this map's region (null: not a feature with choices) */
