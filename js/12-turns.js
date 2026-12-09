@@ -10,10 +10,11 @@ function select(u){clearSel();sel=u.id;origin={x:u.x,y:u.y};moveSet=reach(u);fri
 const movedSel=u=>!!origin&&(u.x!==origin.x||u.y!==origin.y);
 function cancelMove(){const u=sel&&byId(sel);if(u&&u.canto){u.canto=0;finishAction();return}/* skipping the move after acting */if(u&&origin){u.x=origin.x;u.y=origin.y}clearSel();ui='idle';render()}
 function freeNear(x,y,taken,u){const seen=new Set([key(x,y)]),q=[[x,y]];
-  while(q.length){const[cx,cy]=q.shift(),k=key(cx,cy),c=u?mcost(u,cx,cy):ter(cx,cy).c;if(c<99&&!taken.has(k))return{x:cx,y:cy};
+  while(q.length){const[cx,cy]=q.shift(),k=key(cx,cy),c=u?mcost(u,cx,cy):decorBlocks(cx,cy)?99:ter(cx,cy).c;if(c<99&&!taken.has(k))return{x:cx,y:cy};
     for(const[dx,dy]of DIRS){const nx=cx+dx,ny=cy+dy,nk=key(nx,ny);if(nx<0||ny<0||nx>=MW||ny>=MH||seen.has(nk))continue;seen.add(nk);q.push([nx,ny])}}
   return{x,y}}
 function afterMove(u){
+  openChest(u);
   /* always the command menu after moving: Attack / Heal are options in it, not the default */
   ui='menu';
   render();

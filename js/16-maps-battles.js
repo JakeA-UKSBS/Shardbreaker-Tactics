@@ -258,7 +258,7 @@ MAPS.lilyPool.d=["00000005065303000000", "00003034005000500000", "00000046000607
 /* ADJ: adjectives for generated names */
 const ADJ=['Howling','Silent','Broken','Ashen','Bitter','Hollow','Moonlit','Drowned'];
 function spawnTiles(m){
-  const out=[];for(let y=0;y<m.map.length;y++)for(let x=0;x<m.map[0].length;x++){const t=TER[m.map[y][x]];if(t.c>=99)continue;const d=Math.min(...m.start.map(([sx,sy])=>Math.abs(sx-x)+Math.abs(sy-y)));if(d>=6)out.push({x,y,d})}
+  const out=[];for(let y=0;y<m.map.length;y++)for(let x=0;x<m.map[0].length;x++){const t=TER[m.map[y][x]];if(t.c>=99||decorBlocksIn(m.map,m.d,x,y))continue;const d=Math.min(...m.start.map(([sx,sy])=>Math.abs(sx-x)+Math.abs(sy-y)));if(d>=6)out.push({x,y,d})}
   return shuffle(out);
 }
 /* a Cracked Wall object on every X tile: 20 HP, Def 3, anyone can attack it. Team 'o': it never acts or counters, gives no EXP */
@@ -280,7 +280,7 @@ function magmaTurn(){if(!BATTLE.rising)return;const t=state.turn;
     for(const u of state.units)if(u.hp<=0&&u.team==='p'&&R('phoenix')&&!run.phx){u.hp=Math.min(10,u.maxhp);run.phx=1;pop(u,'Phoenix!','heal')}
     state.units=state.units.filter(u=>u.hp>0);render();return}
   if(t<2)return;const L=t-1,add=[];
-  MAP.forEach((r,y)=>[...r].forEach((c,x)=>{const tt=TER[c];if(!tt||tt.k==='lava'||tt.v||tt.c>=99||hOf(x,y)>L)return;
+  MAP.forEach((r,y)=>[...r].forEach((c,x)=>{const tt=TER[c];if(!tt||tt.k==='lava'||tt.v||tt.c>=99||decorBlocks(x,y)||hOf(x,y)>L)return;
     if(DIRS.some(([dx,dy])=>TER[(MAP[y+dy]||'')[x+dx]]&&TER[MAP[y+dy][x+dx]].k==='lava'))add.push([x,y])}));
   for(const[x,y]of add)MAP[y]=MAP[y].slice(0,x)+'l'+MAP[y].slice(x+1);BATTLE.map=MAP;
   const taken=new Set(state.units.filter(u=>u.hp>0).map(u=>key(u.x,u.y)));
@@ -368,7 +368,7 @@ function genBattle(n,kind){
      6 tiles from every deploy tile: from the top and sides when you start at the bottom, from all round when you start in the middle */
   if(town){const H=m.map.length,Wd=m.map[0].length,mx=Math.floor(Wd/2),my=Math.floor(H/2),far=([x,y])=>Math.min(...m.start.map(([sx,sy])=>Math.abs(sx-x)+Math.abs(sy-y)))>=6;
     const anchors=[[0,0],[mx,0],[Wd-1,0],[0,my],[Wd-1,my],[0,H-1],[mx,H-1],[Wd-1,H-1]].filter(far);
-    const zones=shuffle(anchors.map(([ax,ay])=>{const z=[];for(let y=0;y<H;y++)for(let x=0;x<Wd;x++)if((x<=1||x>=Wd-2||y<=1||y>=H-2)&&Math.abs(x-ax)+Math.abs(y-ay)<=2&&TER[m.map[y][x]].c<99&&far([x,y]))z.push({x,y});return shuffle(z)}).filter(z=>z.length)).slice(0,3);
+    const zones=shuffle(anchors.map(([ax,ay])=>{const z=[];for(let y=0;y<H;y++)for(let x=0;x<Wd;x++)if((x<=1||x>=Wd-2||y<=1||y>=H-2)&&Math.abs(x-ax)+Math.abs(y-ay)<=2&&TER[m.map[y][x]].c<99&&!decorBlocksIn(m.map,m.d,x,y)&&far([x,y]))z.push({x,y});return shuffle(z)}).filter(z=>z.length)).slice(0,3);
     const used=zones.map(()=>0);let e=0;
     for(let t=2;t<=turns;t++)W[t]=Array.from({length:1+(t%2)+(act>=2?1:0)},()=>{const i=(e++)%zones.length,z=zones[i];return{c:roll(),lv:Math.max(1,lvBase-1),...z[(used[i]++)%z.length]}})}
   /* summoning bosses: two more every other turn. summon:'*' picks from the region's pool */

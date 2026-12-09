@@ -504,3 +504,42 @@
   pointer-events: none;
   image-rendering: pixelated;
 }
+
+/* Frost Wall: MrGoldVN's ice wall (24 frames of 96px: rises 0-9, holds 10, crumbles 19-23) */
+.ice-wall,
+.frozen-ground {
+  position: absolute;
+  width: 96px;
+  height: 96px;
+  pointer-events: none;
+  image-rendering: pixelated;
+  background: url(../art/fx/ice-wall.png) -864px 0 / 2304px 96px no-repeat;
+  transform: scale(1.15);
+  transform-origin: 48px 78px;
+  animation: ice-rise 0.5s steps(9) both;
+}
+.frozen-ground {
+  background-image: url(../art/fx/frozen-ground.png);
+  transform: scale(1.05);
+  transform-origin: 48px 76px;
+}
+.ice-wall.gone,
+.frozen-ground.gone {
+  animation: ice-gone 0.4s steps(4) both;
+}
+@keyframes ice-rise {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: -864px 0;
+  }
+}
+@keyframes ice-gone {
+  from {
+    background-position: -1824px 0;
+  }
+  to {
+    background-position: -2208px 0;
+  }
+}
