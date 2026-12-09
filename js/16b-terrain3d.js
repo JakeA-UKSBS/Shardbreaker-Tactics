@@ -36,8 +36,12 @@ const KIND_ROCKS={sandstone:[['desert-rock-1',1.2],['desert-rock-2',1.2],['deser
    on a feature tile (boulder, tree, cactus...) the nth art from its list (KIND_ROCKS / REGION_ROCKS; none set: picked by tile);
    on any other tile the nth DECOR_ITEMS, which is only decoration. [art, size × a tile, lies flat] */
 const ITEM_CODES='123456789abcdefghijklmnopqrstuvwxyz';
-const DECOR_ITEMS=[['bone-skull',.55,1],['bone-jaw',.5,1],['reeds-1',.55,0],['reeds-2',.65,0],['reeds-3',.65,0],['lilypad-1',.4,1],['lilypad-2',.4,1],['great-tree-stump',1,0],['cactus-barrel',0.64,0],['cactus-pink',0.95,0],['egypt-sphinx-small',1.18,0],['egypt-sphinx',1.3,0],['desert-cart',1.59,0],['egypt-ankh',1.03,0],['egypt-tablet',1.13,0],['egypt-crook-flail',1.13,0],['egypt-lotus-pillar',1.56,0],['egypt-throne',1.2,0],['egypt-sun-disc',1.13,0],['papyrus',1.37,0],['egypt-brazier',0.81,0],['chest-wood',1.2,0,'chest'],['chest-metal',1.2,0,'chest'],['chest-gold',1.2,0,'chest'],['chest-white',1.2,0,'chest']];
+const DECOR_ITEMS=[['bone-skull',.55,1],['bone-jaw',.5,1],['reeds-1',.55,0],['reeds-2',.65,0],['reeds-3',.65,0],['lilypad-1',.4,1],['lilypad-2',.4,1],['great-tree-stump',1,0],['cactus-barrel',0.64,0],['cactus-pink',0.95,0],['egypt-sphinx-small',1.18,0,'block'],['egypt-sphinx',1.3,0,'block'],['desert-cart',1.59,0,'block'],['egypt-ankh',1.03,0],['egypt-tablet',1.13,0],['egypt-crook-flail',1.13,0],['egypt-lotus-pillar',1.56,0,'block'],['egypt-throne',1.2,0,'block'],['egypt-sun-disc',1.13,0],['papyrus',1.37,0],['egypt-brazier',0.81,0],['chest-wood',1.2,0,'chest'],['chest-metal',1.2,0,'chest'],['chest-gold',1.2,0,'chest'],['chest-white',1.2,0,'chest']];
 function itemAt(x,y){const D=BATTLE&&BATTLE.d,c=D&&D[y]&&D[y][x];return c?ITEM_CODES.indexOf(c)+1:0}
+/* decorations marked 'block' (the sphinxes, lotus pillar, throne, cart) stand in the way like the Great Tree: no unit moves onto them or starts there.
+   D = a map's item rows, M = its terrain rows (a feature tile's item is its art, not a decoration) */
+function decorBlocksIn(M,D,x,y){const c=D&&D[y]&&D[y][x];if(!c||c==='0')return false;const t=TER[M[y][x]];if(!t||PROPS[t.k]!==undefined)return false;const it=DECOR_ITEMS[ITEM_CODES.indexOf(c)];return!!(it&&it[3]==='block')}
+const decorBlocks=(x,y)=>!!(BATTLE&&decorBlocksIn(MAP,BATTLE.d,x,y));
 function placeDecor(x,y){const it=DECOR_ITEMS[itemAt(x,y)-1];if(it)placeArt(x,y,it[3]==='chest'&&chestOpened(x,y)?it[0]+'-open':it[0],it[1],it[2])}
 /* chests (Admurin's snowy chests, placed with the map editor's Items tool): a side objective. A unit of yours that ends its move on one
    opens it: 15 gold and an item, added to the spoils */
