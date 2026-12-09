@@ -208,7 +208,8 @@ function drawIso(){
     c.strokeStyle=starts.has(x+','+y)?'#5aaaff':'#0004';c.lineWidth=starts.has(x+','+y)?2:1;c.stroke();
     if(solid(x,y)){c.fillStyle=shade(base,.8);c.beginPath();c.moveTo(px-TW/4,py+TH/2+2);c.lineTo(px,py-TH*.6);c.lineTo(px+TW/4,py+TH/2+2);c.fill()}}
 }
-function buildPalette(){const used=[...new Set(cur.map.join(''))],common=['^','w','=','_',...(used.includes('n')?['C']:[])];/* desert maps (sand) also offer Cactus */
+function buildPalette(){const r=REG[$('region').value],/* every terrain used on any of this region's maps, so painting a tile out never takes it off the brush list */
+  used=[...new Set(cur.map.join('')+(r?r.ids.map(id=>MAPS[id].map.join('')).join(''):''))],common=['^','w','=','_',...(used.includes('n')?['C']:[])];/* desert maps (sand) also offer Cactus */
   const keys=[...used,...Object.keys(TER).filter(k=>!used.includes(k)&&common.includes(k))];if(!tbrush||!keys.includes(tbrush))tbrush=keys[0];
   $('tpal').innerHTML=keys.map(k=>`<button class="sw${k===tbrush?' on':''}" data-t="${k}"><i style="background:${colOf(k)}"></i>${TER[k].n} <span class="msg">${k==='_'?'(no tile)':TER[k].c>=99?'(solid)':''}</span></button>`).join('');
   $('tpal').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tbrush=b.dataset.t;buildPalette()});
@@ -219,7 +220,7 @@ function buildPalette(){const used=[...new Set(cur.map.join(''))],common=['^','w
   /* items: the decorations, then each feature on this map with its art choices */
   const btn=(k,i,n,t)=>`<button class="vt${ibrush.k===k&&ibrush.i===i?' on':''}" data-ik="${k}" data-ii="${i}" title="${t}" style="padding:3px;min-width:42px">${n?`<img src="../art/props/${n}.png" width="34" height="34" style="display:block;image-rendering:pixelated">`:t}</button>`;
   const fk=[...new Set(used.map(c=>(TER[c]||{}).k))].filter(k=>propList(k));if(ibrush.k!=='decor'&&!fk.includes(ibrush.k))ibrush={k:'decor',i:1};
-  $('ipal').innerHTML=`<div class="msg">Decoration</div><div class="row" style="margin-bottom:8px">${btn('decor',0,'','None')}${DECOR_ITEMS.map(([n,,,t],i)=>t==='chest'?'':btn('decor',i+1,n,t==='block'?n+' (blocks movement)':n)).join('')}</div>`
+  $('ipal').innerHTML=`<div class="msg">Decoration</div><div class="row" style="margin-bottom:8px">${btn('decor',0,'','None')}${DECOR_ITEMS.map(([n,,,t],i)=>t==='chest'?'':btn('decor',i+1,n,t==='block'?n+' (blocks movement)':t==='cover'?n+' (+10 Avoid)':n)).join('')}</div>`
     +(DECOR_ITEMS.some(d=>d[3]==='chest')?`<div class="msg">Chest (opened by a unit ending its move on it: 15 gold and an item)</div><div class="row" style="margin-bottom:8px">${DECOR_ITEMS.map(([n,,,t],i)=>t==='chest'?btn('decor',i+1,n,n):'').join('')}</div>`:'')
     +fk.map(k=>`<div class="msg">${Object.values(TER).find(t=>t.k===k).n}</div><div class="row" style="margin-bottom:8px">${btn(k,0,'','By tile')}${propList(k).map(([n],i)=>btn(k,i+1,n,n)).join('')}</div>`).join('');
   $('ipal').querySelectorAll('[data-ik]').forEach(b=>b.onclick=()=>{ibrush={k:b.dataset.ik,i:+b.dataset.ii};buildPalette()})}
