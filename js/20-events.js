@@ -12,14 +12,17 @@ const REG_GROUND={heart:'#1e1416',swamp:'#3f5a4a',forest:'#3e4436',mountain:'#3a
 /* PROP_FIG: a scene prop's PNG laid over the scene (art/scenes/<png>.png). PROP_OWN: props whose PNG replaces the code-drawn one outright */
 const PROP_FIG={well:'well',smith:'anvil',shrine:'altar',bloodshrine:'blood-shrine',throne:'throne',library:'desk',study:'potions'},PROP_OWN=['well','smith','shrine','bloodshrine','throne'];
 const propFig=prop=>PROP_FIG[prop]&&ART_PNG.has('scenes/'+PROP_FIG[prop])?PROP_FIG[prop]:null;
+/* painted backdrops for outdoor event scenes, by region (art/scenes/<png>.png): the scene's props are drawn over it, its own sky and ground skipped */
+const REG_BG={forest:'bg-woodland'},INDOOR_EV=['smith','spar','witch','library','armoury','study','chapel','throne','antiques'];
+const evBg=prop=>{const n=REG_BG[actBiome().id];return n&&!INDOOR_EV.includes(prop)&&ART_PNG.has('scenes/'+n)?art('scenes/'+n):null};
 function eventScene(prop){
   if(prop==='witch'&&ART_PNG.has('scenes/witch-hut'))return'art/scenes/witch-hut.png';/* Rhi's hut, drawn at 640x360 */
   const B=actBiome(),c='EV|'+prop+'|'+B.id;if(sprCache[c])return sprCache[c];
   const W=160,H=90,p=Px(W,H),sky=REG_SKY[B.id]||REG_SKY.forest,gr=REG_GROUND[B.id]||'#3e4436';
-  if(['smith','spar','witch','library','armoury','study','chapel','throne','antiques'].includes(prop)){const wl=prop==='witch'?'#3a3028':'#4a4038',wl2=shade(wl,.8);p.rect(0,0,W,64,wl);for(let y=0;y<64;y+=8)for(let x=(y/8%2)*8;x<W;x+=16)p.rect(x,y,15,7,wl2);
+  if(INDOOR_EV.includes(prop)){const wl=prop==='witch'?'#3a3028':'#4a4038',wl2=shade(wl,.8);p.rect(0,0,W,64,wl);for(let y=0;y<64;y+=8)for(let x=(y/8%2)*8;x<W;x+=16)p.rect(x,y,15,7,wl2);
     p.rect(142,14,14,18,sky[2]);p.rect(142,14,14,6,sky[1]);p.rect(148,14,2,18,'#2a1e14');p.rect(142,22,14,2,'#2a1e14');
     for(const x of[0,52,104])p.rect(x,0,6,64,'#3a2a1a');p.rect(0,0,W,5,'#3a2a1a');p.rect(0,62,W,28,'#6a4a2a');for(let y=64;y<90;y+=5)p.rect(0,y,W,1,'#4a3218');for(let i=0;i<14;i++)p.rect((i*37)%W,64+((i*13)%5)*5,1,5,'#4a3218')}
-  else{sky.forEach((col,i)=>p.rect(0,i*20,W,20,col));p.rect(0,60,W,30,gr);for(let i=0;i<40;i++)p.set((i*41)%W,62+(i*17)%26,shade(gr,i%2?1.15:.85));
+  else if(!evBg(prop)){sky.forEach((col,i)=>p.rect(0,i*20,W,20,col));p.rect(0,60,W,30,gr);for(let i=0;i<40;i++)p.set((i*41)%W,62+(i*17)%26,shade(gr,i%2?1.15:.85));
   p.poly([[0,60],[20,48],[44,58],[70,46],[100,58],[126,44],[160,56],[160,60]],shade(sky[0],1.1));}
   const own=PROP_OWN.includes(prop)&&propFig(prop);if(own)prop='_'+prop;/* the PNG draws this prop, so skip the code-drawn one */
   const S=(x,y,w,h,col)=>p.rect(x,y,w,h,col),G=GOLD,M=METAL,M2=METAL2,WD='#7a5230',WD2='#4f331d';
@@ -119,7 +122,7 @@ function fitScene(el){const bx=el.querySelector('.tv-box');for(let i=0;i<4;i++){
   if(el._box)bx.style.minHeight=(el._box-26)+'px'}/* the box never shrinks back mid-scene, so nothing jumps */
 function evShow(E,text,opts){
   if(evEl.hidden)fitReset(evEl);/* a new event: start at the tent's size */
-  evEl.innerHTML=`<div class="tv-scene"><img class="tv-bg" src="${eventScene(E.art)}" alt="">${[].concat(E.fig||[],propFig(E.art)||[]).filter(f=>ART_PNG.has('scenes/'+f)).map(f=>`<img class="ev-fig ev-${f}" src="art/scenes/${f}.png" alt="">`).join('')}${E.ov||''}<span class="tv-gold">${gold()} gold</span></div>
+  evEl.innerHTML=`<div class="tv-scene">${evBg(E.art)?`<img class="tv-bg" src="${evBg(E.art)}" alt="">`:''}<img class="tv-bg" src="${eventScene(E.art)}" alt="">${[].concat(E.fig||[],propFig(E.art)||[]).filter(f=>ART_PNG.has('scenes/'+f)).map(f=>`<img class="ev-fig ev-${f}" src="art/scenes/${f}.png" alt="">`).join('')}${E.ov||''}<span class="tv-gold">${gold()} gold</span></div>
     <div class="tv-box"><div class="tv-name">${E.t}</div><p class="tv-text">${text}</p>${E.card&&opts.length>1?E.card:''}<div class="tv-opts">${opts.map(([k,l,sub,dis])=>`<button type="button" class="tv-o" data-t="${k}"${dis?' disabled':''}>${l}${sub?`<span>${sub}</span>`:''}</button>`).join('')}</div></div>`;
   evEl.hidden=false;
   fitScene(evEl);

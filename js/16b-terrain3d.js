@@ -22,7 +22,9 @@ const REGION_ROCKS={desert:[['sand-rock',1.1]],snow:[['ice-block',.9],['snow-pea
 const ROCK_W=54;
 const KIND_ROCKS={sandstone:[['desert-rock-1',1.2],['desert-rock-2',1.2],['desert-rock-3',1.2],['desert-rock-4',1.2],['desert-rock-5',1.2],['desert-rock-6',1.2]],
   /* the Cursed Woodland: Dead Wood (f) is bare dead trees; the Cursed Thicket (y) is a bramble bush or a dark mushroom tree */
-  forest:[['wood-deadtree-1',1],['wood-deadtree-2',1],['wood-deadtree-3',.95]],
+  forest:[['wood-deadtree-1',1],['wood-deadtree-2',1],['wood-deadtree-3',.95],
+    /* Forgotten Memories trees: only where picked in the map editor's Items tool (third value 1: never the by-tile pick). The willow spreads over its neighbours */
+    ['fm-tree-orange',1.2,1],['fm-tree-teal',1.2,1],['fm-tree-birch',1.25,1],['fm-tree-pine',1.35,1],['fm-willow',1.9,1]],
   curse:[['wood-bush',.8],['wood-shroom-1',.9],['wood-shroom-2',.9],['wood-shroom-3',.9]],
   /* the desert's Cactus (C): tall, branching and small (the art's own sizes), picked by tile */
   cactus:[['cactus-1',1],['cactus-2',1],['cactus-3',1]],
@@ -50,7 +52,7 @@ function boulderPairs(){if(bigFor===MAP)return bigRocks;bigFor=MAP;bigRocks={};c
     for(const[px,py]of[[x+1,y],[x,y+1]])if(isB(px,py)&&!bigRocks[key(px,py)]&&hOf(px,py)===hOf(x,y)){bigRocks[key(x,y)]=[px,py];bigRocks[key(px,py)]='skip';break}}
   return bigRocks}
 function placeProp(x,y,k){const im=document.createElement('img'),c=scrC(x,y);let w=Math.round(T*PROPS[k]),src=propArt(k);
-  if(k==='boulder'&&REGION_ROCKS[actBiome().id]||KIND_ROCKS[k]){const rs=KIND_ROCKS[k]||REGION_ROCKS[actBiome().id],[n,sc]=rs[(itemAt(x,y)||(x*7+y*13)%rs.length+1)-1]||rs[0];if(ART_PNG.has('props/'+n)){src='art/props/'+n+'.png';w=Math.round(w*sc)}}
+  if(k==='boulder'&&REGION_ROCKS[actBiome().id]||KIND_ROCKS[k]){const rs=KIND_ROCKS[k]||REGION_ROCKS[actBiome().id],rd=rs.filter(r=>!r[2]),[n,sc]=itemAt(x,y)?rs[itemAt(x,y)-1]||rs[0]:rd[(x*7+y*13)%rd.length];/* picked art, else the by-tile pick (skipping pick-only art) */if(ART_PNG.has('props/'+n)){src='art/props/'+n+'.png';w=Math.round(w*sc)}}
   let cx=c.x,cy=c.y,z=(x+y)*4+3;
   /* single rocks sit inside their own diamond: no wider than ROCK_W and based nearer the tile's centre, so wide ones don't hang off the map's edge */
   const rock=((k==='boulder'||k==='sandstone')&&src.startsWith('art/props/'));let base=8;if(rock){w=Math.min(w,ROCK_W);base=3}
