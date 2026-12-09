@@ -102,7 +102,9 @@ function picAttrs(src,h){if(!sheetOf(src))return`src="${src}"`;const o=sheetOf(s
     /* a frame wider than tall (the wolves, the hound) shrinks to fit the box's width, sitting low in it; sheets with cx centre on the body instead */
     fh=s.cx==null&&s.w>s.fh?h*s.fh/s.w:h,bg=sheetBg(src,fh,h);if(fh<h)bg['background-position']=bg['background-position'].replace(/ 0$/,` ${((h-fh)*.7).toFixed(1)}px`);
   return`src="${BLANK}" style="${Object.entries(bg).map(([k,v])=>k+':'+v).join(';')}"`}
-function monPng(cls,pose,sz){const b=sz>=2&&(BOSS_PNG[cls]||BOSS_PNG[CLS[cls].body]),k=b?'bosses/'+b:'monsters/'+cls;
+/* units that aren't monsters keep their art in art/npcs/ (the Defence fights' villager) */
+const NPC_PNG={Villager:'Villager'};
+function monPng(cls,pose,sz){const b=sz>=2&&(BOSS_PNG[cls]||BOSS_PNG[CLS[cls].body]),k=b?'bosses/'+b:NPC_PNG[cls]?'npcs/'+NPC_PNG[cls]:'monsters/'+cls;
   if(!b&&MON_SHEET[cls])return`sheet:${cls}:${pose==='strike'?MON_SHEET[cls].swing:MON_SHEET[cls].idle??0}`;
   return'art/'+k+(pose==='strike'&&ART_PNG.has(k+'-strike')?'-strike':'')+'.png'}
 function mapWk(u){const i=u.items.findIndex(it=>WTYPES.includes(IT[it.k].t)||IT[it.k].t==='spirit');return i>=0?u.items[i].k:null}
