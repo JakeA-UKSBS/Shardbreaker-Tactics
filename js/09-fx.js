@@ -162,6 +162,7 @@ const FX={
   darkOrb:{src:'art/fx/dark-orb.png',fw:40,fh:32,n:10,ax:20,ay:16,ms:50},/* Umbral sigils and dark spells: the orb flies, its tail behind */
   darkBurst:{src:'art/fx/dark-burst.png',fw:40,fh:32,n:6,ax:20,ay:16,ms:70},/* the orb pops on the target; played backwards, it gathers at the hand on a crit */
   iceShard:{src:'art/fx/ice-shard.png',fw:48,fh:32,n:3,ax:30,ay:16,ms:70},/* frost sigils and ice spells */
+  frostNova:{src:'art/fx/frost-nova.png',fw:96,fh:96,n:22,ax:48,ay:72,ms:45,hit:6},/* MrGoldVN: a ring of ice spikes bursts up, then melts away */
   iceNova:{src:'art/fx/ice-nova.png',fw:32,fh:32,n:25,ax:16,ay:28,ms:55,hit:7},/* a crystal bursts from a tile (frames 0-7), then breaks up */
   holyBeam:{src:'art/fx/holy-beam.png',fw:48,fh:48,n:15,ax:24,ay:45,ms:50,hit:6},/* a pillar of light lands on a tile, then sparks */
   heal:{src:'art/fx/heal.png',fw:64,fh:96,n:20,ax:32,ay:86,ms:55},/* healing: a ring on the ground, a column of light, then sparkles drift up */
@@ -223,7 +224,8 @@ async function acidSpew(X,Y){const b=uBox(X),toL=boltFlip(X,Y),[ex,ey]=fxMid(Y);
   await fxFly(FX.acidGlob,sx,sy,ex,ey,1.2);fxPlay(FX.acidSplash,ex,ey,{k:1.3})}
 /* tile VFX for area spells (ABIL tfx): a crystal / pillar on every tile of the shape, a little staggered; resolves as they land */
 const TILE_FX={
-  ice:tiles=>Promise.all(tiles.map(([x,y],i)=>sleep(D(i*35)).then(()=>{const p=tileTop(x,y,vhOf(x,y));return fxPlay(FX.iceNova,p.x,p.y+TH/2,{k:1.3})}))),
+  /* ice (Blizzard): one frost nova ring over the middle of the area, sized to cover it */
+  ice:tiles=>{const n=tiles.length,cx=Math.round(tiles.reduce((a,t)=>a+t[0],0)/n),cy=Math.round(tiles.reduce((a,t)=>a+t[1],0)/n),p=tileTop(cx,cy,vhOf(cx,cy));return fxPlay(FX.frostNova,p.x,p.y+TH/2,{k:n>1?2.8:1.3})},
   fire:tiles=>{const p=tiles.map(([x,y])=>tileTop(x,y,vhOf(x,y))),n=p.length,cx=p.reduce((a,q)=>a+q.x,0)/n,cy=p.reduce((a,q)=>a+q.y,0)/n+TH/2;return fxPlay(FX.fireRing,cx,cy,{k:2.2})},
   breath:(tiles,u)=>{const ps=tiles.map(([x,y])=>{const p=tileTop(x,y,vhOf(x,y));return[p.x,p.y+TH/2]}),[ex,ey]=ps.reduce((a,p)=>[a[0]+p[0]/ps.length,a[1]+p[1]/ps.length],[0,0]),
       b=uBox(u),toL=ex<b.l+b.w/2,sx=b.l+b.w/2+(toL?-10:10),sy=b.t+b.h*.45,L=Math.max(...ps.map(([x,y])=>Math.hypot(x-sx,y-sy)))+20;
