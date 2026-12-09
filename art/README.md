@@ -31,16 +31,7 @@ You only need to rebuild the manifest when you **add** or **delete** a PNG: `nod
 
 The game draws nothing in code: if a PNG is missing, the picture is missing. Add or replace the PNG, then rebuild the manifest.
 
-The one exception is the **unit rig** (`js/09b-unit-rig.js`), kept to start a new character's sprites:
-
-1. Add the character (or a new class for one) to `js/14b-cast.js` with a `look`.
-2. Run `node tools/export-art.mjs`. It writes `cast/<id>/<class>-<pose>.png` for any frames that don't have a PNG yet (it never overwrites one), and rebuilds the manifest.
-3. Paint over those PNGs.
-
-- **Redraw a character from the rig on purpose** (overwriting): `node tools/export-art.mjs --force cast/kili/`.
-- **List every cast key:** `--list`.
-
-The tool needs Node and Playwright: `npm i -D playwright && npx playwright install chromium`.
+Every character's sprites are hand-drawn PNGs in `art/cast/<id>/` (the unit rig that used to draw starting sprites was removed in Dec 2026).
 
 ## Still drawn live
 

@@ -1,5 +1,5 @@
 /* Art: PNG paths for every fixed picture (art(), sprites, portraits, icons, tiles), plus the Px canvas helper and palette
-   that the unit rig (09b) and the few things still drawn live (event scenes, slash trails, unlock icons) use */
+   that the few things still drawn live (event scenes, slash trails, unlock icons) use */
 /* ================= ART ================= */
 /* shared palette: OUT = sprite outline, SKIN/SKIN2 = default skin and its shadow, METAL/METAL2 = steel and its shadow, BROWN/BROWN2 = wood/leather,
    GOLD, CREAM, JADE, RED, INK = near-black for eyes and details */
@@ -24,10 +24,8 @@ function Px(w,h){const g=new Array(w*h).fill(null);const P={w,h,g,
 function wcol(w){const t=w&&w.tint;return{blade:t==='steel'?'#b3d0f0':t==='jade'?'#5fd3a0':t==='holy'?'#fff2c0':METAL,edge:t==='holy'?'#ffffff':'#f4f7fb',hilt:t==='killer'?RED:GOLD,el:w&&w.el?ELC[w.el]:ELC.spirit}}
 const sprCache={};
 /* ---- PNG art ----
-   All fixed art loads from art/<key>.png (art/manifest.js lists the keys that have one). Nothing is drawn in code as a fallback.
-   The unit rig (09b) is kept only to make PNGs for new cast members: tools/export-art.mjs registers them in ART_GEN. */
+   All fixed art loads from art/<key>.png (art/manifest.js lists the keys that have one). Nothing is drawn in code as a fallback. */
 const ART_PNG=new Set(typeof ART_FILES!=='undefined'?ART_FILES:[]);
-const ART_GEN={};/* cast key -> its rig drawing, for tools/export-art.mjs (see castArt in 14b-cast.js) */
 function art(key){return'art/'+key+'.png'}
 /* monsters: art/monsters/<Class>.png (and <Class>-strike.png for the attack pose); bosses drawn big (2×2, 3×3) use art/bosses/<name>.png,
    keyed by class or body. Drawn facing right; enemies are flipped to face left in game. */
