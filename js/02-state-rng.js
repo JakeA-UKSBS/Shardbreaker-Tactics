@@ -24,7 +24,8 @@ const pick=a=>a[Math.floor(rand()*a.length)];
 const unitAt=(x,y)=>state.units.find(u=>u.hp>0&&x>=u.x&&y>=u.y&&x<u.x+(u.sz||1)&&y<u.y+(u.sz||1));
 const byId=id=>state.units.find(u=>u.id===id);
 /* frozen water (state.frz, from ice abilities) counts as Frozen Lake until it thaws */
-const ter=(x,y)=>{const t=TER[MAP[y][x]];return t.k==='water'&&state&&state.frz&&state.frz[x+','+y]?TER.i:t};
+const COVERED={};/* a tile with a 'cover' decoration (lotus pillar) gets +10 Avoid on top of its ground */
+const ter=(x,y)=>{const t=TER[MAP[y][x]];if(t.k==='water'&&state&&state.frz&&state.frz[x+','+y])return TER.i;if(t.av>0||typeof decorCover==='undefined'||!decorCover(x,y))return t;const k=MAP[y][x];return COVERED[k]||(COVERED[k]={...t,n:t.n+' (Pillar)',av:10})};
 /* tile height level (0 = ground). HM is set with the map in setMap() */
 const hOf=(x,y)=>(HM[y]&&HM[y][x])||0;
 
