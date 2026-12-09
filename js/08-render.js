@@ -77,6 +77,8 @@ function syncIce(){const want={};for(const k in state.ice||{})want['w'+k]='ice-w
   for(const id in ICE_OV)if(!want[id]||!ICE_OV[id].isConnected){const d=ICE_OV[id];delete ICE_OV[id];if(d.isConnected&&!d.classList.contains('gone')){d.classList.add('gone');setTimeout(()=>d.remove(),D(450))}else d.remove()}
   for(const id in want)if(!ICE_OV[id]){const[x,y]=id.slice(1).split(',').map(Number),p=tileTop(x,y,vhOf(x,y)),d=document.createElement('div');d.className=want[id];
     Object.assign(d.style,{left:p.x-48+'px',top:p.y+TH/2-(id[0]==='w'?78:76)+'px',zIndex:(x+y)*4+(id[0]==='w'?3:1)});boardEl.appendChild(d);ICE_OV[id]=d}}
+/* a generated class key (G.role.move.weapon.tier) */
+const isHi=(cls,sz)=>!sz&&typeof cls==='string'&&cls.startsWith('G.');
 function render(){breakWalls();
   const dg=danger&&phase==='player'?threatMap():new Map();
   const tk=danger&&phase==='player'?(ui==='terrain'?threatTile:(sel&&(ui==='menu'||ui==='target'||ui==='confirm'||ui==='items'))?key(byId(sel).x,byId(sel).y):null):null,thr=new Set(tk&&dg.get(tk)||[]);

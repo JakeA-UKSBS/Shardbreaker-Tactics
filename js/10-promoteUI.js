@@ -6,7 +6,6 @@ function promote(u,to){
   if(from.startsWith('G.')&&to.startsWith('G.')){const s1=MOVES[from.split('.')[2]].st||[],s2=MOVES[to.split('.')[2]].st||[];b.forEach((v,i)=>b[i]=v+Math.max(0,(s2[i]||0)-(s1[i]||0)))}
   const old={lv:u.lv};ST.forEach(s=>old[s]=s==='hp'?u.maxhp:u[s]);
   const gift=CLS[to].gift&&u.items.length<5?CLS[to].gift:null;if(gift)u.items.push({k:gift,u:IT[gift].uses});
-  if(u._nl){u.look=u._nl;delete u._nl}
   castSwap(u,to);
   u.cls=to;u.lv=1;u.exp=0;u.mov=CLS[to].mov;
   ST.forEach((s,i)=>{if(s==='hp'){u.maxhp+=b[i];u.hp+=b[i]}else u[s]+=b[i]});

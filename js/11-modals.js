@@ -15,7 +15,7 @@ async function levelUp(u,g){
   await done;await evolveCheck(u);
 }
 /* units evolve the moment they reach PROMO_LV: pick a path, then the ascension plays */
-async function evolveCheck(u){if(u.team!=='p'||CLS[u.cls].tier===2||!CLS[u.cls].promo||u.lv<PROMO_LV)return;const was=busy;busy=true;const L0=u.look,to=await promoPick(u,true);u._nl=u.look;u.look=L0;await ascend(u,to);busy=was;if(state&&state.units.includes(u))render()}
+async function evolveCheck(u){if(u.team!=='p'||CLS[u.cls].tier===2||!CLS[u.cls].promo||u.lv<PROMO_LV)return;const was=busy;busy=true;const to=await promoPick(u,true);await ascend(u,to);busy=was;if(state&&state.units.includes(u))render()}
 function tip(id,title,text){
   if(!settings.tips||settings.seen.includes(id)||!modalEl.hidden)return;
   settings.seen.push(id);saveOpts();
