@@ -130,6 +130,9 @@ const RELICS = {
   ankh: { n: "Golden Ankh", r: "u", ev: 1, d: "All units gain +1 Def." },
   riddle: { n: "Sphinx’s Riddle", r: "r", ev: 1, d: "Abilities cost 1 less MP, and their cooldowns are 1 turn shorter (never under 1)." },
   gloves: { n: "Imbued Gloves", r: "r", ev: 1, d: "All units gain +2 Res." },
+  /* the Day and Night Cats event: one or the other */
+  moonCat: { n: "Night Cat’s Favour", r: "u", ev: 1, d: "All units gain +1 Def and +1 Res." },
+  sunCat: { n: "Day Cat’s Favour", r: "u", ev: 1, d: "All units gain +1 Str and +1 Spd." },
   corrupted: {
     n: "Corrupted Crystal",
     r: "u",
@@ -267,6 +270,7 @@ function relicCalc(x, xw, y, ctx) {
     if (R("whetstone")) o.acc += 10;
     if (R("riposte") && ctx && ctx.init && ctx.init !== x) o.pow += 1;/* counterattacks */
     if (R("coin")) o.crit += 10;
+    if (R("sunCat") && !xw.mag) o.pow += 1;/* +1 Str */
     if (R("aventurine")) o.crit += 5;
     if (R("notes") && isCrys(y)) o.pow += 2;
     if (R("corrupted") && isCrys(y)) o.pow += 2;
@@ -289,6 +293,7 @@ function relicCalc(x, xw, y, ctx) {
     if (R("onyx") && isCrys(x)) o.df += 1;
     if (R("ankh") && !xw.mag) o.df += 1;
     if (R("gloves") && xw.mag) o.df += 2;
+    if (R("moonCat")) o.df += 1;/* +1 Def and +1 Res: whichever the hit is against */
   }
   return o;
 }
