@@ -141,12 +141,12 @@ const EL_N={fire:'Fire',ice:'Ice',lightning:'Lightning',light:'Light',dark:'Dark
 function monTypes(u){if(u.team!=='e')return'';const tg=tagsOf(u),wk=[...new Set([...tg.map(t=>TAG_BEATEN[t]),...weakOf(u).map(e=>EL_N[e]||e)])].filter(Boolean),rs=resOf(u).map(e=>EL_N[e]||e);
   if(!tg.length&&!wk.length&&!rs.length)return'';
   return`<div class="eq mtypes">${tg.map(t=>`<span class="mty"><img src="${tagArt(t)}" alt="">${TAGS[t].n}</span>`).join('')}${wk.length?`<span class="mwk">Weak: ${wk.join(', ')}</span>`:''}${rs.length?`<span class="mrs">Resists: ${rs.join(', ')} (½)</span>`:''}</div>`}
-/* bonuses from artifacts and food, for the green +N on a unit's sheet (target-free ones only) */
+/* bonuses from relics and food, for the green +N on a unit's sheet (target-free ones only) */
 function sheetBonus(u){const o={str:0,mag:0,def:0,res:0,atk:0,hit:0,crit:0,avo:0,mov:0};if(u.cls==='CrystalHeart'){o.def=o.res=3*crystalsUp();return o}/* the Blight Crystals still standing */if(u.team!=='p'||!run)return o;
   const ei=eqIdx(u),w=ei>=0?IT[u.items[ei].k]:{mt:0,hit:0},d={team:'e',cls:'Wolf',x:-99,y:-99,hp:1,maxhp:1};
   const a=relicCalc(u,w,d,{init:u}),dp=relicCalc(d,{mt:0},u,{init:d}),dm=relicCalc(d,{mt:0,mag:true},u,{init:d});
   Object.assign(o,{atk:a.pow,hit:a.acc,crit:a.crit,def:dp.df,res:dm.df,avo:dp.avo,mov:relicMov(u)});if(M('vigourApple'))o.str=o.mag=1;return o}
-const upChip=n=>n>0?`<small class="dmg-up" data-tip="From artifacts and food" tabindex="0">+${n}</small>`:'';
+const upChip=n=>n>0?`<small class="dmg-up" data-tip="From relics and food" tabindex="0">+${n}</small>`:'';
 function card(u){
   const ei=eqIdx(u),si=staffIdx(u),wi=ei>=0?ei:si,w=wi>=0?IT[u.items[wi].k]:null,sk=u.skill&&SKILLS[u.skill],t=ter(u.x,u.y);
   let h=`<div class="uc ${u.team}"><img class="por" ${picAttrs(portrait(u),56)} alt=""><div class="uci">

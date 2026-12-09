@@ -239,8 +239,6 @@ Ideas, not built yet.
 
 
 - **Fields of Plenty:** a Salve and every unit heals 2 HP, or the Fruit of Plenty, every unit +1 max HP.
-- **Jungle Maze:** left/right choices with odds, e.g. 40% a relic, 20% damage.
 - **Smoke Signal:** a choice between two characters who'd like to join (X or Y).
 - **Tablet of X:** grants a skill choice for a character .
-- **Relaxing Outcrop:** soak in the view, every unit +15 EXP; or find something (X).
 - **Uncorrupted gems:** inert gems untouched by the crystal (opal, sunstone, diamond, maybe tiger's eye).
