@@ -32,3 +32,4 @@
 - Spell effect strips `art/fx/flame-wall.png`, `poison-burst.png`, `slime-burst.png`, `lightning-bolt.png`, `halo.png` (Revivify, #279), `claw-slash.png` and `leaf-guard.png` (#280): single rows cut from a spell effects pack Jake supplied (its licence allows use and modification in games, but not redistributing the files; only the rows the game uses are kept here). Pack name and author to add.
 
 - **Forgotten Memories 32x32 Tileset** by Immunity451 ([itch.io](https://immunitys.itch.io/fm32x32)): usable commercially, credit appreciated, no repackaging or redistribution of the assets. Single cut-outs only: the Cursed Woodland event backdrop (`art/scenes/bg-woodland.png`) and the living trees and willow (`art/props/fm-*.png`).
+- **Underfire** backgrounds by firepious ([itch.io](https://firepious.itch.io/underfire); licence still to check): the Volcanic Isle's event backdrops (`art/scenes/bg-volcano-*.png`).
