@@ -15,12 +15,18 @@ A snapshot of what's outstanding, as of 24 November 2026. Tick things off or del
 ## Waiting on art (Rhi)
 
 - [ ] Type icons: Ice, Scaled (16px placeholders; Infernal and Ooze are done)
-- [ ] Artifact icons: Duellist's Charm, Wyrmscale, Innkeeper's Token, Crimson Edge (placeholders)
+- [ ] Relic icons: Duellist's Charm, Wyrmscale, Innkeeper's Token, Crimson Edge (placeholders)
 - [ ] New item icons borrowing others for now: Tenebrous Seal (Umbral Sigil), Holy Seal (Dawn Sigil), Regen Staff (Mending Staff), Rapid Bow (Short Bow), Horse Bow (Longbow); the Lyre has a quick placeholder
-- [ ] Event scenes still drawn in code: Antiquities Dealer, The Stables, The Orchard, Jungle Maze, Tablet of the Ancients, Relaxing Outcrop
+- [ ] Event scenes still drawn in code: Antiquities Dealer, The Stables, The Orchard, Tablet of the Ancients
+- [ ] Great Tree: new art (the current gnarled tree doesn't fit the maps)
+- [ ] Crossroads: new sign art
+- [ ] Day and Night Cats relic icons (moonCat, sunCat: recoloured Lucky Cat placeholders)
+- [ ] Cursed Thicket: its own art (uses the Forgotten Memories trees since the bush and mushroom trees were removed)
 - [ ] Spare frames not used yet: Kaya's 7th (bow drawn again), Celestine's 7th
 
 ## Decisions to make
+
+- [ ] **Bridges:** shrink by 1 square (Jake to sort)
 
 - [ ] **Desert, floors 1 to 3:** only Sand Worms spawn there since the Jackal went. It needs a new early monster.
 - [ ] **Thunder Sigil:** now the 8 Mt armoury upgrade; check it feels right next to the Storm Sigil.

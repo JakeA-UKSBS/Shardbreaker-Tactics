@@ -153,7 +153,7 @@ const ABIL={
   markPrey:{n:'Mark Prey',cd:2,side:'foe',r:'wpn',dmg:.8,st:['sunder',2],d:'0.8× damage, and the target has −3 Def for 2 turns.'},
   rideOn:{n:'Ride On',cd:2,side:'self',tumble:1,free:1,d:'Move up to 2 more tiles, ignoring height. Doesn’t use her action.'},
   /* Jun (Swordsman) */
-  flashStep:{n:'Asura Slash',fx:slashWave,cd:3,side:'foe',r:[1,2],dmg:1.1,d:'Sends a cutting wave at an enemy up to 2 tiles away: 1.1× damage. Jun stays where he is.'},
+  flashStep:{n:'Asura Slash',fx:slashWave,dbl:1,cd:3,side:'foe',r:[1,2],dmg:1.1,d:'Sends a cutting wave at an enemy up to 2 tiles away: 1.1× damage, twice if he’s fast enough to double (4+ Spd faster). Jun stays where he is.'},
   twinSlash:{n:'Flowing Blade',cd:2,side:'foe',r:[1,1],dmg:.6,hits:3,d:'Three flowing cuts of 0.6×.'},
   counterStance:{n:'Counter Stance',cd:3,side:'self',self:[['guard',1],['shieldUp',1]],d:'Guard (30% less damage), and his counterattacks deal 1.3×, until your next turn.'},
   /* Celestine (Paladin) */
@@ -355,7 +355,7 @@ function abBackstab(u,t){return state.units.some(o=>o!==u&&o.team===u.team&&o.hp
 /* expected numbers against one target: {dmg (per strike), hit, n (strikes)} */
 function abVs(u,id,t,mult){
   const a=ABIL[id],w=abWeapon(u,a),c=calc(u,w,t,null,{init:u,phase});let m=(mult||a.dmg||0);if(a.backstab&&abBackstab(u,t))m*=1.5;
-  return{dmg:a.flat||resHalf(u,w,t,dmgMods(u,t,{init:u},Math.max(0,Math.round(c.pow*m)-c.df))),hit:a.sure?100:clamp(c.hit+(a.hit||0)+ABIL_HIT,0,100),n:a.hits||1,eff:c.eff,c,m};
+  return{dmg:a.flat||resHalf(u,w,t,dmgMods(u,t,{init:u},Math.max(0,Math.round(c.pow*m)-c.df))),hit:a.sure?100:clamp(c.hit+(a.hit||0)+ABIL_HIT,0,100),n:(a.hits||1)*(a.dbl&&c.n>1?2:1)/* dbl: strikes twice when fast enough to double, like an attack */,eff:c.eff,c,m};
 }
 /* an ability's damage bonus for the forecast: relics / skills / statuses, plus what its multiplier adds when it's over 1× */
 function abBonus(u,id,V){const src=dmgBonus(V.c).src.slice(),x=Math.round(V.c.pow*V.m)-V.c.pow;if(V.m>1&&x>0)src.push([ABIL[id].n,x]);return bonusChip(src)}
@@ -402,8 +402,8 @@ async function useAbility0(u,id,tx,ty){
   /* damage */
   for(const t of foes){
     const ranged=a.mag||man(u,t)>1;let landed=true;if(!a.dmg){/* status only: still has to hit */if(a.st){landed=(rn()+rn())/2<abVs(u,id,t).hit;if(!landed){sfx('miss');pop(t,'Miss','miss');mapPose(t,'dodge',u);await sleep(D(220));mapPose(t,'idle')}}}
-    else{const n=a.hits||1,V=abVs(u,id,t);let total=0,hits=0;
-      for(let k=0;k<n&&t.hp>0;k++){if(MON_ATK[u.cls]){if(elSnd!==false)sfx(MON_ATK[u.cls]);elSnd=false}/* its own voice, once per move */else if(a.mag||a.snd){sfx(elSnd);elSnd=null}else sfx(ranged?'arrow':hitSfx(w,false));if(a.fx){if(!k)await a.fx(u,t)}else if(anim){if(!k&&uEls[u.id]){sheetFit(uEls[u.id].firstChild,`sheet:${u.cls}:${anim[anim.length-1]}`,u.sz);await sleep(D(160))}}/* its own frames (Stone Gaze's red eyes): no spit or swing */else if(ranged&&(a.shape||'one')==='one'||!ranged)await swingAt(u,t,w,false,ranged);else mapPose(u,'swing',t);
+    else{const V=abVs(u,id,t),n=V.n;let total=0,hits=0;
+      for(let k=0;k<n&&t.hp>0;k++){if(MON_ATK[u.cls]){if(elSnd!==false)sfx(MON_ATK[u.cls]);elSnd=false}/* its own voice, once per move */else if(a.mag||a.snd){sfx(elSnd);elSnd=null}else sfx(ranged?'arrow':hitSfx(w,false));if(a.fx){if(!k||a.dbl)await a.fx(u,t)}else if(anim){if(!k&&uEls[u.id]){sheetFit(uEls[u.id].firstChild,`sheet:${u.cls}:${anim[anim.length-1]}`,u.sz);await sleep(D(160))}}/* its own frames (Stone Gaze's red eyes): no spit or swing */else if(ranged&&(a.shape||'one')==='one'||!ranged)await swingAt(u,t,w,false,ranged);else mapPose(u,'swing',t);
         if((rn()+rn())/2<V.hit){const cr=a.crit&&rn()*100<V.c.crit;/* Storm of Steel: each cut can crit (×3) */if(cr)pop(t,'Critical!','crit');const d=Math.min(cr?V.dmg*3:V.dmg,t.hp);t.hp-=d;total+=d;hits++;if(a.leech&&d>0){const lh=Math.min(d,u.maxhp-u.hp);if(lh>0){u.hp+=lh;pop(u,'+'+lh,'heal')}}/* Leech: heals for what it dealt */sfx('hit');pop(t,'-'+d,'dmg');flash(t);if(a.mag)hitBurst(u,t,EL_COL[a.el]||'#c8b8ff',a.el)}else{sfx('miss');pop(t,'Miss','miss');mapPose(t,'dodge',u)}
         await sleep(D(n>1?160:220));mapPose(u,'idle');mapPose(t,'idle');render();await sleep(D(n>1?60:110))}
       /* a hit for 0 still lands, so on-hit effects (Stone Gaze, statuses, poison) still apply */
