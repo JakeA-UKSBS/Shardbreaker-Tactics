@@ -543,3 +543,12 @@
     background-position: -2208px 0;
   }
 }
+
+/* the final fight's embers (the .tembers look from the title screen), behind the board */
+.vp > .fembers {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}

@@ -14,7 +14,8 @@ const hostile=(a,b)=>a.wall||b.wall?!(a.wall&&b.wall):(a.team==='e')!==(b.team==
 const REEDS=new Set(['shallow','mud','mangrove']);
 const has=(u,id)=>u.skill===id||!!(u.skills&&u.skills.some(x=>x.id===id));
 function learnBlock(u,k){return has(u,k)?`${u.name} already knows ${SKILLS[k].n}.`:null}
-const elv=u=>u.lv+(CLS[u.cls].tier===2?15:0);
+/* effective level, for EXP: an ascended unit counts as 15 levels up, less the 4 it kept by ascending at Lv 5 (EXP rates as before) */
+const elv=u=>u.lv+(CLS[u.cls].tier===2?15-(PROMO_LV-1):0);
 /* a few characters wield only certain kinds within their class's weapon types (Zwei: two-handed swords) */
 const ONLY_KIND={zwei:['greatsword']};
 /* two-handed swords (kind greatsword) only for the cast's Mercenaries (Zwei) and Warriors. Monsters and other non-cast units are

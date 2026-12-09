@@ -7,7 +7,7 @@ function promote(u,to){
   const old={lv:u.lv};ST.forEach(s=>old[s]=s==='hp'?u.maxhp:u[s]);
   const gift=CLS[to].gift&&u.items.length<5?CLS[to].gift:null;if(gift)u.items.push({k:gift,u:IT[gift].uses});
   castSwap(u,to);
-  u.cls=to;u.lv=1;u.exp=0;u.mov=CLS[to].mov;
+  u.cls=to;u.mov=CLS[to].mov;/* ascending keeps the level (and the EXP towards the next) */
   ST.forEach((s,i)=>{if(s==='hp'){u.maxhp+=b[i];u.hp+=b[i]}else u[s]+=b[i]});
   return{from,to,old,b,gift};
 }
