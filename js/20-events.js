@@ -1071,10 +1071,10 @@ Object.assign(EVENTS, {
 
   /* Two great cats by a ruined castle, one in night and one in day: each gives a different relic. */
   cats: {
-    t: 'The Day and Night Cats',
+    t: 'Day and Night Cats',
     art: 'cats',
     ok: () => !R('moonCat') && !R('sunCat'),
-    d: 'Where the road passes an old ruin, the sky splits down the middle: night on one side, day on the other. A great black-and-white cat drinks from a dark pool under the stars; a great striped one suns itself on the warm stones. Both are watching you. Which do you approach?',
+    d: 'Where the road passes an old ruin, the sky splits down the middle: night on one side, day on the other. A great black-and-white cat drinks from a dark pool under the stars; a great striped one suns itself on the warm cobbles of a collapsed fort. Both are watching you with great interest. Which do you approach?',
     o: [
       {
         l: 'The night cat',
@@ -1088,12 +1088,12 @@ Object.assign(EVENTS, {
       },
       {
         l: 'The day cat',
-        sub: 'Day Cat’s Favour relic: all units +1 Str and +1 Spd',
+        sub: 'Day Cat’s Favour relic: all units +1 Spd and +1 Skl',
         go: async () => {
           (run.relics = run.relics || []).push('sunCat');
           sfx('item');
           toast(`${RELICS.sunCat.n} obtained`);
-          return 'The day cat stretches, yawns, and rolls onto its back in the sun. When you leave, the warmth goes with you, and everyone walks a little quicker. <b>Day Cat’s Favour</b>: all units +1 Str and +1 Spd.';
+          return 'The day cat stretches, yawns, and rolls onto its back in the sun. When you leave, the warmth goes with you, and everyone moves a little quicker and surer. <b>Day Cat’s Favour</b>: all units +1 Spd and +1 Skl.';
         }
       }
     ]

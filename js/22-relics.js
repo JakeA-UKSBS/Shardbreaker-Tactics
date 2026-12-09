@@ -132,7 +132,7 @@ const RELICS = {
   gloves: { n: "Imbued Gloves", r: "r", ev: 1, d: "All units gain +2 Res." },
   /* the Day and Night Cats event: one or the other */
   moonCat: { n: "Night Cat’s Favour", r: "u", ev: 1, d: "All units gain +1 Def and +1 Res." },
-  sunCat: { n: "Day Cat’s Favour", r: "u", ev: 1, d: "All units gain +1 Str and +1 Spd." },
+  sunCat: { n: "Day Cat’s Favour", r: "u", ev: 1, d: "All units gain +1 Spd and +1 Skl." },
   corrupted: {
     n: "Corrupted Crystal",
     r: "u",
@@ -177,6 +177,8 @@ const RC = {
 const salveAmt = (k) => IT[k].amt + (R("poultice") ? 2 : 0);
 const R = (id) => !!(run && run.relics && run.relics.includes(id));
 /* a unit's Lck in a fight: the Lucky Cat gives your units +1 */
+/* Skl from relics: the Day Cat's Favour gives your units +1 */
+const SKB = (u) => (u.team === "p" && R("sunCat") ? 1 : 0);
 const LK = (u) => u.lck + (u.team === "p" && R("Lucky_cat") ? 1 : 0);
 /* gold dropped by defeated enemies: about 15g a battle (10g from Ascension 3), handed out over the kills, with
    whatever is left dropping from the last enemy. It goes to state.gold and is paid out with the win. */
@@ -270,7 +272,6 @@ function relicCalc(x, xw, y, ctx) {
     if (R("whetstone")) o.acc += 10;
     if (R("riposte") && ctx && ctx.init && ctx.init !== x) o.pow += 1;/* counterattacks */
     if (R("coin")) o.crit += 10;
-    if (R("sunCat") && !xw.mag) o.pow += 1;/* +1 Str */
     if (R("aventurine")) o.crit += 5;
     if (R("notes") && isCrys(y)) o.pow += 2;
     if (R("corrupted") && isCrys(y)) o.pow += 2;
