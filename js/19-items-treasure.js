@@ -14,8 +14,8 @@ function tierUp(u,it){const B=IT[it.k],up=UPGRADE[B.base||it.k],f=B.forge||0;ret
 
 /* ---- shared pickers ---- */
 function itemText(k){return itemInfo({cls:'Villager',name:''},k).replace(/ · [^·]*can't (wield|use) this\./,'')}
-/* reward colours: artifact blue, weapon red, skill green, item yellow (css .rw-*) */
-const RWK={artifact:'Artifact',weapon:'Weapon',skill:'Skill',item:'Item'},rwTag=(k,t)=>`<span class="rw rw-${k}">${t||RWK[k]}</span>`;
+/* reward colours: relic blue (key 'artifact'), weapon red, skill green, item yellow (css .rw-*) */
+const RWK={artifact:'Relic',weapon:'Weapon',skill:'Skill',item:'Item'},rwTag=(k,t)=>`<span class="rw rw-${k}">${t||RWK[k]}</span>`;
 /* kind: one of RWK, shown as a coloured eyebrow. The skill pie only shows when a skill is being learned (add given) */
 async function pickUnit(title,text,ok,skipLabel='Cancel',add,kind){
   const L=run.roster.map((u,i)=>({u,i,why:ok?ok(u):null}));

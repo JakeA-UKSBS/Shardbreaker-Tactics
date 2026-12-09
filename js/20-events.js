@@ -14,7 +14,7 @@ const PROP_FIG={well:'well',smith:'anvil',shrine:'altar',bloodshrine:'blood-shri
 const propFig=prop=>PROP_FIG[prop]&&ART_PNG.has('scenes/'+PROP_FIG[prop])?PROP_FIG[prop]:null;
 /* painted backdrops for outdoor event scenes, by region (art/scenes/<png>.png): the scene's props are drawn over it, its own sky and ground skipped */
 /* events Rhi drew as one whole picture: shown as is, no backdrop or props */
-const FULL_SCENE={witch:'witch-hut',cats:'day-night-cats'};
+const FULL_SCENE={witch:'witch-hut',cats:'day-night-cats',ithren:'sage-room'};
 const REG_BG={forest:'bg-woodland',mountain:['bg-volcano-altar','bg-volcano-chamber','bg-volcano-deep']},INDOOR_EV=['smith','spar','witch','library','armoury','study','chapel','throne','antiques'];
 /* a region with several backdrops: each event keeps the same one (picked by its scene's name) */
 const evBg=prop=>{let n=REG_BG[actBiome().id];if(Array.isArray(n))n=n[[...String(prop)].reduce((a,c)=>a+c.charCodeAt(0),0)%n.length];return n&&!INDOOR_EV.includes(prop)&&!FULL_SCENE[prop]&&ART_PNG.has('scenes/'+n)?art('scenes/'+n):null};
@@ -302,31 +302,6 @@ const EVENTS = {
     ]
   },
 
-  /* A rare relic, but every unit loses 2 max HP for good. */
-  idol: {
-    t: 'The Golden Idol',
-    art: 'idol',
-    d: 'A golden idol with ruby eyes sits on a plinth. It hums. Everyone feels it watching.',
-    o: [
-      {
-        l: 'Take it',
-        sub: 'Gain a rare relic; every unit loses 2 max HP for good',
-        go: async () => {
-          const k = pick(relicPool(['r']));
-          if (!k) return 'The plinth is empty.';
-          run.relics.push(k);
-          await onRelic(k);
-          run.roster.forEach(u => {
-            u.maxhp = Math.max(10, u.maxhp - 2);
-            u.hp = Math.min(u.hp, u.maxhp);
-          });
-          sfx('earth');
-          return `The eyes go dark. You carry away the <b>${RELICS[k].n}</b>: ${RELICS[k].d} Everyone feels a little weaker (−2 max HP).`;
-        }
-      },
-      { l: 'Leave it', go: async () => 'You back away slowly. The humming stops when it’s out of sight.' }
-    ]
-  },
 
   /* Free the traveller and they join the squad. */
   cage: {
@@ -460,7 +435,7 @@ const EVENTS = {
         },
         {
           l: 'Take its riddle with you',
-          sub: `Artifact: ${RELICS.riddle.n} (${RELICS.riddle.d})`,
+          sub: `Relic: ${RELICS.riddle.n} (${RELICS.riddle.d})`,
           go: async () => {
             run.relics.push('riddle');
             sfx('item');
@@ -472,7 +447,7 @@ const EVENTS = {
     }
   },
 
-  /* A fisherman: fish (every unit recovers 5 HP) or a common artifact. */
+  /* A fisherman: fish (every unit recovers 5 HP) or a common relic. */
   fisherman: {
     t: 'The Old Fisherman',
     art: 'pond',
@@ -489,7 +464,7 @@ const EVENTS = {
       },
       {
         l: 'Take the odd thing',
-        sub: 'A common artifact',
+        sub: 'A common relic',
         go: async () => {
           const k = pick(relicPool(['c']));
           if (!k) return 'He rummages in his bucket, but it’s gone.';
@@ -502,7 +477,7 @@ const EVENTS = {
     ]
   },
 
-  /* Buy one of 3 artifacts. Price by rarity. */
+  /* Buy one of 3 relics. Price by rarity. */
   antiquities: {
     t: 'Antiquities Dealer',
     art: 'antiques',
@@ -630,55 +605,6 @@ const EVENTS = {
     ]
   },
 
-  /* Two paths, each a gamble. */
-  maze: {
-    t: 'Jungle Maze',
-    art: 'maze',
-    d: 'The trail splits into two tunnels through the vines. Something glints down the left one. The right one smells of smoke and old campfires.',
-    o: [
-      {
-        l: 'Take the left path',
-        sub: '40% an artifact · 20% a snake nest (every unit −5 HP) · 40% nothing',
-        go: async () => {
-          const r = rn();
-          if (r < 40) {
-            const k = pick(relicPool(['c', 'u']));
-            if (k) {
-              (run.relics = run.relics || []).push(k);
-              toast(`${RELICS[k].n} obtained`);
-              await onRelic(k);
-              return `At a dead end, half buried in leaves: a <b>${RELICS[k].n}</b>. ${RELICS[k].d}`;
-            }
-          }
-          if (r >= 40 && r < 60) {
-            run.roster.forEach(u => (u.hp = Math.max(1, u.hp - 5)));
-            sfx('poison');
-            return 'The floor is alive with snakes. Everyone is bitten getting out: every unit loses 5 HP.';
-          }
-          return 'The path winds round and round, and spits you out where you started.';
-        }
-      },
-      {
-        l: 'Take the right path',
-        sub: '50% an abandoned camp (40 gold) · 20% a pit (every unit −3 HP) · 30% nothing',
-        go: async () => {
-          const r = rn();
-          if (r < 50) {
-            run.gold = gold() + 40;
-            sfx('buy');
-            return 'An abandoned camp, a pouch still hanging from a branch. <b>40 gold</b>.';
-          }
-          if (r < 70) {
-            run.roster.forEach(u => (u.hp = Math.max(1, u.hp - 3)));
-            sfx('landing');
-            return 'The ground gives way into a pit of thorns. Every unit loses 3 HP climbing out.';
-          }
-          return 'Nothing but vines and mosquitoes. You come out the far side, scratched but fine.';
-        }
-      },
-      { l: 'Go around', go: async () => 'You take the long way round the maze.' }
-    ]
-  },
 
   /* One unit learns a skill (choice of 3 from their role). */
   tablet: {
@@ -700,49 +626,6 @@ const EVENTS = {
     ]
   },
 
-  /* Every unit +15 EXP, or search the rocks for something. */
-  outcrop: {
-    t: 'Relaxing Outcrop',
-    art: 'outcrop',
-    d: 'A flat rock high above the trail, warm in the sun, with the whole region spread out below.',
-    o: [
-      {
-        l: 'Soak in the view',
-        sub: 'Every unit gains 15 EXP',
-        go: async () => {
-          evEl.hidden = true;
-          for (const u of run.roster) {
-            const g = gainExp(u, 15);
-            if (g && g.gains) await levelUp(u, g);
-          }
-          return 'Everyone sits a while and talks about the road so far. Every unit gains 15 EXP.';
-        }
-      },
-      {
-        l: 'Search the rocks',
-        sub: '40% gold · 30% a Salve · 30% a common artifact',
-        go: async () => {
-          const r = rn(),
-            k = r >= 70 && pick(relicPool(['c']));
-          if (k) {
-            (run.relics = run.relics || []).push(k);
-            toast(`${RELICS[k].n} obtained`);
-            await onRelic(k);
-            return `Wedged in a crack: a <b>${RELICS[k].n}</b>. ${RELICS[k].d}`;
-          }
-          if (r >= 40) {
-            evEl.hidden = true;
-            const u = await giveTo('salve', 'Tucked under a ledge: a Salve.', true);
-            evEl.hidden = false;
-            return u ? `Tucked under a ledge, a <b>Salve</b>. ${u.name} takes it.` : 'You find a Salve, but leave it behind.';
-          }
-          run.gold = gold() + 30;
-          sfx('buy');
-          return 'Someone left a coin purse up here. <b>30 gold</b>.';
-        }
-      }
-    ]
-  },
 
   /* 25 gold: every unit +1 Luck. */
   well: {
@@ -817,43 +700,6 @@ const EVENTS = {
     ]
   },
 
-  /* the chapel's healer stands to the right of the window (art/npcs/healer.png, see .ev-healer) */
-  chapel: {
-    t: 'The Wayside Chapel',
-    art: 'chapel',
-    fig: ['stained-glass', 'banner'],
-    d: 'Light pours through a stained-glass window onto the pews. A healer in white looks up from her prayers. “Rest a while. I can mend you, or send you on with a blessing.”',
-    o: null,
-    make: () => {
-      EVENTS.chapel.ov = `<img class="ev-ov2 ev-healer" src="${healerArt()}" alt="">`;
-      return [
-        {
-          l: 'Ask her to heal you',
-          sub: 'Every unit heals to full HP',
-          go: async () => {
-            run.roster.forEach(u => (u.hp = u.maxhp));
-            sfx('heal');
-            return 'She lays her hands on each of you in turn. Every wound closes.';
-          }
-        },
-        {
-          l: 'Ask for her blessing',
-          sub: 'Choose a relic',
-          go: async () => {
-            evEl.hidden = true;
-            const k = await relicPick(
-              3,
-              ['c', 'u'],
-              'The healer’s blessing',
-              'She presses something into your hands. “Carry this, and come back to us.”'
-            );
-            evEl.hidden = false;
-            return k ? `You leave with the <b>${RELICS[k].n}</b>.` : 'She has nothing left to give.';
-          }
-        }
-      ];
-    }
-  },
 
   /* Take the Crystal Crown relic (+3 damage, enemies +10 Hit), or break it for EXP. */
   throne: {
@@ -939,7 +785,7 @@ async function giveTo(k, why, found) {
 }
 
 /* ==================================================================
-   MORE EVENTS (acts 1 and 2; star, spire, oracle and sage are act 2 only)
+   MORE EVENTS (acts 1 and 2; star, spire and oracle (Ithren) are act 2 only)
    ================================================================== */
 Object.assign(EVENTS, {
 
@@ -1215,14 +1061,17 @@ Object.assign(EVENTS, {
   },
 
   /* Every unit +1 to their lowest stat, or one unit levels up. */
+  /* Ithren in his tent (his room and orb): every unit +1 to their lowest stat, or pay for one unit to level up. */
   oracle: {
-    t: 'The Oracle',
+    t: 'Ithren',
     act: 2,
-    art: 'oracle',
-    d: 'A blindfolded oracle turns a crystal in her hands. “I see what each of you lacks.”',
+    art: 'ithren',
+    fig: ['ithren'],
+    ov: '<div class="sg-orb"><img src="art/scenes/sage-orb-1.png" alt=""></div>',
+    d: '“How go your adventures, travellers? How should I read your future, to aid you on your journey?”',
     o: [
       {
-        l: 'Hear your weakness',
+        l: 'Read our weaknesses',
         sub: 'Every unit +1 to their lowest stat',
         go: async () => {
           const t = run.roster.map(u => {
@@ -1245,11 +1094,12 @@ Object.assign(EVENTS, {
           if (!u) return null;
           spend(50);
           await expAll([u], 100 - u.exp);
-          return `The oracle smiles at ${u.name}.`;
+          return `Ithren gazes into the orb, then smiles at ${u.name}.`;
         }
       }
     ]
   },
+
 
 });
 

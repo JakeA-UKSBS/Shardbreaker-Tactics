@@ -354,6 +354,15 @@
   background: #fff;
   box-shadow: 0 0 8px 3px currentColor;
 }
+.proj-m.thrown {
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border-radius: 0;
+  background: center / contain no-repeat;
+  box-shadow: none;
+  image-rendering: pixelated;
+}
 .proj-m.arrow {
   width: 18px;
   height: 3px;
@@ -480,7 +489,7 @@
 .unit .halo {
   position: absolute;
   left: 20%;
-  top: -52%;
+  top: -60%;
   width: 60%;
   aspect-ratio: 1;
   pointer-events: none;
@@ -551,4 +560,21 @@
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
+/* Revivify: the fallen unit fades slowly back in, bright, then settles */
+.unit.revive {
+  animation: revive 1.6s ease-out both;
+}
+@keyframes revive {
+  0% {
+    opacity: 0;
+    filter: brightness(3);
+  }
+  60% {
+    opacity: 1;
+    filter: brightness(1.8);
+  }
+  100% {
+    opacity: 1;
+    filter: none;
+  }
 }
