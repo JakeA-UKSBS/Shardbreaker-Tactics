@@ -36,9 +36,17 @@ const KIND_ROCKS={sandstone:[['desert-rock-1',1.2],['desert-rock-2',1.2],['deser
    on a feature tile (boulder, tree, cactus...) the nth art from its list (KIND_ROCKS / REGION_ROCKS; none set: picked by tile);
    on any other tile the nth DECOR_ITEMS, which is only decoration. [art, size × a tile, lies flat] */
 const ITEM_CODES='123456789abcdefghijklmnopqrstuvwxyz';
-const DECOR_ITEMS=[['bone-skull',.55,1],['bone-jaw',.5,1],['reeds-1',.55,0],['reeds-2',.65,0],['reeds-3',.65,0],['lilypad-1',.4,1],['lilypad-2',.4,1],['great-tree-stump',1,0]];
+const DECOR_ITEMS=[['bone-skull',.55,1],['bone-jaw',.5,1],['reeds-1',.55,0],['reeds-2',.65,0],['reeds-3',.65,0],['lilypad-1',.4,1],['lilypad-2',.4,1],['great-tree-stump',1,0],['chest-wood',1.2,0,'chest'],['chest-metal',1.2,0,'chest'],['chest-gold',1.2,0,'chest'],['chest-white',1.2,0,'chest']];
 function itemAt(x,y){const D=BATTLE&&BATTLE.d,c=D&&D[y]&&D[y][x];return c?ITEM_CODES.indexOf(c)+1:0}
-function placeDecor(x,y){const it=DECOR_ITEMS[itemAt(x,y)-1];if(it)placeArt(x,y,...it)}
+function placeDecor(x,y){const it=DECOR_ITEMS[itemAt(x,y)-1];if(it)placeArt(x,y,it[3]==='chest'&&chestOpened(x,y)?it[0]+'-open':it[0],it[1],it[2])}
+/* chests (Admurin's snowy chests, placed with the map editor's Items tool): a side objective. A unit of yours that ends its move on one
+   opens it: 15 gold and an item, added to the spoils */
+const CHEST_LOOT=['salve','salve','salve','claymore','steelHatchet','steelSpear','yewGreatbow','javelin','throwingAxe','throwingKnives','leatherArmour','wardingCloak','travellersBoots'];
+const chestOpened=(x,y)=>!!(state&&state.chests&&state.chests.includes(key(x,y)));
+function openChest(u){const it=DECOR_ITEMS[itemAt(u.x,u.y)-1];if(u.team!=='p'||!it||it[3]!=='chest'||chestOpened(u.x,u.y))return;
+  (state.chests=state.chests||[]).push(key(u.x,u.y));const k=pick(CHEST_LOOT);(state.loot=state.loot||[]).push(k);state.gold=(state.gold||0)+15;
+  const im=[...boardEl.querySelectorAll('img.prop[data-p="decor"]')].find(e=>e.dataset.k===key(u.x,u.y));if(im)im.src='art/props/'+it[0]+'-open.png';
+  sfx('item');notify('Chest opened',`${IT[k].n} and 15 gold, added to the spoils.`,icon(k))}
 /* a flat piece (lily pad, bone) lies on the tile's centre; an upright one stands with its base just below it */
 function placeArt(x,y,n,sz,flat){if(!ART_PNG.has('props/'+n))return;
   const im=document.createElement('img'),c=scrC(x,y),w=Math.round(T*sz);im.className='prop';im.alt='';im.dataset.k=key(x,y);im.dataset.p='decor';im.src='art/props/'+n+'.png';

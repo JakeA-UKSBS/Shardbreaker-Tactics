@@ -14,6 +14,7 @@ function freeNear(x,y,taken,u){const seen=new Set([key(x,y)]),q=[[x,y]];
     for(const[dx,dy]of DIRS){const nx=cx+dx,ny=cy+dy,nk=key(nx,ny);if(nx<0||ny<0||nx>=MW||ny>=MH||seen.has(nk))continue;seen.add(nk);q.push([nx,ny])}}
   return{x,y}}
 function afterMove(u){
+  openChest(u);
   /* always the command menu after moving: Attack / Heal are options in it, not the default */
   ui='menu';
   render();
