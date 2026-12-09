@@ -73,6 +73,6 @@ function uiSfx(key,label){if(!UI_SFX_ON)return false;
 const SFX_MUTED=new Set(['select']);
 function sfx(n){if(!n||!settings.sound||SFX_MUTED.has(n))return;try{if(audio()&&AU.buf[n]){if(n==='step')[0,.16].forEach((d,i)=>playBuf(n,d,i?.92:1.04));/* two footfalls */else playBuf(n)}else SFX[n]()}catch(_){}}
 /* tx,ty: where the unit is going; walkers (not fliers) also hop when it's higher ground */
-function stepSfx(u,tx,ty){if(settings.steps===false)return;const C=CLS[u.cls]||{};sfx(C.fly?'flap':C.mnt?'hoof':'step');if(!C.fly&&tx!=null&&hOf(tx,ty)>hOf(u.x,u.y))sfx('jump')}
+function stepSfx(u,tx,ty){if(settings.steps===false)return;const C=CLS[u.cls]||{};sfx(C.fly?'flap':C.mnt?'hoof':'step');if(!C.fly&&tx!=null&&hOf(tx,ty)-hOf(u.x,u.y)>1)sfx('jump')}/* the hop: only when climbing more than 1 height */
 document.addEventListener('pointerdown',()=>{if(settings.sound)audio()},{capture:true});
 

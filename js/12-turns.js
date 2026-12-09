@@ -80,10 +80,10 @@ function afterAct(u,still){
     tip('canto','Move after acting','A unit that acts before moving can still move afterwards. Click a blue tile to move, or anywhere else to stay.');return}
   finishAction()}
 function finishAction(){clearSel();ui='idle';render();checkEnd();if(over)return;saveGame();promptEnd()}
-function promptEnd(){setTimeout(async()=>{
+/* once every unit has moved and acted, the enemy phase starts by itself */
+function promptEnd(){setTimeout(()=>{
   if(phase!=='player'||over||busy||!modalEl.hidden||!state.units.filter(u=>u.team==='p').every(u=>u.acted))return;
-  const m=await modal(`<h2>All units have moved</h2><p>End your turn and let the enemy move?</p><div class="mbtns"><button type="button" data-m="no">Not yet</button><button class="go" type="button" data-m="end">End turn</button></div>`);
-  if(m==='end'&&phase==='player'&&!busy&&!over)enemyPhase()},350)}
+  enemyPhase()},450)}
 
 /* ==================================================================
    CHARTS: the effective-damage chart
@@ -227,7 +227,7 @@ function phaseHeal(team){
   for(const u of state.units)if(u.team===team&&u.psn>0){const d=Math.min(2,u.hp-1);if(d>0){u.hp-=d;pop(u,'-'+d,'crit')}u.psn--}
   for(const c of state.units.filter(u=>u.team===team&&has(u,'renewal')))for(const u of state.units)if(u.team===team&&u!==c&&man(u,c)===1&&u.hp<u.maxhp){const a=Math.min(5,u.maxhp-u.hp);u.hp+=a;pop(u,'+'+a,'heal')}
   for(const u of state.units)if(u.team===team&&u.hp>0&&hasSt(u,'regen')&&u.hp<u.maxhp){const a=Math.min(3,u.maxhp-u.hp);u.hp+=a;pop(u,'+'+a,'heal')}/* the Regen Staff */
-  if(team==='p'&&R('sprig'))for(const u of state.units)if(u.team==='p'&&u.hp>0&&u.hp<u.maxhp){u.hp++;pop(u,'+1','heal')}
+  if(team==='p'&&R('sprig'))for(const u of state.units)if(u.team==='p'&&u.hp>0&&u.hp<u.maxhp){const n=Math.min(3,u.maxhp-u.hp);u.hp+=n;pop(u,'+'+n,'heal')}
   if(team==='p'&&R('salvebag'))for(const u of state.units)if(u.team==='p'&&u.hp<u.maxhp){const a=Math.min(3,u.maxhp-u.hp);u.hp+=a;pop(u,'+'+a,'heal')}
 }
 

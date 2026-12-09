@@ -144,7 +144,8 @@ async function shoot(X,Y,w){
     const AK=.45/* arrow scale: the art is drawn big for a 48px unit */,d=fxEl(f,sx,sy,AK);fxFrame(d,f,2);const ang=i=>{const[nx,ny]=pts[Math.min(N,i+1)],[px,py]=pts[Math.max(0,i-1)];return Math.atan2(ny-py,nx-px)*180/Math.PI};
     await d.animate(pts.map(([x,y],i)=>({transform:`translate(${x-f.ax}px,${y-f.ay}px) rotate(${ang(i)}deg) scale(${AK})`})),{duration:D(300),easing:'linear'}).finished;d.remove();
     fxPlay({...f,ax:53},ex,ey,{frames:[3,4,5],rot:ang(N),k:AK});return}
-  const pj=document.createElement('div');pj.className='proj-m '+(w.t==='bow'?'arrow':w.t==='art'?'':'spin');pj.style.left='0';pj.style.top='0';
+  const ic=w.t!=='art'&&w.key&&icon(w.key);/* thrown weapons (Tomahawk, javelins, knives): the weapon's own icon spins across */
+  const pj=document.createElement('div');pj.className='proj-m '+(w.t==='bow'?'arrow':w.t==='art'?'':ic?'thrown':'spin');pj.style.left='0';pj.style.top='0';if(ic)pj.style.backgroundImage=`url(${ic})`;
   if(w.t==='art')pj.style.color=pj.style.background=EL_COL[w.el]||'#c8b8ff';boardEl.appendChild(pj);
   const N=12,pts=[];for(let i=0;i<=N;i++){const t=i/N;pts.push([sx+(ex-sx)*t,sy+(ey-sy)*t-arc*4*t*(1-t)])}
   const kf=pts.map(([x,y],i)=>{const[nx,ny]=pts[Math.min(N,i+1)],[px,py]=pts[Math.max(0,i-1)];return{transform:`translate(${x}px,${y}px) rotate(${w.t==='bow'?Math.atan2(ny-py,nx-px)*180/Math.PI:i*60}deg)`}});
@@ -252,6 +253,8 @@ function arcFx(A,B){const[sx,sy]=fxMid(A),[ex,ey]=fxMid(B),L=Math.hypot(ex-sx,ey
 /* a golem's slam lands on the target's tile */
 function slamFx(Y){const b=uBox(Y);return fxPlay(FX.earthSlam,b.l+b.w/2,b.t+b.h-8,{k:1.2})}
 /* Boulder Toss (golems, the Pyrite Colossus): wind up, throw, then the crash and dust on the target (the flying rock is gone) */
+/* Asura Slash: a cutting wave (the sword smear) flies from Jun to the target */
+async function slashWave(X,Y){mapPose(X,'windup',Y);await sleep(D(150));mapPose(X,'swing',Y);lunge(X,Y,-6);sfx('slash');const[sx,sy]=fxFrom(X,Y),[ex,ey]=fxMid(Y);await fxFly(FX.swordSmear,sx,sy,ex,ey,1.1);setTimeout(()=>mapPose(X,'follow',Y),D(90))}
 async function boulderFx(X,Y){mapPose(X,'windup',Y);await sleep(D(220));mapPose(X,'swing',Y);
   const[ex,ey]=fxMid(Y);await sleep(D(300));shake();await fxPlay(FX.boulderImpact,ex,ey+8,{k:1.3});setTimeout(()=>mapPose(X,'idle'),D(200))}
 function healFx(t){const b=uBox(t);fxPlay(FX.heal,b.l+b.w/2,b.t+b.h-4)}

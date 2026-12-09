@@ -137,7 +137,7 @@ const ABIL={
   challenge:{n:'Challenge',cd:3,side:'self',shape:'burst2',st:['challenged',1],d:'Enemies within 2 tiles must attack her next turn, if they can reach her.'},
   holdTheLine:{n:'Hold the Line',cd:4,side:'self',self:[['guard',1],['steady',1]],d:'Guard (30% less damage), and she can’t be pushed, until your next turn.'},
   /* Raptor (Fighter) */
-  warCry:{n:'War Cry',cd:3,side:'self',shape:'burst1',st:['weak',1],d:'A crocodile’s bellow: enemies around him are Weakened (deal 30% less damage).'},
+  bellow:{n:'War Cry',cd:3,side:'self',shape:'burst1',st:['weak',1],/* Raptor's (Arthur's Rally has the id warCry) */d:'A crocodile’s bellow: enemies around him are Weakened (deal 30% less damage).'},
   stormOfSteel:{n:'Storm of Steel',cd:3,side:'foe',r:[1,1],dmg:.6,hits:4,crit:1,d:'Four cuts from both swords at 0.6× each; every cut can crit.'},
   /* Lysander (Minstrel) */
   songOfValour:{n:'Song of Valour',mp:6,side:'self',shape:'burst2',give:['valour',2],others:1,d:'Allies within 2 tiles deal 20% more damage for 2 turns.'},
@@ -153,7 +153,7 @@ const ABIL={
   markPrey:{n:'Mark Prey',cd:2,side:'foe',r:'wpn',dmg:.8,st:['sunder',2],d:'0.8× damage, and the target has −3 Def for 2 turns.'},
   rideOn:{n:'Ride On',cd:2,side:'self',tumble:1,free:1,d:'Move up to 2 more tiles, ignoring height. Doesn’t use her action.'},
   /* Jun (Swordsman) */
-  flashStep:{n:'Asura Slash',cd:3,side:'foe',r:[1,2],dmg:1.1,d:'Sends a cutting wave at an enemy up to 2 tiles away: 1.1× damage. Jun stays where he is.'},
+  flashStep:{n:'Asura Slash',fx:slashWave,cd:3,side:'foe',r:[1,2],dmg:1.1,d:'Sends a cutting wave at an enemy up to 2 tiles away: 1.1× damage. Jun stays where he is.'},
   twinSlash:{n:'Flowing Blade',cd:2,side:'foe',r:[1,1],dmg:.6,hits:3,d:'Three flowing cuts of 0.6×.'},
   counterStance:{n:'Counter Stance',cd:3,side:'self',self:[['guard',1],['shieldUp',1]],d:'Guard (30% less damage), and his counterattacks deal 1.3×, until your next turn.'},
   /* Celestine (Paladin) */
@@ -180,7 +180,7 @@ const KITS={
   yvaine:{passive:'coldSnap',mp:28,abil:['iceShard','frostWave','blizzard','iceShield','frostWall']},
   drecken:{passive:'twinBolt',mp:28,abil:['spark','chainLightning','thunderclap']},
   aldric:{passive:'plate',mp:0,abil:['sunder','valiantThrust','cover']},
-  maelis:{passive:'lastLight',mp:26,abil:['smite','mend','purify','circleOfRest','sanctuary','revivify'],add:{Saint:['holyBombardment']}},/* add: abilities gained on ascending */
+  maelis:{passive:'lastLight',mp:26,abil:['smite','purify','circleOfRest','sanctuary','revivify'],add:{Saint:['holyBombardment']}},/* add: abilities gained on ascending */
   klaus:{mp:28,abil:['fireBolt','flameWall','circleOfFire','flameBurst'],add:{Pyrolord:['meteor']}},/* his passive is his personal skill, Ember Heart */
   /* these use their personal skill (PERSONAL) as the passive */
   arthur:{mp:0,abil:['lanceCharge','overrun','warCry']},
@@ -191,7 +191,7 @@ const KITS={
   zwei:{mp:0,abil:['heavyBlow','whirlwind','battleFocus']},
   rook:{passive:'slippery',mp:0,abil:['backstab','smokeBomb','tumble']},
   rhyn:{passive:'heroic',mp:0,abil:['shieldBash','challenge','holdTheLine','rescue']},
-  raptor:{passive:'twinFangs',mp:0,abil:['warCry','stormOfSteel','whirlwind','counterStance']},
+  raptor:{passive:'twinFangs',mp:0,abil:['bellow','stormOfSteel','whirlwind','counterStance']},
   lysander:{passive:'audience',mp:24,abil:['songOfValour','lullaby','soothingBallad','encore'],
     asc:{'Bard':{songOfValour:'anthem',lullaby:'grandLullaby',soothingBallad:'soothingHymn'}}}/* as a Bard: stronger songs, shorter waits */
 };
@@ -329,7 +329,7 @@ function chargeLand(u,t){return DIRS.map(([dx,dy])=>({x:t.x+dx,y:t.y+dy})).find(
 /* Rescue (Rhyn): pick the ally (abTap), then which free tile next to her it lands on. rescPick: the ally's id while choosing the tile */
 let rescPick=null;
 /* Revivify (Maelis): a unit with a halo that falls gets back up with half its HP, and loses the halo. Checked before the Phoenix Feather */
-function haloSave(u){if(!u||u.hp>0||u.team!=='p'||!hasSt(u,'halo'))return false;delete u.st.halo;u.hp=Math.ceil(u.maxhp/2);pop(u,'Revivified!','heal');sfx('heal');if(typeof healFx==='function')healFx(u);return true}
+function haloSave(u){if(!u||u.hp>0||u.team!=='p'||!hasSt(u,'halo'))return false;delete u.st.halo;u.hp=Math.ceil(u.maxhp/2);pop(u,'Revivified!','heal');sfx('heal');if(typeof healFx==='function')healFx(u);{const el=uEls[u.id];if(el){el.classList.remove('revive');void el.offsetWidth;el.classList.add('revive');setTimeout(()=>el.classList.remove('revive'),D(1600))}}/* fades back in, slowly */return true}
 function rescueTiles(u,t){const s=new Set();for(const[dx,dy]of DIRS){const x=u.x+dx,y=u.y+dy;if(inB(x,y)&&!unitAt(x,y)&&mcost(t,x,y)<99)s.add(key(x,y))}return s}
 function aimTiles(u,id){
   const a=ABIL[id],[r0,r1]=abRange(u,id)||[0,0],s=new Set();
@@ -393,7 +393,7 @@ async function useAbility0(u,id,tx,ty){
   if(a.wall){(state.ice=state.ice||{});for(const[x,y]of shapeTiles(u,id,tx,ty))if(!unitAt(x,y)&&ter(x,y).c<99)state.ice[key(x,y)]=a.wall;sfx('ice');render();await sleep(D(250))}
   else if(a.fwall){(state.fire=state.fire||{});const ts=shapeTiles(u,id,tx,ty).filter(([x,y])=>ter(x,y).c<99);for(const[x,y]of ts)state.fire[key(x,y)]=a.fwall;mapPose(u,'swing',{x:tx,y:ty});sfx('fire');await TILE_FX.fire(ts,u);render();await sleep(D(200))}
   else if(a.acid){const ts=shapeTiles(u,id,tx,ty).filter(([x,y])=>ter(x,y).c<99),pool='p'+(run&&run.uid?run.uid++:Date.now());(state.acid=state.acid||{});for(const[x,y]of ts)state.acid[key(x,y)]={t:a.acid,p:pool};sfx('poison');render();await sleep(D(250))}
-  else if(a.side==='tile'){stepSfx(u,tx,ty);u.x=tx;u.y=ty;render();await sleep(D(250));if(land)sheetPlay(u,land);sfx('earth');shake();if(id==='leap'){const p=tileTop(tx,ty,vhOf(tx,ty));fxPlay(FX.shockwave,p.x,p.y+TH/2,{k:1.7})}/* the landing's shockwave ring */}
+  else if(a.side==='tile'){stepSfx(u,tx,ty);u.x=tx;u.y=ty;render();await sleep(D(250));if(land)sheetPlay(u,land);if(a.dmg){sfx('earth');shake()}/* only a move that slams down shakes (Leap, Burrow); Bound just lands */if(id==='leap'){const p=tileTop(tx,ty,vhOf(tx,ty));fxPlay(FX.shockwave,p.x,p.y+TH/2,{k:1.7})}/* the landing's shockwave ring */}
   /* Charge: run up next to the target first (the free tile beside it nearest the charger) */
   if(a.charge){const t=unitAt(tx,ty);if(t&&man(u,t)>1){const p=chargeLand(u,t);
     if(p){stepSfx(u,p.x,p.y);u.x=p.x;u.y=p.y;render();await sleep(D(200))}}}

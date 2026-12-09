@@ -157,12 +157,12 @@ const RELICS = {
     r: "h",
     d: "Units recover 3 HP after each fight.",
   },
-  purse: { n: "Coin Purse", r: "s", d: "Start the run with 30 more gold." },
+  purse: { n: "Coin Purse", r: "s", d: "Start the run with 50 more gold." },
   ward: { n: "Ithren’s Ward", r: "s", d: "All your units get +1 Res." },
   sprig: {
     n: "Sprig of Renewal",
     r: "s",
-    d: "Every unit heals 1 HP at the start of each player phase.",
+    d: "Every unit heals 3 HP at the start of each player phase.",
   },
 };
 /* RC: relic gem colour per rarity (c common blue, u uncommon purple, r rare gold, s starter green, h heirloom bronze). RN: rarity names. */
