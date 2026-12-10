@@ -93,7 +93,7 @@ const MUSIC={title:'music/title.mp3',tavern:'music/tavern.mp3'};/* regions have 
 let bgm=null,bgmKey='';
 /* Background music: music/title.mp3 and music/tavern.mp3. Missing files are skipped. */
 /* ambience: a region's sound, looping on its map, events and battles (regions have no music) */
-const AMBIENCE={swamp:'sfx/swamp-ambience.mp3'};let amb=null,ambKey='';
+const AMBIENCE={swamp:'sfx/swamp-ambience.mp3',desert:'sfx/desert-ambience.mp3',snow:'sfx/snow-ambience.mp3',mountain:'sfx/volcano-ambience.mp3'};let amb=null,ambKey='';
 function ambience(k){k=k||'';if(k===ambKey&&amb)return;ambKey=k;try{if(amb)amb.pause();amb=null;if(!settings.sound||!AMBIENCE[k])return;amb=new Audio(AMBIENCE[k]);amb.loop=true;amb.volume=.35*(settings.volAmb??1);amb.play().catch(()=>{})}catch(_){}}
 /* in a region: its ambience, no music */
 function regionSound(k){music(null);ambience(k)}

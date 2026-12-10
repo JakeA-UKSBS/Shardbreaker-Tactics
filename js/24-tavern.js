@@ -49,7 +49,7 @@ async function tavernNode(){
   const avgBst=hires.length?hires.reduce((a,u)=>a+bst(u),0)/hires.length:0,price=u=>tp(Math.max(20,Math.round(40+15*u.lv+(CLS[u.cls].tier===2?45:0)+3*(bst(u)-avgBst))));
   tavEl.innerHTML=`<div class="tv-scene"><img class="tv-bg" src="${tavernArt()}" alt="${KEEPER.name} behind the bar"><span class="tv-gold"></span></div>
     <div class="tv-box"><div class="tv-name">${KEEPER.name}, the innkeeper</div><p class="tv-text"></p><div class="tv-opts"></div></div>`;
-  tavEl.hidden=false;ambience(null);music('tavern');
+  tavEl.hidden=false;ambience(null);music('tavern');sfx('marla');
   /* the dialogue box starts at the size of its biggest menu (drinks, food or hires), so it doesn't jump about as you open them */
   {const bx=tavEl.querySelector('.tv-box'),o=bx.querySelector('.tv-opts'),t=bx.querySelector('.tv-text');let mx=0;
     const fit=(txt,l)=>{t.innerHTML=txt;o.innerHTML=l.map(([a,b])=>`<button type="button" class="tv-o">${a}${b?`<span>${b}</span>`:''}</button>`).join('');mx=Math.max(mx,bx.offsetHeight)};
@@ -71,14 +71,14 @@ async function tavernNode(){
         spend(tp(x.p));sfx('pour');bought.add(d);done.drink=1;const ss=[].concat(x.st(u));ss.forEach(s=>{if(s==='hp'){u.maxhp++;u.hp++}else u[s]++});
         text=`${u.name} downs the ${x.n}. ${ss.map(s=>SL[s]+' +1').join(', ')}. “Steady now.”`;break}
       continue}
-    if(m==='food'){
+    if(m==='food'){sfx('marlaFood');
       const act=(run.meals||[]).map(x=>`${MEALS[x.id].n} (${x.n} fight${x.n>1?'s':''} left)`).join(', ');
       const f=await tavShow(`“Kitchen’s open. It all lasts a few fights, for the whole table.”${act?` Still in your bellies: ${act}.`:''}`,[...Object.entries(MEALS).filter(([,x])=>!x.fruit).map(([k,x])=>[k,`<img class="tv-ic" src="${mealArt(k)}" alt="">${x.n} · ${tp(x.p)}g`,`${x.d} for ${x.f} fights${M(k)?' (already eaten)':''}`,M(k)||gold()<tp(x.p)]),['back','Back','']]);
-      if(f!=='back'){spend(tp(MEALS[f].p));done.food=1;run.ate=(run.ate||0)+1;const n=MEALS[f].f+(R('plenty')?1:0)+(R('Cook_book')?1:0)+(unl('gourmet')?1:0);(run.meals=run.meals||[]).push({id:f,n});text=`The ${MEALS[f].n} arrives steaming. ${MEALS[f].d} for the next ${n} fights.`}
+      if(f!=='back'){spend(tp(MEALS[f].p));done.food=1;run.ate=(run.ate||0)+1;const n=MEALS[f].f+(R('plenty')?1:0)+(R('Cook_book')?1:0)+(unl('gourmet')?1:0);(run.meals=run.meals||[]).push({id:f,n});sfx('eat');text=`The ${MEALS[f].n} arrives steaming. ${MEALS[f].d} for the next ${n} fights.`}
       continue}
     if(m==='hire'){
       if(!hires.length){text='“That’s everyone who wanted work tonight.”';continue}
-      const full=run.roster.length>=TEAM_CAP;
+      const full=run.roster.length>=TEAM_CAP;sfx('marlaHire');
       const h=await tavShow(`“They’ll follow you for the right price.”${full?` Your squad is full (${TEAM_CAP}), so someone would have to stay behind.`:''}`,[...hires.map((u,i)=>['h'+i,`<img class="tv-spr" src="${uSpr(u)}" alt="">${u.name} · ${price(u)}g`,`${CLS[u.cls].n} · Lv ${u.lv} · HP ${u.maxhp} ${usesMag(u)?'Mag '+u.mag:'Str '+u.str} Spd ${u.spd} Def ${u.def} Res ${u.res}`,gold()<price(u)]),['back','Back','']]);
       if(h==='back')continue;const nu=hires[+h.slice(1)];
       if(full){tavEl.hidden=true;const d=await modal(`<h2>Who stays behind?</h2><p>${nu.name} takes their place.</p><div class="draft">${run.roster.map((u,i)=>`<button type="button" class="dcard" data-m="d${i}">${unitCard(u)}</button>`).join('')}</div><div class="mbtns"><button type="button" data-m="skip">Keep my squad</button></div>`);tavEl.hidden=false;
