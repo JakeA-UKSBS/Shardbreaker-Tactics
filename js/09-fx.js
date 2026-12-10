@@ -134,7 +134,7 @@ const EL_COL={fire:'#ff8a3c',ice:'#bfefff',earth:'#c8a060',lightning:'#ffe14a',l
 /* element attacks have their own sound; other magic (light, dark, nature) is silent for now */
 /* an animated monster's ability frames (MON_SHEET abil), about 140ms each, then back to idle */
 async function sheetPlay(u,frames,hold){const el=uEls[u.id];if(!el)return;el._pose='abil';for(const f of frames){sheetFit(el.firstChild,`sheet:${u.cls}:${f}`,u.sz);await sleep(D(140))}if(hold)return;await sleep(D(160));el._pose='idle';sheetFit(el.firstChild,`sheet:${u.cls}:${sheetFrame(u,0)}`,u.sz)}
-const EL_SFX={fire:'fire',lightning:'thunder',ice:'ice'};
+const EL_SFX={fire:'fire',lightning:'thunder',ice:'ice',dark:'dark'};
 const CLAW_SFX=['Claws','Fangs','Talons','Bite'];
 function hitSfx(w,ranged){return w.acid?'poison':w.kind==='staff'&&!ranged?'swing':w.t==='art'?EL_SFX[w.el]||null:w.t==='bow'?'arrow':ranged?'throw':CLAW_SFX.includes(w.n)?'claw':w.t==='blade'?(w.kind==='sword'?'sword':'slash'):'swing'}
 /* a projectile flies from X to Y: arrows and thrown weapons arc (higher when shooting downhill), sigils fly straight and glow */
