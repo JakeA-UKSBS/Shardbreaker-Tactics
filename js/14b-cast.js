@@ -81,7 +81,7 @@ const CAST_GROWTH = {
   kili: [100, 65, 0, 100, 75, 80, 60, 80],
   jun: [80, 80, 0, 100, 100, 100, 65, 75],
   rhyn: [100, 75, 0, 75, 75, 100, 80, 90],
-  raptor: [80, 80, 0, 90, 80, 70, 55, 65],
+  raptor: [80, 70, 0, 90, 80, 70, 55, 65],
   vaar: [100, 100, 0, 75, 75, 70, 70, 60],
   arthur: [80, 70, 0, 75, 75, 70, 70, 70],
   kaya: [75, 65, 0, 60, 80, 70, 70, 80],
@@ -96,7 +96,7 @@ const BASE_ADJ = {
   Knight: [3, 0, 0, 0, 0, 0, -2, 0],
   Mender: [0, 0, 1, 0, 0, 0, 1, 0] /* Maelis: +1 Mag, +1 Def */,
   Mercenary: [0, 0, 0, 0, -6, 0, 0, 0] /* Zwei: a slow, heavy hitter (Spd 14 → 8) */,
-  Fighter: [0, 0, 0, 0, 1, 0, 0, 0] /* Raptor: +1 Spd */,
+  Fighter: [0, -1, 0, 0, 1, 0, 0, 0] /* Raptor: -1 Str, +1 Spd (four hits a round with Twin Fangs) */,
   Cultist: [0, 0, 0, 0, -1, 0, 0, 0] /* Morrigan: -1 Spd */,
 };
 const castCls = (n) => `G.${CAST_CLASSES[n]}.${n.replace(/ /g, "")}`;
