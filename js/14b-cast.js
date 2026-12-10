@@ -222,7 +222,7 @@ const CAST = [
     name: "Raptor",
     cls: "Fighter",
     wk: "twinKhopesh",
-    joins: "tavern",
+    joins: "start",
     asc: {
       Hero: {
         wk: "twinKhopesh",

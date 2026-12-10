@@ -8,10 +8,8 @@ async function newRun(){
   const seed=(Date.now()^Math.floor(Math.random()*1e9))>>>0;seedRng(seed);
   run={seed,n:0,uid:1,roster:[],pos:null,path:[],act:1,relics:[],rr:{},gold:30,meals:[],lost:0,ate:0};/* one region from each act's set (REGION_ACTS), then the Heart */run.biomes=REGION_ACTS.map(ids=>pick(ids.filter(b=>BIOMES[b])))
   /* the Crossroads: 5 random starting-roster characters (6 with the unlock); no guaranteed Mender */
-  /* TEST_START (temporary, for testing): always offered at the Crossroads, on top of the usual random starters */
-  const TEST_START=['raptor'];
-  run.castUsed=[];const lv0=2,starters=shuffle(CAST.filter(c=>c.joins==='start'&&!TEST_START.includes(c.id)));
-  const opts=[...TEST_START.map(id=>castUnit(id,lv0)),...starters.slice(0,unl('draft6')?6:5).map(c=>castUnit(c.id,lv0))];
+  run.castUsed=[];const lv0=2,starters=shuffle(CAST.filter(c=>c.joins==='start'));
+  const opts=starters.slice(0,unl('draft6')?6:5).map(c=>castUnit(c.id,lv0));
   run.map=genMap();titleEl.hidden=true;const asc=await sageScene();if(asc===null){titleEl.hidden=false;return false}run.asc=asc;if(A(3))run.gold=0;if(unl('funds'))run.gold+=20;
   {const k=await relicPick(3,['s'],'Ithren’s gift','');if(k==='purse')run.gold+=50}
 const squad=await musterScene(opts,3);if(!squad)return false;
