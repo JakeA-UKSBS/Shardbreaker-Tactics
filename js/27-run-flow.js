@@ -2,7 +2,7 @@
 /* ---- flow ---- */
 async function beginBattle(){
   run.fights=(run.fights||0)+1;const def=genBattle(run.fights,run.kind);BATTLE=def;
-  setupBattle(run.roster);battleAllies();saveGame();regionSound(def.biome);await battleIntro();
+  setupBattle(run.roster);battleAllies();saveGame();regionSound(def.biome,1);await battleIntro();
 }
 async function newRun(){
   const seed=(Date.now()^Math.floor(Math.random()*1e9))>>>0;seedRng(seed);
@@ -29,7 +29,7 @@ async function titleScreen(){
     if(m==='records'){await recordsScreen();continue}
     if(m==='hist'){await historyScreen();continue}
     if(m==='cont'){titleEl.hidden=true;try{restore(sv)}catch(e){console.error(e);try{localStorage.removeItem(SAVE)}catch(_){}run=null;titleEl.hidden=false;toast('That save couldn’t be loaded');continue}
-      if(run.phase==='map')mapStep();else{regionSound(BATTLE.biome);banner('Player Phase','p')}return}
+      if(run.phase==='map')mapStep();else{regionSound(BATTLE.biome,1);banner('Player Phase','p')}return}
     if(sv&&sv.run&&await modal(`<h2>Start a new run?</h2><p>Your run in progress will be lost.</p><div class="mbtns"><button type="button" data-m="no">Back</button><button type="button" class="go" data-m="yes">New Run</button></div>`)!=='yes')continue;
     if(await newRun())return;
   }

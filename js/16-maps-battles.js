@@ -95,8 +95,9 @@ let bgm=null,bgmKey='';
 /* ambience: a region's sound, looping on its map, events and battles (regions have no music) */
 const AMBIENCE={swamp:'sfx/swamp-ambience.mp3',desert:'sfx/desert-ambience.mp3',snow:'sfx/snow-ambience.mp3',mountain:'sfx/volcano-ambience.mp3'};let amb=null,ambKey='';
 function ambience(k){k=k||'';if(k===ambKey&&amb)return;ambKey=k;try{if(amb)amb.pause();amb=null;if(!settings.sound||!AMBIENCE[k])return;amb=new Audio(AMBIENCE[k]);amb.loop=true;amb.volume=.35*(settings.volAmb??1);amb.play().catch(()=>{})}catch(_){}}
-/* in a region: its ambience, no music */
-function regionSound(k){music(null);ambience(k)}
+/* in a region: its ambience, no music. battle = in a fight; the newer ambiences play only in battles for now */
+const AMB_BATTLE_ONLY=['desert','snow','mountain'];
+function regionSound(k,battle){music(null);ambience(battle||!AMB_BATTLE_ONLY.includes(k)?k:null)}
 /* Options volume sliders: apply to what's playing now */
 function applyVol(){if(AU.out)AU.out.gain.value=SFX_VOL*(settings.volSfx??1);if(bgm)bgm.volume=.45*(settings.volMusic??1);if(amb)amb.volume=.35*(settings.volAmb??1)}
 function music(k){if(k===bgmKey&&bgm)return;bgmKey=k;try{if(bgm)bgm.pause();bgm=null;if(!settings.sound||!MUSIC[k])return;bgm=new Audio(MUSIC[k]);bgm.loop=true;bgm.volume=.45*(settings.volMusic??1);bgm.play().catch(()=>{})}catch(_){}}
