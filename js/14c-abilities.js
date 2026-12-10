@@ -180,7 +180,7 @@ const KITS={
   yvaine:{passive:'coldSnap',mp:28,abil:['iceShard','frostWave','blizzard','iceShield','frostWall']},
   drecken:{passive:'twinBolt',mp:28,abil:['spark','chainLightning','thunderclap']},
   aldric:{passive:'plate',mp:0,abil:['sunder','valiantThrust','cover']},
-  maelis:{passive:'lastLight',mp:26,abil:['smite','purify','circleOfRest','sanctuary','revivify'],add:{Saint:['holyBombardment']}},/* add: abilities gained on ascending */
+  maelis:{passive:'lastLight',mp:26,abil:['smite','purify','circleOfRest','sanctuary'],add:{Saint:['holyBombardment','revivify']}},/* add: abilities gained on ascending */
   klaus:{mp:28,abil:['fireBolt','flameWall','circleOfFire','flameBurst'],add:{Pyrolord:['meteor']}},/* his passive is his personal skill, Ember Heart */
   /* these use their personal skill (PERSONAL) as the passive */
   arthur:{mp:0,abil:['lanceCharge','overrun','warCry']},

@@ -9,6 +9,8 @@ const SL={hp:'HP',str:'Str',mag:'Mag',skl:'Skl',spd:'Spd',lck:'Luck',def:'Def',r
 /* the stats a unit shows and levels: HP, Str or Mag (by class), Skl, Luck, Spd, Def, Res. */
 const usesMag=u=>CLS[u.cls].w.every(t=>t==='art'||t==='spirit'||t==='instrument');
 const shown=u=>['hp',usesMag(u)?'mag':'str','skl','lck','spd','def','res'];
+/* BST: the total of the stats a unit shows (HP, Str or Mag, Skl, Luck, Spd, Def, Res), without gear or buffs */
+const bst=u=>shown(u).reduce((a,k)=>a+((k==='hp'?u.maxhp:u[k])||0),0);
 /* attack speed (FE9): weight above your Str (Mag for sigils) slows doubling and dodging */
 const wtOver=(u,w)=>Math.max(0,(w&&w.wt||0)-(w&&w.mag?u.mag:u.str));
 /* Outlander (Vaar): +1 Skl and +1 Spd while no ally is next to him */
