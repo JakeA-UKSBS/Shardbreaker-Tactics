@@ -57,6 +57,7 @@ async function sageScene() {
     `<div class="tv-name">Ithren the Sage</div><p class="tv-text">“${text}”</p><div class="tv-opts">${opts.map(([k, l]) => `<button type="button" class="tv-o" data-s="${k}">${l}</button>`).join("")}</div>`;
   const show = (text, opts) => {
     const box = sgEl.querySelector(".sg-box");
+    if (!box) sfx("ithren"); /* his greeting as the tent opens */
     if (box) box.innerHTML = boxHTML(text, opts);
     else
       sgEl.innerHTML = `<div class="tv-scene"><img class="tv-bg" src="${sageRoomArt()}" alt=""><img class="sg-sage" src="${sage}" alt=""><div class="sg-fg sg-orb"><img src="art/scenes/sage-orb-1.png" alt=""></div>${diffHTML()}</div>

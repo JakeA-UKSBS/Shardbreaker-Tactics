@@ -124,8 +124,8 @@ const ABIL={
   meteor:{n:'Meteor',tfx:'fire',mp:12,mag:1,el:'fire',side:'foe',r:[2,5],shape:'area',aim:'any',dmg:1.2,st:['burn',2],d:'A falling star on a 3×3 area 2–5 away: 1.2× magic damage and Burn to every enemy in it.'},
   circleOfFire:{n:'Circle of Fire',tfx:'fire',mp:8,mag:1,el:'fire',side:'foe',r:[1,3],shape:'area',aim:'any',dmg:.9,st:['burn',2],d:'A ring of flame on a 3×3 area up to 3 away: 0.9× magic damage and Burn to every enemy in it.'},
   /* Maelis's weak light attack (placeholder fx until Rhi's animation) */
-  smite:{n:'Smite',tfx:'holy',mp:3,mag:1,el:'light',side:'foe',r:[1,2],dmg:.6,d:'A shaft of light on one enemy up to 2 away: 0.6× magic damage. Light: ×2 against Infernal foes and anything weak to it.'},
-  holyBombardment:{n:'Holy Bombardment',tfx:'holy',mp:10,mag:1,el:'light',side:'foe',r:[1,3],shape:'area',aim:'any',dmg:.8,d:'Pillars of light strike a 3×3 area up to 3 away: 0.8× magic damage to every enemy in it.'},
+  smite:{n:'Smite',tfx:'holy',snd:'holy',mp:3,mag:1,el:'light',side:'foe',r:[1,2],dmg:.6,d:'A shaft of light on one enemy up to 2 away: 0.6× magic damage. Light: ×2 against Infernal foes and anything weak to it.'},
+  holyBombardment:{n:'Holy Bombardment',tfx:'holy',snd:'holy',mp:10,mag:1,el:'light',side:'foe',r:[1,3],shape:'area',aim:'any',dmg:.8,d:'Pillars of light strike a 3×3 area up to 3 away: 0.8× magic damage to every enemy in it.'},
   sanctuary:{n:'Sanctuary',afx:'sanctuary',mp:10,side:'ally',r:[0,2],shape:'area',aim:'any',give:['guard',1],d:'Guard (30% less damage) on every ally in a 3×3 area until your next turn.'},
   /* Rook (Rogue) */
   backstab:{n:'Flanking Strike',cd:2,side:'foe',r:[1,1],dmg:1,backstab:1,d:'1.0× damage, 1.5× when another ally is next to the target.'},

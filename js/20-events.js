@@ -598,7 +598,7 @@ const EVENTS = {
         go: async () => {
           const n = MEALS[k].f + (R('plenty') ? 1 : 0);
           (run.meals = run.meals || []).push({ id: k, n });
-          sfx('item');
+          sfx('eat');
           return `Everyone eats their fill of ${MEALS[k].n}. ${MEALS[k].d} for the next ${n} fights.`;
         }
       }))
@@ -1367,6 +1367,7 @@ const EV_SFX = {
   icecache: ['chestopen', 0],
   witch: ['pour', 1],
   cage: ['lever', 0],
+  oracle: 'ithren',
   antiquities: 'paper',
   tailor: 'paper'
 };
