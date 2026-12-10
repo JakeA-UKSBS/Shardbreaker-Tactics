@@ -133,6 +133,8 @@ const RELICS = {
   /* the Day and Night Cats event: one or the other */
   moonCat: { n: "Night Cat’s Favour", r: "u", ev: 1, d: "All units gain +1 Def and +1 Res." },
   sunCat: { n: "Day Cat’s Favour", r: "u", ev: 1, d: "All units gain +1 Spd and +1 Skl." },
+  /* the Empty Throne event */
+  gemcrown: { n: "Crystal Crown", r: "u", ev: 1, d: "Your units deal +3 damage, but enemies get +10 Hit against them." },
   corrupted: {
     n: "Corrupted Crystal",
     r: "u",
