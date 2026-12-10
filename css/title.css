@@ -130,6 +130,8 @@
   background: #a8743a;
   border: 2px solid #5a3a22;
   color: #1e120a;
+  font-family: "Cinzel Decorative", var(--display);
+  font-variant-ligatures: none;
   font-weight: 700;
   font-size: clamp(11px, 2vw, 15px);
   line-height: 1.15;
