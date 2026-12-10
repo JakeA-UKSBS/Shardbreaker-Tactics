@@ -78,7 +78,7 @@ async function tavernNode(){
       continue}
     if(m==='hire'){
       if(!hires.length){text='“That’s everyone who wanted work tonight.”';continue}
-      const full=run.roster.length>=TEAM_CAP;
+      const full=run.roster.length>=TEAM_CAP;sfx('marlaHire');
       const h=await tavShow(`“They’ll follow you for the right price.”${full?` Your squad is full (${TEAM_CAP}), so someone would have to stay behind.`:''}`,[...hires.map((u,i)=>['h'+i,`<img class="tv-spr" src="${uSpr(u)}" alt="">${u.name} · ${price(u)}g`,`${CLS[u.cls].n} · Lv ${u.lv} · HP ${u.maxhp} ${usesMag(u)?'Mag '+u.mag:'Str '+u.str} Spd ${u.spd} Def ${u.def} Res ${u.res}`,gold()<price(u)]),['back','Back','']]);
       if(h==='back')continue;const nu=hires[+h.slice(1)];
       if(full){tavEl.hidden=true;const d=await modal(`<h2>Who stays behind?</h2><p>${nu.name} takes their place.</p><div class="draft">${run.roster.map((u,i)=>`<button type="button" class="dcard" data-m="d${i}">${unitCard(u)}</button>`).join('')}</div><div class="mbtns"><button type="button" data-m="skip">Keep my squad</button></div>`);tavEl.hidden=false;

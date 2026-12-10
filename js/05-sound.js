@@ -16,7 +16,7 @@ const SFX_FILE={sandswipe:['sfx/sand-swipe.mp3',.8],earth:['sfx/sand-swipe.mp3',
   heal:['sfx/heal.mp3',.5],debuff:['sfx/debuff.mp3',.55],slow:['sfx/debuff.mp3',.25],/* Slow landing: the debuff sound, quieter */claw:['sfx/claw.mp3',.8],block:['sfx/block.mp3',.9],slash:['sfx/slash.mp3',.7],sword:['sfx/sword-swing.mp3',.7],
   /* UI */
   select:['sfx/confirm.mp3',.25],decline:['sfx/decline.mp3',.6],advance:['sfx/ui-advance.mp3',.6],cancel:['sfx/ui-cancel.mp3',.6],/* dialogue menus only (uiSfx below), not battle actions */equip:['sfx/equip.mp3',.25],buy:['sfx/buy.mp3',.6],
-  /* voices and moments */defeat:['sfx/defeat.mp3',.6],eat:['sfx/eating.mp3',.6],ithren:['sfx/ithren-hello.mp3',.7],marla:['sfx/marla-innkeeper.mp3',.7],summon:['sfx/summon.mp3',.6],holy:['sfx/summon.mp3',.6],/* summoning and holy spells share one sound */
+  /* voices and moments */defeat:['sfx/defeat.mp3',.6],eat:['sfx/eating.mp3',.6],ithren:['sfx/ithren-hello.mp3',.7],marla:['sfx/marla-innkeeper.mp3',.7],marlaHire:['sfx/marla-hire.mp3',.7],summon:['sfx/summon.mp3',.6],holy:['sfx/summon.mp3',.6],/* summoning and holy spells share one sound */
   /* boss roars (VoiceBosch, CC BY-SA 4.0): played as the boss fight's intro opens (BOSS_ROAR) */
   'roar-hollowbear':['sfx/roar-hollow-bear.mp3',.5],'roar-krondis':['sfx/roar-krondis.mp3',.5],'roar-magmadragon':['sfx/roar-magma-dragon.mp3',.5],'roar-yeti':['sfx/roar-yeti.mp3',.5],'roar-amethystturtle':['sfx/roar-amethyst-turtle.mp3',.5],
   /* the Crystal Heart beats instead of roaring: the normal beat as its fight opens, the fast one each time its shell shatters */
