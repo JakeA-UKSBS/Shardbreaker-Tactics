@@ -45,7 +45,8 @@ async function tavernNode(){
   const bought=new Set(),done={},B=actBiome();
   const hires=castOffer(3,Math.max(1,Math.round(run.roster.reduce((a,u)=>a+u.lv,0)/run.roster.length))+(R('lantern')?1:0),'tavern');
   /* hires who join already advanced (Lv 1 but strong: and the after-Act-1 cast) cost 45 more */
-  const price=u=>tp(40+15*u.lv+(CLS[u.cls].tier===2?45:0));
+  /* stronger hires cost more: 3g for each BST point above the average of tonight's hires (3g less for each below) */
+  const avgBst=hires.length?hires.reduce((a,u)=>a+bst(u),0)/hires.length:0,price=u=>tp(Math.max(20,Math.round(40+15*u.lv+(CLS[u.cls].tier===2?45:0)+3*(bst(u)-avgBst))));
   tavEl.innerHTML=`<div class="tv-scene"><img class="tv-bg" src="${tavernArt()}" alt="${KEEPER.name} behind the bar"><span class="tv-gold"></span></div>
     <div class="tv-box"><div class="tv-name">${KEEPER.name}, the innkeeper</div><p class="tv-text"></p><div class="tv-opts"></div></div>`;
   tavEl.hidden=false;ambience(null);music('tavern');
