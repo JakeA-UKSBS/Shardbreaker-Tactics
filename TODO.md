@@ -24,6 +24,10 @@ A snapshot of what's outstanding, as of 24 November 2026. Tick things off or del
 - [ ] Cursed Thicket: its own art (uses the Forgotten Memories trees since the bush and mushroom trees were removed)
 - [ ] Spare frames not used yet: Kaya's 7th (bow drawn again), Celestine's 7th
 
+## Waiting on sound (Jake)
+
+- [ ] Player phase and enemy phase stings: short tracks (about 1 to 2 s, so they finish while the banner is up) to replace the generated ones. They go in as `phase` and `ephase` in SFX_FILE (js/05-sound.js); the banner in js/09-fx.js already plays them.
+
 ## Decisions to make
 
 - [ ] **Bridges:** shrink by 1 square (Jake to sort)
