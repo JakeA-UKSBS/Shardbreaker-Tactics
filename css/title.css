@@ -118,20 +118,30 @@
   position: absolute;
   left: 4%;
   top: 10%;
+  bottom: 18%; /* the pole reaches down to the grass */
   display: flex;
   flex-direction: column;
   gap: 5px;
-  padding-left: 10px;
-  border-left: 4px solid #5a3a22;
+}
+/* the pole: runs behind the signs, from just above the top one down to the ground */
+.ms-post::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: -8px;
+  bottom: 0;
+  width: 8px;
+  background: #5a3a22;
+  border: 2px solid #3a2414;
+  border-radius: 2px 2px 0 0;
 }
 .ms-sign {
+  position: relative;
   display: flex;
   flex-direction: column;
   background: #a8743a;
   border: 2px solid #5a3a22;
   color: #1e120a;
-  font-family: "Cinzel Decorative", var(--display);
-  font-variant-ligatures: none;
   font-weight: 700;
   font-size: clamp(11px, 2vw, 15px);
   line-height: 1.15;
