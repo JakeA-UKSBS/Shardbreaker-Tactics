@@ -58,7 +58,7 @@ Object.assign(TER,{
   'W':{n:'Stone Wall',k:'wall',c:99,av:0,df:0},'X':{n:'Cracked Wall',k:'crackwall',c:99,av:0,df:0},'Q':{n:'Sandstone Ruin',k:'ruin',c:99,av:0,df:0},
   'F':{n:'Flagstones',k:'flagstone',c:1,av:0,df:0},
   /* a cobbled Stone Bridge (B) and a Dirt Path (P): plain ground, just drawn differently */
-  'B':{n:'Stone Bridge',k:'stonebridge',c:1,av:0,df:0},'P':{n:'Dirt Path',k:'path',c:1,av:0,df:0},
+  'B':{n:'Stone Bridge',k:'stonebridge',c:1,av:0,df:0},'A':{n:'Dirt Path',k:'path',c:1,av:0,df:0},
   /* a Great Tree (T) blocks the way and holds a GreatTree object with HP; fell it and it crashes over in the direction with the most
      water ahead (fallDir), turning up to 4 tiles into a Fallen Log (L): a bridge over water, cover on land */
   'T':{n:'Great Tree',k:'greattree',c:99,av:0,df:0},'L':{n:'Fallen Log',k:'log',c:1,av:10,df:0}
@@ -110,7 +110,7 @@ const MAPS={
   lair:{n:"Krondis’s Lair",map:["__nnnnnnnnnnn__","__nnnnnnnnnnn__","_nnnnnnnnnnnnn_","nnnnnnnnnnnnnnn","nnnnnnnnnnnnnnn","nnnnnnnnnnnnnnn","nnnnnnnnnnnnnnn","nnnnnnnnnnnnnnn","nnwwnnnnnnnnnnw","nnwnnnnnnnnnnnw","nwwnnnnnnnnnwww","nwnnnnnnnnnnwwn","wwnnnnnnnnnnwnn","nnnnnnnnnnnnnwn","_nnnnnnnnnnnnww","__nnnnnnnnnnnnn","___nnnnnnnnnnnn","____nnnnnnnnnnn"],start:[[6,15],[7,15],[5,14],[6,14],[7,14],[8,14]],boss:[7,2]},
   /* Cursed Woodland */
   woodland:{n:'Cursed Woodland',map:[".....y...ff....",".....y...ff....","^^f......yy...f","yy...f...^^^..y","yy...f...^^^..y","...ff...f......","^^......y...ff.","^^......y...ff.","..y..f........y","ff^........f...","ff^........f...","...yy...f...yy.","ff.............","ff.............","..............."],start:[[6,14],[7,14],[5,14],[8,14],[6,13],[7,13]]},
-  brook:{n:'Black Brook',map:["..www.y.....P.y","f.www....f.PP..",".Twww....PPP.f.","..www...PP.....",".fwww..BB......","...wwwBB......f","y...wBB.....^..","....BBwww......","....B.wwwww....","f..PP...wwwww..","...P..f...=ww..","..^PP...^..sss.",".f..P....y..www","...PPf....f..ww","...P...f....y.w"],start:[[3,13],[4,13],[3,14],[2,14],[2,13],[4,14]]},
+  brook:{n:'Black Brook',map:["..www.y.....A.y","f.www....f.AA..",".Twww....AAA.f.","..www...AA.....",".fwww..BB......","...wwwBB......f","y...wBB.....^..","....BBwww......","....B.wwwww....","f..AA...wwwww..","...A..f...=ww..","..^AA...^..sss.",".f..A....y..www","...AAf....f..ww","...A...f....y.w"],start:[[3,13],[4,13],[3,14],[2,14],[2,13],[4,14]]},
   clearing:{n:'Hunter’s Clearing',map:["ff............f","ff............f","..^ff......f...","..^..^...^^....","..^..^...^^....","ff.............","......yy.......","......yy.......","........^^^...f","...ff......f...","...ff......f...","...............","...............","...............","..............."],start:[[6,14],[7,14],[5,14],[8,14],[6,13],[7,13]]},
   heart:{n:"The Hollow Heart",map:["...............","...............","...............","...............","...............","...............","...............","...............","...............","...............","...............","...............","...............","...............","..............."],start:[[6,14],[7,14],[5,14],[8,14],[6,13],[7,13]],boss:[7,0]},
   /* Volcanic Isle */
