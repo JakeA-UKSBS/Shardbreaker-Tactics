@@ -28,8 +28,8 @@ const KIND_ROCKS={sandstone:[['desert-rock-1',1.2],['desert-rock-2',1.2],['deser
   curse:[['fm-tree-teal',1.2],['fm-tree-pine',1.35],['fm-tree-orange',1.2]],
   /* the desert's Cactus (C): tall, branching and small (the art's own sizes), picked by tile */
   cactus:[['cactus-1',1],['cactus-2',1],['cactus-3',1]],
-  /* the Great Tree: a big gnarled dead tree (felled, it leaves great-tree-stump) */
-  greattree:[['great-tree',1]],
+  /* the Great Tree: Forgotten Memories' big willow, about two tiles across (felled, it leaves great-tree-stump) */
+  greattree:[['fm-willow',.85]],
   /* the swamp's Mangrove Roots: rooted swamp trees */
   mangrove:[['swamp-tree-1',1.25],['swamp-tree-2',1.25],['swamp-tree-3',1.3],['swamp-tree-4',1.3]]};
 /* items placed by the map (MAPS.<id>.d, painted with the map editor's Items tool), one character a tile ('0' none, then ITEM_CODES):
