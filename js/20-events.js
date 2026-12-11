@@ -14,7 +14,7 @@ const PROP_FIG={well:'well',smith:'anvil',shrine:'altar',bloodshrine:'blood-shri
 const propFig=prop=>PROP_FIG[prop]&&ART_PNG.has('scenes/'+PROP_FIG[prop])?PROP_FIG[prop]:null;
 /* painted backdrops for outdoor event scenes, by region (art/scenes/<png>.png): the scene's props are drawn over it, its own sky and ground skipped */
 /* events Rhi drew as one whole picture: shown as is, no backdrop or props */
-const FULL_SCENE={witch:'witch-hut',cats:'day-night-cats',ithren:'sage-room',roadside:'campfire'};
+const FULL_SCENE={witch:'witch-hut',cats:'day-night-cats',ithren:'sage-room',roadside:'campfire',spire:'storm-spire'};
 const REG_BG={forest:'bg-woodland',mountain:['bg-volcano-altar','bg-volcano-chamber','bg-volcano-deep']},INDOOR_EV=['smith','spar','witch','library','armoury','study','chapel','throne','antiques'];
 /* a region with several backdrops: each event keeps the same one (picked by its scene's name) */
 const evBg=prop=>{let n=REG_BG[actBiome().id];if(Array.isArray(n))n=n[[...String(prop)].reduce((a,c)=>a+c.charCodeAt(0),0)%n.length];return n&&!INDOOR_EV.includes(prop)&&!FULL_SCENE[prop]&&ART_PNG.has('scenes/'+n)?art('scenes/'+n):null};
