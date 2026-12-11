@@ -15,11 +15,11 @@ function titleVeins(srcs=[[50,1]]){/* branching veins from each crystal's foot, 
     <g fill="none" stroke-linecap="round">${paths.map(q=>`<path d="${q.d}" stroke="#2a0610" stroke-width="${(q.w*2.2).toFixed(2)}" opacity="${q.o.toFixed(2)}"/>`).join('')}</g>
     <g class="vlit" fill="none" stroke-linecap="round" filter="url(#vglow)">${paths.map((q,i)=>`<path d="${q.d}" stroke="#ff3a4a" stroke-width="${q.w.toFixed(2)}" opacity="${(q.o*.9).toFixed(2)}" style="animation-delay:${(i%7)*.4}s"/>`).join('')}</g>
     <g fill="none" stroke-linecap="round">${paths.map(q=>`<path d="${q.d}" stroke="#ffb0b8" stroke-width="${(q.w*.35).toFixed(2)}" opacity="${(q.o*.6).toFixed(2)}"/>`).join('')}</g></svg>`}
-/* working titles: one is picked each time the game loads */
+/* the game's title; add more entries to pick one at random each load (old working titles kept below) */
 const TITLE_NAMES=[
-  '<span>Break</span><span class="tthe">the</span><span>Blight</span>',
   '<span class="tthe tthe-top">The</span><span>Gemrot</span><span class="tco">Company</span>',
-  '<span class="tone">Shardbreakers</span>'
+  // '<span>Break</span><span class="tthe">the</span><span>Blight</span>',
+  // '<span class="tone">Shardbreakers</span>'
 ],TITLE_NAME=TITLE_NAMES[Math.floor(Math.random()*TITLE_NAMES.length)];
 function titleMenu(items){
   return new Promise(res=>{
