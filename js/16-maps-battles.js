@@ -89,14 +89,14 @@ const theN=B=>B.noThe||/^The /.test(B.n)?B.n:'the '+B.n,TheN=B=>{const t=theN(B)
 const ACTS=3;
 /* REGION_ACTS: the regions each act draws from, so monsters can be balanced for their act */
 const REGION_ACTS=[['forest','swamp','desert'],['mountain','snow','cavern']];
-const MUSIC={title:'music/title.mp3',tavern:'music/tavern.mp3'};/* regions have ambience instead of music (AMBIENCE) */
+const MUSIC={title:'music/title.mp3',tavern:'music/tavern.mp3',desert:'music/desert.mp3',swamp:'music/desert.mp3'};/* region music by Tivien: the desert track plays in Sobek's Mire too for now; regions without music just have their ambience */
 let bgm=null,bgmKey='';
 /* Background music: music/title.mp3 and music/tavern.mp3. Missing files are skipped. */
-/* ambience: a region's sound, looping on its map, events and battles (regions have no music) */
+/* ambience: a region's sound, looping on its map, events and battles (under its music, if it has any) */
 const AMBIENCE={swamp:'sfx/swamp-ambience.mp3'};let amb=null,ambKey='';
 function ambience(k){k=k||'';if(k===ambKey&&amb)return;ambKey=k;try{if(amb)amb.pause();amb=null;if(!settings.sound||!AMBIENCE[k])return;amb=new Audio(AMBIENCE[k]);amb.loop=true;amb.volume=.35*(settings.volAmb??1);amb.play().catch(()=>{})}catch(_){}}
-/* in a region: its ambience, no music */
-function regionSound(k){music(null);ambience(k)}
+/* in a region: its music (if it has any) and its ambience */
+function regionSound(k){music(MUSIC[k]?k:null);ambience(k)}
 /* Options volume sliders: apply to what's playing now */
 function applyVol(){if(AU.out)AU.out.gain.value=SFX_VOL*(settings.volSfx??1);if(bgm)bgm.volume=.45*(settings.volMusic??1);if(amb)amb.volume=.35*(settings.volAmb??1)}
 function music(k){if(k===bgmKey&&bgm)return;bgmKey=k;try{if(bgm)bgm.pause();bgm=null;if(!settings.sound||!MUSIC[k])return;bgm=new Audio(MUSIC[k]);bgm.loop=true;bgm.volume=.45*(settings.volMusic??1);bgm.play().catch(()=>{})}catch(_){}}

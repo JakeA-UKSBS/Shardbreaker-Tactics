@@ -51,7 +51,8 @@ const REGIONS=[['forest','Amberwood'],['swamp','Sobek’s Mire'],['desert','Sand
 const S=[];const add=(g,k,w,kind='sfx',hooked=true)=>S.push({g,k,w,kind,hooked});
 /* music */
 add('Music','title','Title screen','music');add('Music','tavern','Tavern','music');
-/* regions have no music: their ambience plays instead */
+/* region music (Sobek's Mire borrows the desert track for now, in MUSIC in 16-maps-battles.js) */
+add('Music','desert','Sandstone Desert (and Sobek’s Mire for now)','music');
 add('Music','boss','Boss fights','music',false);add('Music','map','Node map','music',false);add('Music','story','Sage / story scenes','music',false);
 /* ambience */
 REGIONS.forEach(([k,n])=>add('Ambience',k,n+' (loops on its map, events and battles)','amb'));add('Ambience','tavern','Tavern (chatter, fire)','amb',false);
