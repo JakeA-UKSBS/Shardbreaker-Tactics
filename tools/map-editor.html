@@ -213,10 +213,10 @@ function buildPalette(){const r=REG[$('region').value],/* every terrain used on 
   /* this region's terrain first, then every other terrain in the game (so any tile can go on any map) */
   const keys=[...used,...Object.keys(TER).filter(k=>!used.includes(k)&&common.includes(k))].filter(k=>TER[k]),more=Object.keys(TER).filter(k=>!keys.includes(k));if(!tbrush||!TER[tbrush])tbrush=keys[0];
   const tb=k=>`<button class="sw${k===tbrush?' on':''}" data-t="${k}"><i style="background:${colOf(k)}"></i>${TER[k].n} <span class="msg">${k==='_'?'(no tile)':TER[k].c>=99?'(solid)':''}</span></button>`;
-  /* a feature (tree, rock, cactus...): pick which art it gets as you paint, or "By tile" for the game's pick */
-  const tk=(TER[tbrush]||{}).k,tl=propList(tk);if(!tl||tart>tl.length)tart=0;
+  /* a feature (tree, rock, cactus...): pick which art it gets as you paint (the first unless you pick another) */
+  const tk=(TER[tbrush]||{}).k,tl=propList(tk);if(!tl)tart=0;else if(!tart||tart>tl.length)tart=1;
   const tbtn=(i,n,t)=>`<button class="vt${tart===i?' on':''}" data-ta="${i}" title="${t}" style="padding:3px;min-width:42px">${n?`<img src="../art/props/${n}.png" width="34" height="34" style="display:block;image-rendering:pixelated">`:t}</button>`;
-  $('tpal').innerHTML=keys.map(tb).join('')+(tl?`<div class="msg" style="margin-top:8px">${TER[tbrush].n}: art to paint</div><div class="row" style="margin-bottom:8px">${tbtn(0,'','By tile')}${tl.map(([n],i)=>tbtn(i+1,n,n)).join('')}</div>`:'')
+  $('tpal').innerHTML=keys.map(tb).join('')+(tl?`<div class="msg" style="margin-top:8px">${TER[tbrush].n}: art to paint</div><div class="row" style="margin-bottom:8px">${tl.map(([n],i)=>tbtn(i+1,n,n)).join('')}</div>`:'')
     +(more.length?`<details style="margin-top:8px"${more.includes(tbrush)?' open':''}><summary class="msg">More terrain (${more.length})</summary>${more.map(tb).join('')}</details>`:'');
   $('tpal').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tbrush=b.dataset.t;tart=0;buildPalette()});
   $('tpal').querySelectorAll('[data-ta]').forEach(b=>b.onclick=()=>{tart=+b.dataset.ta;buildPalette()});
