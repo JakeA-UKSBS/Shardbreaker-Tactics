@@ -1237,7 +1237,7 @@ Object.assign(EVENTS, {
     ]
   },
 
-  /* Cursed Woodland: relic (+2 damage against crystal creatures), or EXP. */
+  /* Amberwood: relic (+2 damage against crystal creatures), or EXP. */
   gnome: {
     t: 'The Gnome Scholar',
     art: 'library',
