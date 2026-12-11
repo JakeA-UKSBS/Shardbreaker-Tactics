@@ -339,6 +339,20 @@
 .tname .tthe + span {
   margin-left: 1.4em;
 }
+/* The Gemrot Company: a small "The" above, then "Company" nudged right */
+.tname .tthe-top {
+  margin: 0 0 0.05em 0.2em;
+}
+.tname .tthe-top + span {
+  margin-left: 0;
+}
+.tname .tco {
+  margin-left: 0.8em;
+}
+/* Shardbreakers: one long word, so a smaller size */
+.tname .tone {
+  font-size: 0.62em;
+}
 .tmenu {
   position: relative;
   display: flex;

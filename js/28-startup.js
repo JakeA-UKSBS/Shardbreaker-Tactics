@@ -15,13 +15,19 @@ function titleVeins(srcs=[[50,1]]){/* branching veins from each crystal's foot, 
     <g fill="none" stroke-linecap="round">${paths.map(q=>`<path d="${q.d}" stroke="#2a0610" stroke-width="${(q.w*2.2).toFixed(2)}" opacity="${q.o.toFixed(2)}"/>`).join('')}</g>
     <g class="vlit" fill="none" stroke-linecap="round" filter="url(#vglow)">${paths.map((q,i)=>`<path d="${q.d}" stroke="#ff3a4a" stroke-width="${q.w.toFixed(2)}" opacity="${(q.o*.9).toFixed(2)}" style="animation-delay:${(i%7)*.4}s"/>`).join('')}</g>
     <g fill="none" stroke-linecap="round">${paths.map(q=>`<path d="${q.d}" stroke="#ffb0b8" stroke-width="${(q.w*.35).toFixed(2)}" opacity="${(q.o*.6).toFixed(2)}"/>`).join('')}</g></svg>`}
+/* working titles: one is picked each time the game loads */
+const TITLE_NAMES=[
+  '<span>Break</span><span class="tthe">the</span><span>Blight</span>',
+  '<span class="tthe tthe-top">The</span><span>Gemrot</span><span class="tco">Company</span>',
+  '<span class="tone">Shardbreakers</span>'
+],TITLE_NAME=TITLE_NAMES[Math.floor(Math.random()*TITLE_NAMES.length)];
 function titleMenu(items){
   return new Promise(res=>{
     /* wide screens: title and menu on the left, the crystal on the right; narrow: stacked with the crystal behind */
     const wide=innerWidth>=900,cx=wide?64:50,extra=TITLE_MULTI?(wide?[[34,.55],[90,.45]]:[[18,.5],[84,.45]]):[];
     const crys=TITLE_CRYSTAL?`${titleVeins([[cx,1],...extra.map(([x])=>[x,.6])])}${extra.map(([x,k])=>`<img class="tcrys sm" src="${titleCrystalArt()}" alt="" style="left:${x}%;--k:${k}">`).join('')}<img class="tcrys" src="${titleCrystalArt()}" alt="" style="left:${cx}%">`:'';
     titleEl.innerHTML=`<div class="tsky"></div>${crys}<div class="tembers">${Array.from({length:34},(_,i)=>`<i class="${i%3?'':'sh'}" style="left:${(i*37+11)%100}%;animation-delay:${((i*0.73)%7).toFixed(2)}s;animation-duration:${(6+(i%6)*1.3).toFixed(1)}s;--dx:${(i%2?1:-1)*(10+(i*7)%40)}px"></i>`).join('')}</div>
-    <div class="tcol"><div class="tlogo"><h1 class="tname"><span>Break</span><span class="tthe">the</span><span>Blight</span></h1></div>
+    <div class="tcol"><div class="tlogo"><h1 class="tname">${TITLE_NAME}</h1></div>
     <nav class="tmenu">${items.map(([k,l])=>`<button type="button" data-t="${k}">${l}</button>`).join('')}</nav></div>`;
     titleEl.hidden=false;
     titleEl.onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;sfx('select');res(b.dataset.t)};
