@@ -47,7 +47,7 @@
 /* ---- every sound slot: [group, key, what it's for, kind, in game?]
    kind: sfx (SFX_FILE in 05-sound.js), music (music/<key>.mp3), amb (AMBIENCE in 16-maps-battles.js).
    in game: false = nothing calls it yet, so a file alone won't be heard in the game */
-const REGIONS=[['forest','Cursed Woodland'],['swamp','Sobek’s Mire'],['desert','Sandstone Desert'],['mountain','Volcanic Isle'],['snow','Frostveil Reaches'],['cavern','Gemstone Caverns'],['heart','The Heart of the Blight']];
+const REGIONS=[['forest','Amberwood'],['swamp','Sobek’s Mire'],['desert','Sandstone Desert'],['mountain','Volcanic Isle'],['snow','Frostveil Reaches'],['cavern','Gemstone Caverns'],['heart','The Heart of the Blight']];
 const S=[];const add=(g,k,w,kind='sfx',hooked=true)=>S.push({g,k,w,kind,hooked});
 /* music */
 add('Music','title','Title screen','music');add('Music','tavern','Tavern','music');

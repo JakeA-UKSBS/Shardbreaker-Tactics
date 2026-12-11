@@ -61,7 +61,7 @@ const BIOMES={
     tip:['swamp','Ankle-deep water','A unit that starts its turn in the water or the mangrove roots has 1 less Move. Sand is solid ground. Fliers and swamp creatures ignore this.'],
     maps:['flats','road','bog','lilyPool','swamp2'],bossMap:'lair',pool:[['BogLurker',3],['Lamia',3,2],['MudMonster',2,4]],elitePool:[['MudMonster',3],['Lamia',2],['BogLurker',2]],
     boss:{name:'Krondis',cls:'Krondis',mov:4,s:[40,13,10,5,5,2,10,5],items:['bite'],skill:'wrath'}},
-  forest:{n:'Cursed Woodland',bg:'#26302a',d:'A dead forest under a curse. The deer here have gone wrong, wolves hunt in packs, and the trees themselves are waking up.',
+  forest:{n:'Amberwood',noThe:1,bg:'#26302a',d:'Autumn woods and open meadows, bright on the surface, but the blight has crept in. The deer here have gone wrong, wolves hunt in packs, and the trees themselves are waking up.',
     tip:['woods','Cursed thickets','Cursed thickets give +10 Avoid and +1 Def, but cost 2 Move to enter. Stags are fast: keep your back line covered.'],
     maps:['woodland','brook','clearing','greatBridge','forest2'],bossMap:'heart',pool:[['Wolf',2],['BlightedStag',3],['BlightedTreant',3]],elitePool:[['BlightedTreant',3],['BlightedStag',3],['Wolf',2]],
     boss:{name:'The Hollow Bear',cls:'HollowBear',mov:4,s:[38,13,0,6,5,3,8,7],items:['slam'],skill:'wrath'}},
