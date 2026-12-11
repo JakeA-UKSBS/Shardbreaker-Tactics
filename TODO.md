@@ -22,7 +22,7 @@ A snapshot of what's outstanding, as of 24 November 2026. Tick things off or del
 - [ ] Crossroads: new sign art
 - [ ] Gemstone Caverns: new boulder art (the current boulder doesn't suit the caves)
 - [ ] Day and Night Cats relic icons (moonCat, sunCat: recoloured Lucky Cat placeholders)
-- [ ] Cursed Thicket: its own art (uses the Forgotten Memories trees since the bush and mushroom trees were removed)
+- [ ] Thicket: its own art (uses the Forgotten Memories trees since the bush and mushroom trees were removed)
 - [ ] Spare frames not used yet: Kaya's 7th (bow drawn again), Celestine's 7th
 
 ## Waiting on sound (Jake)
