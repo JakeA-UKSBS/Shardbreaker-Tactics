@@ -58,7 +58,7 @@ Object.assign(TER,{
   'W':{n:'Stone Wall',k:'wall',c:99,av:0,df:0},'X':{n:'Cracked Wall',k:'crackwall',c:99,av:0,df:0},'Q':{n:'Sandstone Ruin',k:'ruin',c:99,av:0,df:0},
   'F':{n:'Flagstones',k:'flagstone',c:1,av:0,df:0},
   /* a cobbled Stone Bridge (B) and a Dirt Path (P): plain ground, just drawn differently */
-  'B':{n:'Stone Bridge',k:'stonebridge',c:1,av:0,df:0},'P':{n:'Dirt Path',k:'path',c:1,av:0,df:0},
+  'B':{n:'Stone Bridge',k:'stonebridge',c:1,av:0,df:0},'A':{n:'Dirt Path',k:'path',c:1,av:0,df:0},
   /* a Great Tree (T) blocks the way and holds a GreatTree object with HP; fell it and it crashes over in the direction with the most
      water ahead (fallDir), turning up to 4 tiles into a Fallen Log (L): a bridge over water, cover on land */
   'T':{n:'Great Tree',k:'greattree',c:99,av:0,df:0},'L':{n:'Fallen Log',k:'log',c:1,av:10,df:0}
@@ -207,14 +207,15 @@ MAPS.town_snow.h=["444444444444333", "444444444444333", "333334333443333", "3333
 MAPS.town_cavern.h=["222222222222222", "222222222222222", "222222222222222", "111112222221112", "111112222221112", "111112222221111", "111111222221111", "111111222221111", "111111111111111", "111111111111111", "111111111111111", "111111111000000", "000000000000000", "000000000000000", "000000000000000"];
 /* great bridges (Cursed Woodland, Frostveil Reaches): a wide bridge from the far ledge over deep water; two islets only fliers reach */
 Object.assign(MAPS,{
-  greatBridge:{n:"Great Bridge",map:["..f........y...","....y........f.","f.........f....",".....w...ww...y",".y..ww...www...","...www===www...","..wwww===wwww..","wwwwww===wwwwww","ww..ww===ww..ww","ww.fww===wwf.ww","wwwwww===wwwwww","..wwww===wwww..","......===...y..","f..............","..............f"],start:[[7,13],[6,13],[8,13],[7,14],[6,14],[8,14]]},
+  greatBridge:{n:"Great Bridge",map:["..f........y...","....y........f.","f.........f....",".....ww..ww...y",".y..www..www...","...wwww==www...","..wwwww==wwww..","wwwwwww==wwwwww","ww..www==ww..ww","ww.fwww==wwf.ww","wwwwwww==wwwwww","..wwwww==wwww..","......w==...f..","f..............","..............f"],start:[[7,13],[6,13],[8,13],[7,14],[6,14],[8,9]]},
   /* a walled stone bridge over a frozen river (you can walk the ice too), with buttresses, rocky banks and trees */
   frostCrossing:{n:"Frozen Crossing",map:["fooooooooojoooo","ofojoooooooooof","aoooooooooooojo","oo^iiWoooWo^ooo","ooiiiWoooWiiioo","iiiiiWoooWiiiii","iiiiWWoooWWiiii","iiiiiWoooWiiiii","iiiiWWoooWWiiii","iiiiiWoooWiiiii","iiiiiWoooWioo^i","iioo^WoooWooooo","ooooooooooooooa","fooojoooooojofo","oofooooooooooof"],start:[[7,13],[6,13],[8,13],[7,14],[6,14],[8,14]]},
   frostBridge:{n:"Frozen Span",map:["ooaoooooooojooo","oooojooooooooao","aoooooooooaoooo","ooooowooowwoooj","ojoowwooowwwooo","ooowww===wwwooo","oowwww===wwwwoo","wwwwww===wwwwww","wwooww===wwooww","wwoaww===wwaoww","wwwwww===wwwwww","oowwww===wwwwoo","oooooo===ooojoo","aoooooooooooooo","ooooooooooooooa"],start:[[7,13],[6,13],[8,13],[7,14],[6,14],[8,14]]},
   /* Sobek's Mire, 20x20: a lily-pad pool ringed by mangroves, an island in the middle and a broken boardwalk */
   lilyPool:{n:"Lily Pool",map:["___=nsssssssssnvn___","__v=sssssssssssnvv__","_vn==ssssssssssvvvn_","vnvs==sssssssssvvnvv","nvvss===sssssssssnvv","vvvssss==ssssssssnvn","vvnnssss==snnnssssnv","vnnnsssss=nnvnnnssvv","nvnssssssnnvnvnnssvv","vvnssssssnnnvnnnssvn","vvnssssssssnnnssssnv","vnnssssssssss=ssssvv","nvnssssssssss==ssnvv","vvnsssssssssss=sssvn","vvnsssssssssss==ssss","vnnnsssssssssss=ssss","nvnnsssssssssss==sss","_vvnvvnnnnnnnvvn=vv_","__nvvvnnnnnnnvnv=v__","___vvnnnnnnnnnvv==__"],start:[[9,18],[10,18],[8,18],[9,19],[10,19],[8,19]]}
 });
-MAPS.greatBridge.h=["444444444444444", "444444444444444", "444444444444444", "444440444004444", "444400444000444", "444000333000444", "440000333000044", "000000333000000", "002200333002200", "002200333002200", "000000333000000", "330000333000033", "333333333333333", "333333333333333", "333333333333333"];
+MAPS.greatBridge.h=["444444444444444", "444444444444444", "444444444444444", "444440044004444", "444400044000444", "444000033000444", "440000033000044", "000000033000000", "002200033002200", "002200033002200", "000000033000000", "330000033000033", "333333033333233", "333333333333333", "333333333333333"];
+MAPS.greatBridge.v=["550555555550555", "555505555555505", "055555555505555", "555551055305550", "505500055230555", "555101000100555", "553010000000355", "000003000101012", "004400000234423", "004003000300400", "323232000030000", "552101000101055", "555555000555055", "055555555555555", "555555555555550"];
 MAPS.frostCrossing.h=["222222222222222", "222222222222222", "222222222222222", "222002222222222", "220002222200022", "000002222200000", "000002222200000", "000002222200000", "000002222200000", "000002222200000", "000002222202220", "002222222222222", "222222222222222", "222222222222222", "222222222222222"];
 MAPS.frostBridge.h=["444444444444444", "444444444444444", "444444444444444", "444440444004444", "444400444000444", "444000333000444", "440000333000044", "000000333000000", "002200333002200", "002200333002200", "000000333000000", "330000333000033", "333333333333333", "333333333333333", "333333333333333"];
 /* The Breach (Cursed Woodland Defence): a great wall across the map, broken in the middle. Climb the stairs on your side to hold

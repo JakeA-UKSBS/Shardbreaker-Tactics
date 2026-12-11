@@ -20,7 +20,7 @@ function buildBoard(){
   boardEl.classList.add('iso');boardEl.style.gridTemplateColumns='';boardEl.style.width=BW+'px';boardEl.style.height=BH+'px';
   /* features (trees, rocks, gems...) stand up as props (16b-terrain3d.js) on the map's usual ground */const gc={};for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const t=ter(x,y);if(t.c<99&&!OVER_T.includes(t.k)&&!PROPS[t.k]&&!['flagstone','bridge','stonebridge','path','log'].includes(t.k))/* a fort floor or a bridge isn't the ground trees grow on */gc[t.k]=(gc[t.k]||0)+1}const gk=Object.keys(gc).sort((a,b)=>gc[b]-gc[a])[0]||'plain';
   const firstOf={};
-  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){if(ter(x,y).v)continue;/* void: no tile */const t=document.createElement('div'),tk=ter(x,y).k;const vol=BATTLE&&BATTLE.biome==='mountain',ov=tk==='hill'&&vol?'crag':tk;
+  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){if(ter(x,y).v)continue;/* void: no tile */const t=document.createElement('div'),k0=ter(x,y).k;const vol=BATTLE&&BATTLE.biome==='mountain',tk=k0==='hill'&&!vol?'stonebridge':k0/* Rubble shows as Stone Bridge for now */,ov=k0==='hill'&&vol?'crag':tk;
     t.className=PROPS[ov]?'tile '+propGround(ov,gk):'tile t-'+tk;t.dataset.k=key(x,y);
     if(!PROPS[ov]){const v=tileVariant(tk,x,y);if(v)t.style.backgroundImage=`url(${v})`}
     const vh=vhOf(x,y),p=tileTop(x,y,vh),z=(x+y)*4;
@@ -48,7 +48,7 @@ function bridgeSides(x,y,vh,D){const w=TW/2,k=key(x,y).replace(/\W/g,'_'),deck=5
    +`<g transform="matrix(1,.5,0,1,0,${TH/2})"><path d="${L}" fill="url(#sb${k})"/><path d="${L}" fill="#000" opacity=".1"/></g>`
    +`<g transform="matrix(1,-.5,0,1,${w},${TH})"><path d="${R}" fill="url(#sb${k})"/><path d="${R}" fill="#000" opacity=".3"/></g>`
    +`<path d="M0 ${TH/2}L${w} ${TH}L${TW} ${TH/2}" stroke="#fff" stroke-opacity=".32" fill="none"/></svg>`}
-const TILE_VARS={plain:['plain-2','plain-3','plain-6','fm-grass-1','fm-grass-2','fm-grass-3'],sand:[null,null,'sand-4','fm-dirt-3','fm-dirt-4','fm-brick-2']/* sand-2 and sand-3 removed (Dec 2026); null keeps sand-4 as variant 3 on painted maps */,path:['fm-dirt-1','fm-dirt-2','fm-brick-1']/* fm-: Forgotten Memories' grass, dirt and brick-path tiles */,snow:['snow-2'],ice:['ice-2','ice-3','ice-4'],water:['water-2','water-3','water-4'],basalt:['basalt-2']};
+const TILE_VARS={plain:[null,null,null,'fm-grass-1','fm-grass-2','fm-grass-3']/* plain-2, 3 and 6 removed (Dec 2026); nulls keep the fm- grass at variants 4 to 6 on painted maps */,sand:[null,null,'sand-4','fm-dirt-3','fm-dirt-4','fm-brick-2']/* sand-2 and sand-3 removed (Dec 2026); null keeps sand-4 as variant 3 on painted maps */,path:['fm-dirt-1','fm-dirt-2','fm-brick-1']/* fm-: Forgotten Memories' grass, dirt and brick-path tiles */,snow:['snow-2'],ice:['ice-2','ice-3','ice-4'],water:['water-2','water-3','water-4'],basalt:['basalt-2']};
 function tileVariant(k,x,y){const V=BATTLE&&BATTLE.v;if(V&&V[y]){const n=+V[y][x]||0,v=n&&(TILE_VARS[k]||[])[n-1];return v&&ART_PNG.has('tiles/'+v)?'art/tiles/'+v+'.png':null}
   const vs=(TILE_VARS[k]||[]).filter(v=>ART_PNG.has('tiles/'+v));if(!vs.length)return null;
   const h=(Math.imul(x+1,73856093)^Math.imul(y+1,19349663))>>>0,i=h%(vs.length*2);return i<vs.length?'art/tiles/'+vs[i]+'.png':null}
