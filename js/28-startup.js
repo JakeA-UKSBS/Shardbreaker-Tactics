@@ -17,7 +17,8 @@ function titleVeins(srcs=[[50,1]]){/* branching veins from each crystal's foot, 
     <g fill="none" stroke-linecap="round">${paths.map(q=>`<path d="${q.d}" stroke="#ffb0b8" stroke-width="${(q.w*.35).toFixed(2)}" opacity="${(q.o*.6).toFixed(2)}"/>`).join('')}</g></svg>`}
 /* the game's title; add more entries to pick one at random each load (old working titles kept below) */
 const TITLE_NAMES=[
-  '<span class="tthe tthe-top">The</span><span>Gemrot</span><span class="tco">Company</span>',
+  '<span class="tthe tthe-top">The</span><span>Crystal</span><span class="tco">Vanguard</span>',
+  // '<span class="tthe tthe-top">The</span><span>Gemrot</span><span class="tco">Company</span>',
   // '<span>Break</span><span class="tthe">the</span><span>Blight</span>',
   // '<span class="tone">Shardbreakers</span>'
 ],TITLE_NAME=TITLE_NAMES[Math.floor(Math.random()*TITLE_NAMES.length)];

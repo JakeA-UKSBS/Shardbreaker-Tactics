@@ -1,4 +1,4 @@
-# Shardbreaker Tactics: characters
+# The Crystal Vanguard: characters
 
 The cast, by when they can join. First names only for now. Kits are first drafts to react to.
 

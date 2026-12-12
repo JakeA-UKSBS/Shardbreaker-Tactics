@@ -1,4 +1,4 @@
-# Shardbreaker Tactics
+# The Crystal Vanguard
 
 An isometric, height based tactics game with inspiration from GBA Fire emblem and FFTA. See [docs/DESIGN.md](docs/DESIGN.md)
 

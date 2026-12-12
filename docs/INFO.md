@@ -1,4 +1,4 @@
-# Shardbreaker — game info
+# The Crystal Vanguard — game info
 
 Numbers pulled straight from the game data. Regenerate this file after balance changes instead of editing it by hand.
 
