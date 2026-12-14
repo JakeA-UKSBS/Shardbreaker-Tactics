@@ -16,6 +16,7 @@ Object.assign(CLS,{
   Sage:{n:'Sage',w:['art'],body:'robe',mov:0},
   /* a Cracked Wall (X tile): an object anyone can attack (team 'o', see wallUnits); when it breaks the tile turns to rubble */
   CrackedWall:{n:'Cracked Wall',w:[],body:'wall',mov:0},
+  Vase:{n:'Vase',w:[],body:'wall',mov:0},
   /* a Great Tree (T tile): the same kind of object, 25 HP, a Plant (fire burns it at double damage) */
   GreatTree:{n:'Great Tree',w:[],body:'wall',mov:0},
   /* the villager you protect in some Defence fights (team 'g'): stays put, can't fight back; lose the fight if they fall */
@@ -29,6 +30,7 @@ IT.crystalShards={n:'Crystal Shards',t:'art',kind:'talisman',el:'earth',mt:7,hit
 /* fields: see the ENEMY STATS key in 01-data.js (b/g order: HP, Str, Mag, Skl, Spd, Lck, Def, Res) */
 Object.assign(FOE,{
   CrackedWall:{b:[20,0,0,0,0,0,3,0],g:[0,0,0,0,0,0,0,0],items:[]},
+  Vase:{b:[1,0,0,0,0,0,0,0],g:[0,0,0,0,0,0,0,0],items:[]},/* one hit breaks it */
   GreatTree:{b:[25,0,0,0,0,0,2,0],g:[0,0,0,0,0,0,0,0],items:[]},
   Villager:{b:[24,0,0,0,3,0,4,4],g:[0,0,0,0,0,0,0,0],items:[]},
   SandWorm:{b:[20,6,0,4,4,1,4,1],g:[.35,.5,0,.35,.35,.35,.35,.35],items:['bite']},
@@ -55,7 +57,7 @@ Object.assign(TER,{
   'P':{n:'Blighted Sapphire',k:'bgem-b',c:2,av:10,df:2},'Y':{n:'Blighted Amethyst',k:'bgem-v',c:2,av:10,df:2},'K':{n:'Crystal Spire',k:'spire',c:99,av:0,df:0},
   /* forts and ruins: stone walls (W) and sandstone ruins (Q) stand 2 levels up and block everything, fliers too; a Cracked Wall (X)
      is the same but can be broken (it holds a CrackedWall object with HP: break it and the tile becomes Rubble); Flagstones (F) are a fort's floor */
-  'W':{n:'Stone Wall',k:'wall',c:99,av:0,df:0},'X':{n:'Cracked Wall',k:'crackwall',c:99,av:0,df:0},'Q':{n:'Sandstone Ruin',k:'ruin',c:99,av:0,df:0},
+  'W':{n:'Stone Wall',k:'wall',c:99,av:0,df:0},'X':{n:'Cracked Wall',k:'crackwall',c:99,av:0,df:0},'V':{n:'Vase',k:'vase',c:99,av:0,df:0},'Q':{n:'Sandstone Ruin',k:'ruin',c:99,av:0,df:0},
   'F':{n:'Flagstones',k:'flagstone',c:1,av:0,df:0},
   /* a cobbled Stone Bridge (B) and a Dirt Path (P): plain ground, just drawn differently */
   'B':{n:'Stone Bridge',k:'stonebridge',c:1,av:0,df:0},'A':{n:'Dirt Path',k:'path',c:1,av:0,df:0},
@@ -238,7 +240,7 @@ Object.assign(MAPS,{
   forestDef2:{n:"Defence 2",map:["...............",".ww.^..s....ww.",".ww.........ww.","...............","....f.ff.ff..^.","...............","....f.....f....",".s..f.....f..s.","...............","....f.....f....","....f.ff.ff....","...............",".ww.........ww.",".ww....s..^.ww.","..............."],start:[[7,7],[6,7],[8,7],[7,6],[7,8],[6,8]]},
   mountain2:{n:"Ember Steps",map:["bbmbbbbbbbbbmbb","bbbbbmmbbbbbbbb","bmbbmmmmbbmbbbb","bbbbbmmbbbbbbRb","bbllbbbbbbllbbb","bbllbbmmbbllbbb","bbbbbbmmbbbbbbb","bRbbbbbbbbbbmbb","bbbbmbbbbmmbbbb","bbbbbbbbmmmmbbb","bmbbllbbbmmbbmb","bbbbllbbbbbbbbb","bbbbbbbbbbbRbbb","bbmbbbbbbbbbbbb","bbbbbbbbbbbbbmb"],start:[[6,14],[7,14],[8,14],[6,13],[7,13],[8,13]]},
   mountainDef2:{n:"Defence 2",map:["bbbbbbbbbbbbbbb","bllbRbbmbbbbllb","bllbbbbbbbbbllb","bbbbbbbbbbbbbbb","bbbbmbmmbmmbbRb","bbbbbbbbbbbbbbb","bbbbmbbbbbmbbbb","bmbbmbbbbbmbbmb","bbbbbbbbbbbbbbb","bbbbmbbbbbmbbbb","bbbbmbmmbmmbbbb","bbbbbbbbbbbbbbb","bllbbbbbbbbbllb","bllbbbbmbbRbllb","bbbbbbbbbbbbbbb"],start:[[7,7],[6,7],[8,7],[7,6],[7,8],[6,8]]},
-  desert2:{n:"Dune Sea",map:["nnkFFFFFFFFFknn","nnnFFFFFFFFFnnn","nknFFFFFFFFFnnn","nnnFFFFFFFFFnCn","nnwFFFFFFFFFnnn","nnwFFFFFFFFFnnn","nnnFFFFFFFFFnnn","nCnFFFFFFFFFknn","nnnFFFFFFFFFnnn","nnnnnnFFFzzznnn","nknnwwFFFzznnkn","nnnnwwFFFnnnnnn","nnnnnnnnnnnCnnn","nnknnnnnnnnnnnn","nnnnnnnnnnnnnkn"],start:[[6,14],[7,14],[8,14],[6,13],[7,13],[8,13]]},
+  desert2:{n:"Dune Sea",map:["nnkFFFFFFFFFknn","nnnFFFFFFFFFnnn","nknFFFFFFFFFnnn","nnnFFFFFFFFFnCn","nnwFFFFFFFFFnnn","nnwFFFFFFFFFnnn","nnnFFFFFFFFFnVn","nCnFFFFFFFFFknn","nnnFFFFFFFFFnnn","nnnnnnFFFzzznnn","nknnwwFFFzznnkn","nnnnwwFFFnnVnnn","nnnVnnnnnnnCnnn","nnknnnnnnnnnnnn","nnnnnnnnnnnnnkn"],start:[[6,14],[7,14],[8,14],[6,13],[7,13],[8,13]]},
   desertDef2:{n:"Defence 2",map:["nnnnnnnnnnnnnnn","nwwnCnnznnnnwwn","nwwnnnnnnnnnwwn","nnnnnnnnnnnnnnn","nnnnknkknkknnCn","nnnnnnnnnnnnnnn","nnnnknnnnnknnnn","nznnknnnnnknnzn","nnnnnnnnnnnnnnn","nnnnknnnnnknnnn","nnnnknkknkknnnn","nnnnnnnnnnnnnnn","nwwnnnnnnnnnwwn","nwwnnnnznnCnwwn","nnnnnnnnnnnnnnn"],start:[[7,7],[6,7],[8,7],[7,6],[7,8],[6,8]]},
   snow2:{n:"Whiteout",map:["ooaoooooooooaoo","ooooooooooooooo","oaooooooooaoooo","ooooooooooooo^o","ooiiooooooiiooo","ooiiooaaooiiooo","ooooooaaooooooo","o^ooooooooooaoo","ooooaoooooooooo","ooooooooooooooo","oaooiioooooooao","ooooiiooooooooo","ooooooooooo^ooo","ooaoooooooooooo","oooooooooooooao"],start:[[6,14],[7,14],[8,14],[6,13],[7,13],[8,13]]},
   snowDef2:{n:"Defence 2",map:["ooooooooooooooo","oiio^oooooooiio","oiioooooooooiio","ooooooooooooooo","ooooaoaaoaaoo^o","ooooooooooooooo","ooooaoooooaoooo","ooooaoooooaoooo","ooooooooooooooo","ooooaoooooaoooo","ooooaoaaoaaoooo","ooooooooooooooo","oiioooooooooiio","oiiooooooo^oiio","ooooooooooooooo"],start:[[7,7],[6,7],[8,7],[7,6],[7,8],[6,8]]},
@@ -271,7 +273,7 @@ function spawnTiles(m){
   return shuffle(out);
 }
 /* a Cracked Wall object on every X tile: 20 HP, Def 3, anyone can attack it. Team 'o': it never acts or counters, gives no EXP */
-function wallUnits(map){const out=[];map.forEach((r,y)=>[...r].forEach((c,x)=>{if(c!=='X'&&c!=='T')return;const u=foe(c==='T'?'GreatTree':'CrackedWall',1,x,y);u.id='wall'+x+'_'+y;u.team='o';u.wall=1;u.mov=0;out.push(u)}));return out}
+function wallUnits(map){const out=[];map.forEach((r,y)=>[...r].forEach((c,x)=>{if(c!=='X'&&c!=='T'&&c!=='V')return;const u=foe(c==='T'?'GreatTree':c==='V'?'Vase':'CrackedWall',1,x,y);u.id='wall'+x+'_'+y;u.team='o';u.wall=1;u.mov=0;out.push(u)}));return out}
 /* a broken Cracked Wall turns its tile to Rubble (called by render) */
 /* ---- rising magma (maps with rising:1, the Volcano Edge) ----
    The fight starts with only the middle of the map's magma (within ~1.5 tiles of its centre); the rest is basalt. At the start of
@@ -297,8 +299,13 @@ function magmaTurn(){if(!BATTLE.rising)return;const t=state.turn;
   sfx('fire');toast(t<MAGMA_TURNS?`The magma rises (turn ${t} of ${MAGMA_TURNS})`:'The magma is at the rim. The volcano will erupt next turn!');buildBoard();render()}
 const setTile=(x,y,c)=>{MAP[y]=MAP[y].slice(0,x)+c+MAP[y].slice(x+1);const D=BATTLE&&BATTLE.d;if(D&&D[y])D[y]=D[y].slice(0,x)+'0'+D[y].slice(x+1)};/* the tile's item goes with what was there */
 function breakWalls(){if(!state||!BATTLE||!BATTLE.walls)return;let hit=0;
-  MAP.forEach((r,y)=>[...r].forEach((c,x)=>{if((c==='X'||c==='T')&&!state.units.some(u=>u.wall&&u.hp>0&&u.x===x&&u.y===y)){if(c==='T')fellTree(x,y);else{setTile(x,y,'m');hit=1}}}));
+  MAP.forEach((r,y)=>[...r].forEach((c,x)=>{if((c==='X'||c==='T'||c==='V')&&!state.units.some(u=>u.wall&&u.hp>0&&u.x===x&&u.y===y)){if(c==='T')fellTree(x,y);else if(c==='V')breakVase(x,y);else{setTile(x,y,'m');hit=1}}}));
   if(hit){BATTLE.map=MAP;sfx('broke');buildBoard()}}
+/* a broken vase (V): its tile becomes the map's usual ground with the shards on it, and it drops 10 gold and, half the time, a salve */
+function breakVase(x,y){const n={};MAP.forEach(r=>[...r].forEach(c=>{const t=TER[c];if(t&&t.c===1&&!t.v)n[c]=(n[c]||0)+1}));const g=Object.keys(n).sort((a,b)=>n[b]-n[a])[0]||'.';
+  setTile(x,y,g);const D=BATTLE.d=BATTLE.d||MAP.map(r=>'0'.repeat(r.length));D[y]=D[y].slice(0,x)+ITEM_CODES[DECOR_ITEMS.findIndex(i=>i[0]==='vase-shards')]+D[y].slice(x+1);
+  state.gold=(state.gold||0)+10;const salve=rand()<.5;if(salve)(state.loot=state.loot||[]).push('salve');
+  BATTLE.map=MAP;sfx('broke');buildBoard();notify('Vase broken',salve?'A salve and 10 gold, added to the spoils.':'10 gold, added to the spoils.',art('props/vase-shards'))}
 /* which way a felled tree falls: the side with the most water (then mud, magma or void) in the next 4 tiles; ties go towards you (down the map) */
 const FALL_LEN=4;
 function fallDir(x,y){let best=[0,1],bs=-1;for(const[dx,dy]of[[0,1],[1,0],[-1,0],[0,-1]]){let s=0,wet=0;
@@ -339,7 +346,7 @@ function genBattle(n,kind){
   const bossName=B.boss.name,turns=town?ri(5,6):0;
   const goal=bossFight?'boss':town?'defend':'rout';
     if(m.rising)m={...m,map:shrinkPool(m.map)};
-  const def={biome:B.id,rising:!!m.rising,villager:town&&!!m.villager,walls:m.map.some(r=>r.includes('X')||r.includes('T')),title:bossFight?(B.boss&&B.boss.name||'Boss Battle'):town?'Defence':elite?'Elite Battle':'Battle',/* no map names in titles; bosses go by their own name */goal,turns,map:m.map,h:m.h,v:m.v,d:m.d,start:m.start,gifts:{},
+  const def={biome:B.id,rising:!!m.rising,villager:town&&!!m.villager,walls:m.map.some(r=>r.includes('X')||r.includes('T')||r.includes('V')),title:bossFight?(B.boss&&B.boss.name||'Boss Battle'):town?'Defence':elite?'Elite Battle':'Battle',/* no map names in titles; bosses go by their own name */goal,turns,map:m.map,h:m.h,v:m.v,d:m.d,start:m.start,gifts:{},
     intro:bossFight&&B.boss.intro?B.boss.intro:bossFight?`${bossName} waits for you in the ${m.n}. Defeat it to clear ${theN(B)}.`:town?`Crystallised beasts are closing on the ${m.n.toLowerCase()}. Hold them off for ${turns} turns`+(m.villager?', and keep the villager alive.':'.'):elite?`A pack led by something old and strong holds the ${m.n.toLowerCase()}. Rout them all.`:''};/* ordinary fights: no intro line, the goal says it */
   /* drops: 12% of enemies carry gear (at most one weapon a battle, and never a weapon the squad already has); of the rest, 10% carry a salve */
   def.foes=()=>{const H=m.map.length,Wd=m.map[0].length,edge=t=>t.x<=1||t.x>=Wd-2||t.y<=1||t.y>=H-2;/* a Defence fight's first foes come in from the edges, not from inside the fort */

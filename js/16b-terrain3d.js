@@ -5,13 +5,13 @@
    instead of being painted flat onto the diamond. Solid ones (boulders, rocks, spires) no longer raise a block. */
 const PROPS={forest:1.3,hill:1,cliff:1.1,crag:1.1,boulder:1.15,
   mangrove:1.25,curse:1.15,sandstone:1,agate:1,emerald:1,ruby:1,sapphire:1,malachite:.9,
-  'bgem-g':1,'bgem-r':1,'bgem-b':1,'bgem-v':1,spire:1.45,cactus:1.35,greattree:2.6};
+  'bgem-g':1,'bgem-r':1,'bgem-b':1,'bgem-v':1,spire:1.45,cactus:1.35,greattree:2.6,vase:1};
 /* the feature alone (transparent round it), and the ground under it */
 function propArt(k,used){if(OVER_T.includes(k))return tileArt(k,used,true);if(k==='boulder')return boulderArt();
   return art('tiles/'+k+'-bare')}
 function propGroundArt(k){return art('tiles/'+k+'-ground')}
 /* the ground class: the shared features (trees, boulders...) sit on the map's usual ground, region features on their own */
-const propGround=(k,gk)=>k==='cactus'?'t-sand'/* cacti always stand on sand */:OVER_T.includes(k)||['boulder','curse','greattree'].includes(k)?'t-'+gk:'t-g-'+k;
+const propGround=(k,gk)=>k==='cactus'?'t-sand'/* cacti always stand on sand */:OVER_T.includes(k)||['boulder','curse','greattree','vase'].includes(k)?'t-'+gk:'t-g-'+k;
 texStyle.textContent+=Object.keys(PROPS).filter(k=>!OVER_T.includes(k)&&!['boulder','cactus','greattree'].includes(k)).map(k=>`.t-g-${k}{background:url(${propGroundArt(k)}) 0 0/100% 100%}`).join('');
 /* stand a prop on tile x,y (called by buildBoard). Its base sits a little below the tile's centre */
 /* other regions' boulders: CraftPix rocks (art/props/<name>.png, padded square, scale × the boulder's size). Regions not listed keep the plain boulder */
@@ -30,13 +30,15 @@ const KIND_ROCKS={sandstone:[['desert-rock-1',1.2],['desert-rock-2',1.2],['deser
   cactus:[['cactus-1',1],['cactus-2',1],['cactus-3',1]],
   /* the Great Tree: Forgotten Memories' big willow, about two tiles across (felled, it leaves great-tree-stump) */
   greattree:[['fm-willow',.85]],
+  /* a breakable vase (V): a Vase object with 1 HP; broken, it leaves vase-shards (an Items decoration) */
+  vase:[['vase',.65]],
   /* the swamp's Mangrove Roots: rooted swamp trees */
   mangrove:[['swamp-tree-1',1.25],['swamp-tree-2',1.25],['swamp-tree-3',1.3],['swamp-tree-4',1.3]]};
 /* items placed by the map (MAPS.<id>.d, painted with the map editor's Items tool), one character a tile ('0' none, then ITEM_CODES):
    on a feature tile (boulder, tree, cactus...) the nth art from its list (KIND_ROCKS / REGION_ROCKS; none set: picked by tile);
    on any other tile the nth DECOR_ITEMS, which is only decoration. [art, size × a tile, lies flat] */
 const ITEM_CODES='123456789abcdefghijklmnopqrstuvwxyz';
-const DECOR_ITEMS=[['bone-skull',1.8,1]/* the horned skull: big, about 2×2 */,['bone-jaw',.5,1],['reeds-1',.55,0],['reeds-2',.65,0],['reeds-3',.65,0],['lilypad-1',.4,1],['lilypad-2',.4,1],['great-tree-stump',1,0],['cactus-barrel',0.64,0],['cactus-pink',0.95,0],['egypt-sphinx-small',1.18,0,'block'],['egypt-sphinx',1.3,0,'block'],['desert-cart',1.59,0,'block'],['egypt-ankh',1.03,0,'block'],['egypt-tablet',1.13,0],['egypt-crook-flail',1.13,0],['egypt-lotus-pillar',1.56,0,'cover'],['egypt-throne',1.2,0,'block'],['egypt-sun-disc',1.13,0],['papyrus',1.37,0],['egypt-brazier',0.81,0],['chest-wood',1.2,0,'chest'],['chest-metal',1.2,0,'chest'],['chest-gold',1.2,0,'chest'],['chest-white',1.2,0,'chest']];
+const DECOR_ITEMS=[['bone-skull',1.8,1]/* the horned skull: big, about 2×2 */,['bone-jaw',.5,1],['reeds-1',.55,0],['reeds-2',.65,0],['reeds-3',.65,0],['lilypad-1',.4,1],['lilypad-2',.4,1],['great-tree-stump',1,0],['cactus-barrel',0.64,0],['cactus-pink',0.95,0],['egypt-sphinx-small',1.18,0,'block'],['egypt-sphinx',1.3,0,'block'],['desert-cart',1.59,0,'block'],['egypt-ankh',1.03,0,'block'],['egypt-tablet',1.13,0],['egypt-crook-flail',1.13,0],['egypt-lotus-pillar',1.56,0,'cover'],['egypt-throne',1.2,0,'block'],['egypt-sun-disc',1.13,0],['papyrus',1.37,0],['egypt-brazier',0.81,0],['chest-wood',1.2,0,'chest'],['chest-metal',1.2,0,'chest'],['chest-gold',1.2,0,'chest'],['chest-white',1.2,0,'chest'],['vase-shards',.5,1]];
 function itemAt(x,y){const D=BATTLE&&BATTLE.d,c=D&&D[y]&&D[y][x];return c?ITEM_CODES.indexOf(c)+1:0}
 /* decorations marked 'block' (the sphinxes, ankh, throne, cart) stand in the way like the Great Tree: no unit moves onto them or starts there.
    D = a map's item rows, M = its terrain rows (a feature tile's item is its art, not a decoration) */
