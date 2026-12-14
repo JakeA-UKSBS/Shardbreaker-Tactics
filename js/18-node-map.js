@@ -361,6 +361,17 @@ function mapScreen(preview) {
         closeUnit();
         return;
       }
+      const nt = e.target.closest("[data-nutab]");
+      if (nt) {
+        /* Stats / Growths tabs in the unit panel */
+        const box = nt.closest(".nm-unit");
+        box.querySelectorAll("[data-nutab]").forEach((b) => {
+          b.classList.toggle("on", b === nt);
+          b.setAttribute("aria-selected", b === nt);
+        });
+        box.querySelectorAll("[data-nupane]").forEach((p) => (p.hidden = p.dataset.nupane !== nt.dataset.nutab));
+        return;
+      }
       if (!e.target.closest(".nm-unit,[data-u]")) closeUnit();
       if (preview && e.target.closest("[data-equip],[data-drop],[data-salve]"))
         return; /* no changing kit while only looking */
@@ -617,14 +628,20 @@ const squadHp = (u) => {
 };
 const unitBox = (u) =>
   `<button type="button" class="nu-x" data-ux="1" aria-label="Close">✕</button>${unitDetail(u)}`;
-/* a unit's full details for the map screen: stats, skills and items */
+/* a unit's growth % for a stat (any ally without its own gets its rates rolled now, the same ones it will level with) */
+const growthOf = (u, k) => ensureGro(u)[k];
+/* a unit's full details for the map screen: stats (or growths), skills and items */
 function unitDetail(u) {
   const C = CLS[u.cls],
     sk = [u.skill, ...(u.skills || []).map((x) => x.id)].filter(Boolean);
   return `<div class="nu-head"><img src="${portrait(u)}" alt=""><div><b>${u.name}</b><span>${C.n} · Lv ${u.lv} · ${u.exp} EXP</span><span>HP ${u.hp}/${u.maxhp} · Move ${u.mov}</span>${horseOf(u) ? `<span>Horse: ${horseOf(u)}</span>` : ""}</div></div>
-  <div class="nu-stats">${shown(u)
+  <div class="opt-tabs nu-tabs" role="tablist">${[["st", "Stats"], ["gr", "Growths"]].map(([k, l]) => `<button type="button" role="tab" data-nutab="${k}" class="${k === "st" ? "on" : ""}" aria-selected="${k === "st"}">${l}</button>`).join("")}</div>
+  <div class="nu-stats" data-nupane="st">${shown(u)
     .filter((k) => k !== "hp")
     .map((k) => `<div><span>${SL[k]}</span><b>${u[k]}</b></div>`)
+    .join("")}</div>
+  <div class="nu-stats" data-nupane="gr" hidden>${shown(u)
+    .map((k) => `<div><span>${SL[k]}</span><b>${growthOf(u, k)}%</b></div>`)
     .join("")}</div>
   <div class="ns-h">Skills</div>${sk.map((id, i) => `<div class="ns-row"><span><b>${SKILLS[id].n}${i === 0 ? " (personal)" : ""}</b>${SKILLS[id].d}</span></div>`).join("")}
   <div class="ns-h">Items</div>${u.items.map((it, ii, _a, ei = eqIdx(u)) => `<div class="ns-row${ii === ei ? " eqd" : ""}"><img src="${icon(it.k)}" alt=""><span>${itemText(it.k).replace("</b> · ", "</b>")}${IT[it.k].t === "item" ? ` <span class="uses">${it.u}/${IT[it.k].uses}</span>` : ""}</span>${IT[it.k].t === "item" && u.hp < u.maxhp ? `<button type="button" class="mini go" data-salve="${ii}" data-uu="${run.roster.indexOf(u)}">Use</button>` : ""}${ii === ei ? '<span class="ns-eq">Equipped</span>' : `${isWpn(it.k) && canUse(u, it.k) ? `<button type="button" class="mini go" data-equip="${ii}" data-uu="${run.roster.indexOf(u)}">Equip</button>` : ""}<button type="button" class="mini ns-drop" data-drop="${ii}" data-uu="${run.roster.indexOf(u)}" aria-label="Drop ${IT[it.k].n}">Drop</button>`}</div>`).join("") || '<p class="ns-none">No items.</p>'}
