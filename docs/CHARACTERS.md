@@ -179,6 +179,7 @@ A city guardswoman who deserted rather than march on the neighbouring kingdom. S
 - **Ascends into:** Valkyrie.
 - **Look:** olive outfit, sword and decorated shield; a pegasus as Valkyrie.
 - **Passive: Heroic.** +2 damage while next to an ally.
+- **Heroic Leap** (single, up to 3 away · CD 3): leaps up to 2 tiles over any height to land beside the target, 1.5× Str, effective against colossal foes (2×2 and 3×3 bosses).
 - **Shield Bash** (single, adjacent · CD 2): 1.0× Str, push 1.
 - **Challenge** (burst r2 · CD 3): enemies in range must target her next turn.
 - **Hold the Line** (self · CD 4): Guard, and she can't be pushed until her next turn.
