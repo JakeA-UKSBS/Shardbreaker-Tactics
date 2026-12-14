@@ -27,6 +27,7 @@ A snapshot of what's outstanding, as of 24 November 2026. Tick things off or del
 
 ## Waiting on sound (Jake)
 
+- [ ] Rest site (campfire): its own music track. It currently keeps playing the region's music. Add it to MUSIC (js/16-maps-battles.js) and call music() for it in restNode (js/18-node-map.js).
 - [ ] Player phase and enemy phase stings: short tracks (about 1 to 2 s, so they finish while the banner is up) to replace the generated ones. They go in as `phase` and `ephase` in SFX_FILE (js/05-sound.js); the banner in js/09-fx.js already plays them.
 
 ## Decisions to make
