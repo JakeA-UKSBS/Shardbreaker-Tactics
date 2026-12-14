@@ -73,7 +73,7 @@ Object.assign(BIOMES,{
     maps:['dunes','oasis','canyon','desert2'],bossMap:'sunTemple',pool:[['SandWorm',4],['Scorpion',4],['Armadillo',3]],elitePool:[['Armadillo',3],['Scorpion',3],['SandWorm',2]],
     boss:{name:'The Pyrite Colossus',cls:'PyriteColossus',mov:3,s:[42,13,0,5,3,2,12,7],items:['slam'],skill:'steadfast'}},
   snow:{n:'Frostveil Reaches',bg:'#2a3a4e',town:['o','a'],townN:'Hill Village',townMaps:['snowDef2'],d:'Snowfields studded with blue agate. Frost wolves hunt the drifts, and ice worms tunnel beneath them.',
-    tip:['snow','Deep snow','A unit that starts its turn in deep snow has 1 less Move (snow creatures ignore it). Frozen lakes give −10 Avoid; blue agate gives +10 Avoid and +2 Def.'],
+    tip:['snow','Frozen lakes','Frozen lakes give −10 Avoid; blue agate gives +10 Avoid and +2 Def.'],
     maps:['tundra','frozenLake','agateField','frostBridge','frostCrossing','snow2'],bossMap:'agateSpire',pool:[['FrostWolf',4],['FrostWorm',2,4],['IceGolem',2,5]],elitePool:[['FrostWorm',3],['IceGolem',2],['FrostWolf',2]],
     boss:{name:'The Yeti',cls:'Yeti',mov:4,s:[42,13,0,6,5,2,9,8],items:['slam'],skill:'wrath'}},
   cavern:{n:'Gemstone Caverns',bg:'#2a2436',town:['c','e'],townN:'Miners’ Camp',townMaps:['cavernDef2'],d:'Caves glittering with emerald, ruby and sapphire, and golems made of the gems themselves.',
