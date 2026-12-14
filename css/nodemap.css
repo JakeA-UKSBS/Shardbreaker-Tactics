@@ -806,3 +806,17 @@
 .nm-party > .ns-h {
   margin: 4px 0 6px;
 }
+/* Stats / Growths tabs in the unit panel */
+.nu-tabs {
+  margin: 8px 0 0;
+}
+.nu-tabs button {
+  padding: 3px 10px;
+  font-size: 12px;
+}
+.nu-tabs + .nu-stats {
+  margin-top: 6px;
+}
+.nu-stats[hidden] {
+  display: none;
+}
