@@ -180,7 +180,7 @@ function goalWon(){const c=BATTLE,g=c.goal||'boss';
   if(g==='defend')return state.turn>c.turns;
   return!state.units.some(u=>u.boss)}
 function goalText(){const c=BATTLE,g=c.goal||'boss',b=state.units.find(u=>u.boss);
-  if(g==='rout')return`Rout the enemy <span class="on">${foesLeft()} left</span>`;
+  if(g==='rout')return`Rout the enemy <span class="on">${foesLeft()} left</span>${c.avalanche?` · <span class="on">${avRow()<0?`Avalanche on turn ${AV_START}`:'Avalanche coming down'}</span>`:''}`;
   if(g==='defend')return`Hold out for ${c.turns} turns <span class="on">turn ${Math.min(state.turn,c.turns)} of ${c.turns}</span>`;
   return`Defeat ${b?b.name:'the boss'}`}
 function goalShort(){const c=BATTLE,g=c.goal||'boss',b=state.units.find(u=>u.boss);
@@ -269,7 +269,7 @@ async function enemyPhase(){
   busy=false;if(over)return;
   spawnWaves(state.turn+1);
   state.turn++;state.units.forEach(u=>{u.acted=false;u.canto=0});phase='player';phaseHeal('p');abPlayerStart();
-  magmaTurn();checkEnd();if(over)return;
+  magmaTurn();avalancheTurn();checkEnd();if(over)return;
   for(const u of state.units)if(u.team==='p'&&u.stone)u.acted=true;
   render();banner('Player Phase','p');
   /* back to your squad: the camera centres on the middle of your units */
