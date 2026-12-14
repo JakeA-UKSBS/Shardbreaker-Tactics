@@ -148,10 +148,14 @@ function expFor(p,o,dealt,killed){if(!dealt&&!killed)return 1;if(killed&&o.boss&
 /* GROWTH: each character uses its CAST_GROWTH (14b-cast.js); any other ally rolls a growth % per stat when it first levels (kept on the unit as u.gro);
    each level-up, every shown stat goes up by 1 with that chance. A level-up always raises at least one stat. */
 const GROWTH=[60,80];
-function rollGains(u){
+/* a unit's growths: a character's own (14b-cast.js), else rolled once and kept */
+function ensureGro(u){
   const cg=u.cast&&CAST_GROWTH[u.cast];
-  if(cg){u.gro={};ST.forEach((s,i)=>u.gro[s]=cg[i])}/* a character's own growths (14b-cast.js) */
+  if(cg){u.gro={};ST.forEach((s,i)=>u.gro[s]=cg[i])}
   else if(!u.gro){u.gro={};ST.forEach(s=>u.gro[s]=GROWTH[0]+Math.floor(rand()*(GROWTH[1]-GROWTH[0]+1)))}
+  return u.gro}
+function rollGains(u){
+  ensureGro(u);
   const gains={},ss=shown(u);ss.forEach(s=>{if(rand()*100<u.gro[s])gains[s]=1});
   if(!Object.keys(gains).length)gains[ss.reduce((a,b)=>u.gro[b]>u.gro[a]?b:a)]=1;
   return gains}

@@ -628,11 +628,8 @@ const squadHp = (u) => {
 };
 const unitBox = (u) =>
   `<button type="button" class="nu-x" data-ux="1" aria-label="Close">✕</button>${unitDetail(u)}`;
-/* a unit's growth % for a stat: a character's own (CAST_GROWTH), or what other allies rolled at their first level-up (null until then) */
-const growthOf = (u, k) => {
-  const cg = u.cast && CAST_GROWTH[u.cast];
-  return cg ? cg[ST.indexOf(k)] : u.gro ? u.gro[k] : null;
-};
+/* a unit's growth % for a stat (any ally without its own gets its rates rolled now, the same ones it will level with) */
+const growthOf = (u, k) => ensureGro(u)[k];
 /* a unit's full details for the map screen: stats (or growths), skills and items */
 function unitDetail(u) {
   const C = CLS[u.cls],
@@ -644,7 +641,7 @@ function unitDetail(u) {
     .map((k) => `<div><span>${SL[k]}</span><b>${u[k]}</b></div>`)
     .join("")}</div>
   <div class="nu-stats" data-nupane="gr" hidden>${shown(u)
-    .map((k) => `<div><span>${SL[k]}</span><b>${growthOf(u, k) ?? "?"}${growthOf(u, k) == null ? "" : "%"}</b></div>`)
+    .map((k) => `<div><span>${SL[k]}</span><b>${growthOf(u, k)}%</b></div>`)
     .join("")}</div>
   <div class="ns-h">Skills</div>${sk.map((id, i) => `<div class="ns-row"><span><b>${SKILLS[id].n}${i === 0 ? " (personal)" : ""}</b>${SKILLS[id].d}</span></div>`).join("")}
   <div class="ns-h">Items</div>${u.items.map((it, ii, _a, ei = eqIdx(u)) => `<div class="ns-row${ii === ei ? " eqd" : ""}"><img src="${icon(it.k)}" alt=""><span>${itemText(it.k).replace("</b> · ", "</b>")}${IT[it.k].t === "item" ? ` <span class="uses">${it.u}/${IT[it.k].uses}</span>` : ""}</span>${IT[it.k].t === "item" && u.hp < u.maxhp ? `<button type="button" class="mini go" data-salve="${ii}" data-uu="${run.roster.indexOf(u)}">Use</button>` : ""}${ii === ei ? '<span class="ns-eq">Equipped</span>' : `${isWpn(it.k) && canUse(u, it.k) ? `<button type="button" class="mini go" data-equip="${ii}" data-uu="${run.roster.indexOf(u)}">Equip</button>` : ""}<button type="button" class="mini ns-drop" data-drop="${ii}" data-uu="${run.roster.indexOf(u)}" aria-label="Drop ${IT[it.k].n}">Drop</button>`}</div>`).join("") || '<p class="ns-none">No items.</p>'}
