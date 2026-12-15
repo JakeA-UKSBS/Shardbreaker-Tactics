@@ -23,8 +23,8 @@ const ONLY_KIND={zwei:['greatsword']};
 const GREAT_CLS=['Mercenary','Warrior'];
 const kindOk=(u,k)=>{const w=IT[k];if(!u.cast||w.t!=='blade'||w.kind!=='greatsword')return true;return GREAT_CLS.includes(CLS[u.cls].n)};
 /* signature elements: only Drecken wields lightning sigils, only Yvaine ice ones */
-const EL_OWNER={lightning:'drecken',ice:'yvaine'};
-const canUse=(u,k)=>CLS[u.cls].w.includes(IT[k].t)&&kindOk(u,k)&&(!IT[k].owner||u.cast===IT[k].owner)&&/* owner: one character's own weapon */(!EL_OWNER[IT[k].el]||u.cast===EL_OWNER[IT[k].el])&&(!u.cast||!ONLY_KIND[u.cast]||!WTYPES.includes(IT[k].t)||ONLY_KIND[u.cast].includes(IT[k].kind));
+const EL_OWNER={lightning:'drecken',ice:'yvaine',fire:'klaus',dark:'morrigan',light:'maelis'};/* each element's sigils belong to one caster */
+const canUse=(u,k)=>CLS[u.cls].w.includes(IT[k].t)&&kindOk(u,k)&&(!IT[k].owner||u.cast===IT[k].owner)&&/* owner: one character's own weapon */(!EL_OWNER[IT[k].el]||u.team!=='p'||u.cast===EL_OWNER[IT[k].el])/* enemies keep their own sigils */&&(!u.cast||!ONLY_KIND[u.cast]||!WTYPES.includes(IT[k].t)||ONLY_KIND[u.cast].includes(IT[k].kind));
 /* ---- height (Ogre/FFTA style) ----
    Each tile has a height level (hOf). A unit can only step up or down JUMP levels at a time (fliers ignore it).
    Attacking from above: +10 Hit and +1 damage per level (max 3); from below: -10 Hit (however far below).
