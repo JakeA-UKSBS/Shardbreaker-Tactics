@@ -1,7 +1,7 @@
 /* Character abilities: each named character has a signature kit, a passive and 3 abilities (docs/CHARACTERS.md).
    Spells cost MP (full at the start of each fight, +2 at the start of each of your turns); physical skills have a
    cooldown in turns. Ability damage is a multiple of the unit's normal attack power (Str or Mag + weapon Mt, with
-   height, effectiveness and relics), and the target's Def or Res is taken off afterwards. Abilities aren't countered, and hit 10 less often than a normal attack (ABIL_HIT).
+   height, effectiveness and relics), and the target's Def or Res is taken off afterwards. Single-target abilities can be countered (ABIL_COUNTER, on as a test); abilities' hit is adjusted by ABIL_HIT.
    So far the 9 starting-roster characters have kits; the rest still have a random personal skill. */
 
 /* ---- statuses ----
@@ -267,6 +267,7 @@ function monMoves(u){const l=u.team==='e'?MKITS[u.cls]:null;if(!l)return pasLine
 const mpMax=u=>(kitOf(u)||{mp:0}).mp;
 const MP_REGEN=2;
 /* abilities are a little less accurate than a basic attack */
+const ABIL_COUNTER=true;/* test: single-target abilities can be countered (see useAbility0) */
 const ABIL_HIT=0;
 /* MP cost after Attunement */
 function abCost(u,id){const a=ABIL[id];if(!a.mp)return 0;return Math.max(0,a.mp-(has(u,'attunement')&&u.lastEl&&a.el&&u.lastEl!==a.el?2:0)-(u.team==='p'&&R('riddle')?1:0))}
@@ -427,6 +428,15 @@ async function useAbility0(u,id,tx,ty){
     if(a.stone&&landed&&t.hp>0&&!stImmune(t,'stone')&&rand()<a.stone){t.stone=1;pop(t,'Stone!','crit');sfx('earth');toast(`${t.name} is turned to stone and loses ${t.team==='p'?'their':'its'} next turn`);await sleep(D(200))}
     if(!a.dmg)exp+=10;
   }
+  /* counters (on, as a test): a single-target damaging ability can be answered with one strike, if the target is still standing,
+     isn't stone or a wall, and has a weapon that reaches the user (a sword can't answer from 2 away, a bow can). */
+  if(ABIL_COUNTER&&a.dmg&&(a.shape||'one')==='one'&&foes.length===1&&u.hp>0){const t=foes[0],dl=t.hp>0&&!t.stone&&!t.wall&&t.team!==u.team?wpnsAt(t,man(t,u),u):[];
+    if(dl.length){const di=dl[0],dw=IT[t.items[di].k],ui=eqIdx(u),C=calc(t,dw,u,ui>=0?IT[u.items[ui].k]:null,{init:u,phase});
+      await sleep(D(200));await swingAt(t,u,dw,false,man(t,u)>1);
+      if((rn()+rn())/2<C.hit){const cr=rn()<C.crit,d=Math.min(cr?C.dmg*3:C.dmg,u.hp);if(cr)pop(u,'Critical!','crit');u.hp-=d;sfx('hit');pop(u,'-'+d,'dmg');flash(u);
+        if(u.hp<=0&&u.team==='p'&&R('phoenix')&&!run.phx){u.hp=Math.min(10,u.maxhp);run.phx=1;pop(u,'Phoenix!','heal');sfx('heal');toast(`The Phoenix Feather saves ${u.name}`)}}
+      else{sfx('miss');pop(u,'Miss','miss');mapPose(u,'dodge',t)}
+      if(t.items[di].u<99)t.items[di].u--;await sleep(D(220));mapPose(t,'idle');mapPose(u,'idle');render()}}
   /* Vortex: the surviving enemies in the area are pulled towards the centre, nearest first */
   if(a.pull){for(const t of foes.filter(t=>t.hp>0).sort((p,q)=>man(p,{x:tx,y:ty})-man(q,{x:tx,y:ty})))if(t.x!==tx||t.y!==ty)pushUnit({x:2*t.x-tx,y:2*t.y-ty},t,a.pull);render();await sleep(D(250))}
   /* ice abilities freeze any water they cover for 3 turns: walkable Frozen Lake */
