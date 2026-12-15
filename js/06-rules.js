@@ -37,7 +37,10 @@ const rngShow=(u,w)=>[w.r[0],w.r[1]+(typeof eagle==='function'?eagle(u,w):0)];
 function rngBonus(w,a,b){return a&&b&&w.t==='bow'?clamp(Math.floor((hOf(a.x,a.y)-hOf(b.x,b.y))/2),0,2):0}
 /* o (the target) is optional: without it, height can't add bow range */
 /* an enemy only carries its drop (it.d): it never fights with it */
-function wpnsAt(u,dist,o){const out=[];u.items.forEach((it,i)=>{const w=IT[it.k];if(!(it.d&&u.team==='e')&&isWpn(it.k)&&canUse(u,it.k)&&it.u>0&&dist>=w.r[0]&&dist<=w.r[1]+rngBonus(w,u,o)+eagle(u,w))out.push(i)});return out}
+/* nobody can attack a target more than 2 levels above them (fliers can); attacking downhill has no limit */
+const UP_MAX=2;
+const tooHigh=(u,o)=>!!o&&!CLS[u.cls].fly&&hOfU(o.x,o.y,o.sz)-hOfU(u.x,u.y,u.sz)>UP_MAX;
+function wpnsAt(u,dist,o){const out=[];if(tooHigh(u,o))return out;u.items.forEach((it,i)=>{const w=IT[it.k];if(!(it.d&&u.team==='e')&&isWpn(it.k)&&canUse(u,it.k)&&it.u>0&&dist>=w.r[0]&&dist<=w.r[1]+rngBonus(w,u,o)+eagle(u,w))out.push(i)});return out}
 function staffIdx(u){return u.items.findIndex(it=>IT[it.k].t==='spirit'&&canUse(u,it.k)&&it.u>0)}
 function eqIdx(u){return u.items.findIndex(it=>isWpn(it.k)&&canUse(u,it.k))}
 function maxRange(u){let m=0;u.items.forEach(it=>{if((isWpn(it.k)||IT[it.k].t==='spirit')&&canUse(u,it.k))m=Math.max(m,IT[it.k].r[1]+(IT[it.k].t==='bow'?2:0)+eagle(u,IT[it.k]))});return m}
