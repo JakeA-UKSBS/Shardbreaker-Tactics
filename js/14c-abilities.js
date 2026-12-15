@@ -464,7 +464,8 @@ async function useAbility0(u,id,tx,ty){
     if(o.team==='e'&&!o.summon)dropGold()}
   /* any ability earns at least the base EXP (walls and leaps used to give none) */
   if((a.el==='fire'||a.fwall)&&state.acid)acidBoom(shapeTiles(u,id,tx,ty));/* fire sets off an acid pool */
-  if(u.team==='p'&&u.hp>0){const g=gainExp(u,Math.min(100,Math.round(Math.max(10,exp)*EXP_RATE*(R('tome')?1.5:1)*(has(u,'quickStudy')?2:1))));await showExp(u,g);if(g&&g.gains)await levelUp(u,g)}
+  const wasted=(a.side==='foe'||a.dmg)&&!foes.length;/* an attack that caught no enemy earns no EXP */
+  if(u.team==='p'&&u.hp>0&&!wasted){const g=gainExp(u,Math.min(100,Math.round(Math.max(10,exp)*EXP_RATE*(R('tome')?1.5:1)*(has(u,'quickStudy')?2:1))));await showExp(u,g);if(g&&g.gains)await levelUp(u,g)}
   for(const o of foes)haloSave(o);
   for(const o of foes)if(o.team==='p'&&o.hp<=0&&R('phoenix')&&!run.phx){o.hp=Math.min(10,o.maxhp);run.phx=1;pop(o,'Phoenix!','heal');sfx('heal');toast(`The Phoenix Feather saves ${o.name}`)}
   state.units=state.units.filter(o=>o.hp>0);busy=false;render();checkEnd();
