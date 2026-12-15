@@ -45,13 +45,17 @@ function decorBlocksIn(M,D,x,y){return decorFlagIn(M,D,x,y)==='block'}
 /* decorations marked 'cover' (the lotus pillar) give the tile the usual terrain Avoid (+10), like a tree would */
 const decorCover=(x,y)=>!!(typeof BATTLE!=='undefined'&&BATTLE&&decorFlagIn(MAP,BATTLE.d,x,y)==='cover');
 const decorBlocks=(x,y)=>!!(BATTLE&&decorBlocksIn(MAP,BATTLE.d,x,y));
-function placeDecor(x,y){const it=DECOR_ITEMS[itemAt(x,y)-1];if(it)placeArt(x,y,it[3]==='chest'&&chestOpened(x,y)?it[0]+'-open':it[0],it[1],it[2])}
+function placeDecor(x,y){const it=DECOR_ITEMS[itemAt(x,y)-1];if(it&&ter(x,y).k!=='lava')/* under the magma, out of sight */placeArt(x,y,it[3]==='chest'&&chestOpened(x,y)?it[0]+'-open':it[0],it[1],it[2])}
 /* chests (Admurin's snowy chests, placed with the map editor's Items tool): a side objective. A unit of yours that ends its move on one
    opens it: 15 gold and an item, added to the spoils */
 const CHEST_LOOT=['salve','salve','salve','claymore','steelHatchet','steelSpear','yewGreatbow','javelin','throwingAxe','throwingKnives','leatherArmour','wardingCloak','travellersBoots'];
 const chestOpened=(x,y)=>!!(state&&state.chests&&state.chests.includes(key(x,y)));
 function openChest(u){const it=DECOR_ITEMS[itemAt(u.x,u.y)-1];if(u.team!=='p'||!it||it[3]!=='chest'||chestOpened(u.x,u.y))return;
-  (state.chests=state.chests||[]).push(key(u.x,u.y));const k=pick(CHEST_LOOT);(state.loot=state.loot||[]).push(k);state.gold=(state.gold||0)+15;
+  (state.chests=state.chests||[]).push(key(u.x,u.y));
+  const im0=[...boardEl.querySelectorAll('img.prop[data-p="decor"]')].find(e=>e.dataset.k===key(u.x,u.y));if(im0)im0.src='art/props/'+it[0]+'-open.png';
+  /* the Volcano Edge's chest holds a relic */
+  if(BATTLE.chest&&key(...BATTLE.chest)===key(u.x,u.y)){const ok=k=>k!=='anvil'/* no mid-battle forge pick */,r=pick(relicPool(['u']).filter(ok))||pick(relicPool(['c']).filter(ok));if(r){run.relics.push(r);sfx('item');notify('Chest opened',`${RELICS[r].n}: ${RELICS[r].d}`,relicArt(r))}return}
+  const k=pick(CHEST_LOOT);(state.loot=state.loot||[]).push(k);state.gold=(state.gold||0)+15;
   const im=[...boardEl.querySelectorAll('img.prop[data-p="decor"]')].find(e=>e.dataset.k===key(u.x,u.y));if(im)im.src='art/props/'+it[0]+'-open.png';
   sfx('item');notify('Chest opened',`${IT[k].n} and 15 gold, added to the spoils.`,icon(k))}
 /* a flat piece (lily pad, bone) lies on the tile's centre; an upright one stands with its base just below it */
