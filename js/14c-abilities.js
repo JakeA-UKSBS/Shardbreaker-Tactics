@@ -287,9 +287,14 @@ function dmgMods(x,y,ctx,dmg,br){
 }
 /* Pow/Def/Hit/Avoid/Crit changes from statuses and passives, added inside calc() */
 function stCalc(x,xw,y){
-  const phys=!xw.mag,fx=x.hp>=x.maxhp,fy=y.hp>=y.maxhp;
-  return{pow:(hasSt(x,'rally')&&phys?2:0)-(hasSt(x,'screech')?2:0)-(hasSt(x,'cowed')?1:0)+(hasSt(x,'boon')?2:0)+pinc(x,y),df:(phys&&hasSt(y,'rally')?2:0)+(phys&&hasSt(y,'boon')?2:0)-(phys&&hasSt(y,'sunder')?3:0)+(hasSt(y,'shell')?2:0)+(hasSt(y,'gemGuard')?1:0)-(hasSt(y,'cowed')?1:0)+(phys&&has(y,'plate')?2:0)+(phys&&hasSt(y,'iceShield')?3:0),
-    acc:(hasSt(x,'blind')?-20:0)+(hasSt(x,'anthem')?10:0)+(state.units.some(o=>o!==x&&o.hp>0&&o.team===x.team&&has(o,'audience')&&man(o,x)<=2)?10:0),avo:(hasSt(y,'smoke')?30:0)+(has(y,'beginnersLuck')&&fy?10:0),crit:(has(x,'beginnersLuck')&&fx?10:0)};
+  const phys=!xw.mag,fx=x.hp>=x.maxhp,fy=y.hp>=y.maxhp,o={pow:0,df:0,acc:0,avo:0,crit:0,src:{pow:[],df:[],acc:[],avo:[],crit:[]}};
+  /* each term with its name, for the green +N tooltip */
+  const put=(k,l,v)=>{if(v){o[k]+=v;o.src[k].push([l,v])}},S=k=>(STATUS[k]||{}).n||k,K=k=>(SKILLS[k]||{}).n||k;
+  put('pow',S('rally'),hasSt(x,'rally')&&phys?2:0);put('pow',S('screech'),hasSt(x,'screech')?-2:0);put('pow',S('cowed'),hasSt(x,'cowed')?-1:0);put('pow',S('boon'),hasSt(x,'boon')?2:0);put('pow',(PASSIVE.pincer||{}).n||'Pincer',pinc(x,y));
+  put('df',S('rally'),phys&&hasSt(y,'rally')?2:0);put('df',S('boon'),phys&&hasSt(y,'boon')?2:0);put('df',S('sunder'),phys&&hasSt(y,'sunder')?-3:0);put('df',S('shell'),hasSt(y,'shell')?2:0);put('df',S('gemGuard'),hasSt(y,'gemGuard')?1:0);put('df',S('cowed'),hasSt(y,'cowed')?-1:0);put('df',K('plate'),phys&&has(y,'plate')?2:0);put('df',S('iceShield'),phys&&hasSt(y,'iceShield')?3:0);
+  put('acc',S('blind'),hasSt(x,'blind')?-20:0);put('acc',S('anthem'),hasSt(x,'anthem')?10:0);put('acc',K('audience'),state.units.some(o=>o!==x&&o.hp>0&&o.team===x.team&&has(o,'audience')&&man(o,x)<=2)?10:0);
+  put('avo',S('smoke'),hasSt(y,'smoke')?30:0);put('avo',K('beginnersLuck'),has(y,'beginnersLuck')&&fy?10:0);put('crit',K('beginnersLuck'),has(x,'beginnersLuck')&&fx?10:0);
+  return o;
 }
 const eagle=()=>0;/* Eagle Eye (Kili's old +1 bow range) is gone: every bow is 2-3 now */
 /* zone of control: starting next to a hostile unit costs 1 Move (Slippery ignores it). Doesn't stack with Slow: the bigger penalty applies */

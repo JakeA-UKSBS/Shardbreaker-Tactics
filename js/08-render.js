@@ -147,11 +147,13 @@ function monTypes(u){if(u.team!=='e')return'';const tg=tagsOf(u),wk=[...new Set(
   if(!tg.length&&!wk.length&&!rs.length)return'';
   return`<div class="eq mtypes">${tg.map(t=>`<span class="mty"><img src="${tagArt(t)}" alt="">${TAGS[t].n}</span>`).join('')}${wk.length?`<span class="mwk">Weak: ${wk.join(', ')}</span>`:''}${rs.length?`<span class="mrs">Resists: ${rs.join(', ')} (½)</span>`:''}</div>`}
 /* bonuses from relics and food, for the green +N on a unit's sheet (target-free ones only) */
-function sheetBonus(u){const o={str:0,mag:0,def:0,res:0,atk:0,hit:0,crit:0,avo:0,mov:0};if(u.cls==='CrystalHeart'){o.def=o.res=3*crystalsUp();return o}/* the Blight Crystals still standing */if(u.team!=='p'||!run)return o;
+function sheetBonus(u){const o={str:0,mag:0,def:0,res:0,atk:0,hit:0,crit:0,avo:0,mov:0};if(u.cls==='CrystalHeart'){o.def=o.res=3*crystalsUp();o.tip={def:[['Blight Crystals',o.def]],res:[['Blight Crystals',o.res]]};return o}/* the Blight Crystals still standing */if(u.team!=='p'||!run)return o;
   const ei=eqIdx(u),w=ei>=0?IT[u.items[ei].k]:{mt:0,hit:0},d={team:'e',cls:'Wolf',x:-99,y:-99,hp:1,maxhp:1};
   const a=relicCalc(u,w,d,{init:u}),dp=relicCalc(d,{mt:0},u,{init:d}),dm=relicCalc(d,{mt:0,mag:true},u,{init:d});
-  Object.assign(o,{atk:a.pow,hit:a.acc,crit:a.crit,def:dp.df,res:dm.df,avo:dp.avo,mov:relicMov(u)});if(M('vigourApple'))o.str=o.mag=1;return o}
-const upChip=n=>n>0?`<small class="dmg-up" data-tip="From relics and food" tabindex="0">+${n}</small>`:'';
+  Object.assign(o,{atk:a.pow,hit:a.acc,crit:a.crit,def:dp.df,res:dm.df,avo:dp.avo,mov:relicMov(u)});if(M('vigourApple'))o.str=o.mag=1;
+  /* where each bonus comes from, for the +N tooltip */
+  const ap=(MEALS.vigourApple||{}).n||'Vigour Apple';o.tip={atk:a.src.pow,hit:a.src.acc,crit:a.src.crit,def:dp.src.df,res:dm.src.df,avo:dp.src.avo,str:o.str?[[ap,1]]:[],mag:o.mag?[[ap,1]]:[]};return o}
+const upChip=(n,src)=>n>0?`<small class="dmg-up" data-tip="${src&&src.length?src.map(([l,v])=>`${l} ${v>0?'+':''}${v}`).join(' · '):'From relics and food'}" tabindex="0">+${n}</small>`:'';
 function card(u){
   const ei=eqIdx(u),si=staffIdx(u),wi=ei>=0?ei:si,w=wi>=0?IT[u.items[wi].k]:null,sk=u.skill&&SKILLS[u.skill],t=ter(u.x,u.y);
   let h=`<div class="uc ${u.team}"><img class="por" ${picAttrs(portrait(u),56)} alt=""><div class="uci">
@@ -210,18 +212,18 @@ function itemInfo(u,k){
 function drawSheet(){
   const u=byId(sheetU),el=sheetEl();if(!u){closeSheet();return}
   const L=sheetList(u),idx=L.indexOf(u)+1,ei=eqIdx(u),w=ei>=0?IT[u.items[ei].k]:null,sk=u.skill&&SKILLS[u.skill],t=ter(u.x,u.y);
-  const SB=sheetBonus(u),bar=(l,v,b=0)=>`<div class="srow"><span class="sl">${l}</span><span class="sbar"><i style="width:${Math.min(100,(v+b)/30*100)}%"></i></span><b>${v+b}${upChip(b)}</b></div>`;
+  const SB=sheetBonus(u),bar=(l,v,b=0,k)=>`<div class="srow"><span class="sl">${l}</span><span class="sbar"><i style="width:${Math.min(100,(v+b)/30*100)}%"></i></span><b>${v+b}${upChip(b,k&&SB.tip&&SB.tip[k])}</b></div>`;
   const wt=CLS[u.cls].w.map(tp=>{const own=u.items.find(i=>IT[i.k].t===tp),k=own?own.k:Object.keys(IT).find(k=>IT[k].t===tp);/* the icon of a weapon they carry of that type (Maelis: her Dawn Sigil), else the type's first weapon */return`<span class="wt">${k?`<img src="${icon(k)}" alt="">`:''}${TN[tp]}</span>`}).join('');
   let pg;
   if(sheetPg===0){
     /* immunities: can't be pushed (bosses, big monsters, Iron Body, Steady), Stone, Root */
     const imm=[...(canPush(u)?[]:['Knockback']),...(stImmune(u,'stone')?['Stone']:[]),...(stImmune(u,'root')?['Root']:[])];
-    pg=`<div class="sgrid">${shown(u).filter(s=>s!=='hp').map(s=>bar(SL[s],s==='lck'?LK(u):u[s],SB[s]||0)).join('')}</div>
+    pg=`<div class="sgrid">${shown(u).filter(s=>s!=='hp').map(s=>bar(SL[s],s==='lck'?LK(u):u[s],SB[s]||0,s)).join('')}</div>
     <div class="sinfo"><div><span class="sl">Move</span><b>${u.mov+SB.mov}${upChip(SB.mov)}</b></div><div><span class="sl">BST</span><b>${bst(u)}</b></div><div><span class="sl">Terrain</span><b>${terrText(t)}</b></div><div class="wide"><span class="sl">Weapons</span><span class="wts">${wt}</span></div>${imm.length?`<div class="wide"><span class="sl">Immune</span><b>${imm.join(', ')}</b></div>`:''}${CLS[u.cls].weak?`<div class="wide"><span class="sl">Weak to</span><b>${weakOf(u).map(e=>({fire:'Fire',ice:'Ice',lightning:'Lightning',light:'Light',dark:'Dark'})[e]||e).join(', ')} (×2 Mt)</b></div>`:''}${resOf(u).length?`<div class="wide"><span class="sl">Resists</span><b>${resOf(u).map(e=>({fire:'Fire',ice:'Ice',lightning:'Lightning',light:'Light',dark:'Dark',nature:'Nature'})[e]||e).join(', ')} (½ damage)</b></div>`:''}${stChips(u)?`<div class="wide"><span class="sl">Status</span>${stChips(u)}</div>`:''}</div>
     ${skillBlock(u)}${monSheet(u)}`;
   }else{
     const atk=w?(w.mag?u.mag:u.str)+w.mt:'–',hit=w?w.hit+u.skl*2+Math.floor(LK(u)/2):'–',crit=w?(w.crit||0)+(CLS[u.cls].crit||0)+Math.floor(u.skl/2):'–';
-    pg=`<div class="scmb">${[['Atk',atk,w?SB.atk:0],['Hit',hit,w?SB.hit:0],['Crit',crit,w?SB.crit:0],['Avo',AS(u,w)*2+LK(u),SB.avo],['AS',AS(u,w)],['Rng',w?rngTxt(rngShow(u,w)):'–']].map(([l,v,b=0])=>`<div><span class="sl">${l}</span><b>${typeof v==='number'?v+b:v}${upChip(b)}</b></div>`).join('')}</div>
+    pg=`<div class="scmb">${[['Atk',atk,w?SB.atk:0,'atk'],['Hit',hit,w?SB.hit:0,'hit'],['Crit',crit,w?SB.crit:0,'crit'],['Avo',AS(u,w)*2+LK(u),SB.avo,'avo'],['AS',AS(u,w)],['Rng',w?rngTxt(rngShow(u,w)):'–']].map(([l,v,b=0,k])=>`<div><span class="sl">${l}</span><b>${typeof v==='number'?v+b:v}${upChip(b,k&&SB.tip&&SB.tip[k])}</b></div>`).join('')}</div>
     <div class="sitems">${u.items.map((it,i)=>{const x=IT[it.k];return`<button type="button" class="srit${i===ei?' eqd':''}${sheetIt===i?' sel':''}${isWpn(it.k)&&!canUse(u,it.k)?' no':''}" data-s="i${i}"><span class="e">${i===ei?'E':''}</span><img src="${icon(it.k)}" alt="">${x.n}${it.d?' <em>drops</em>':''}<span class="u">${[x.r&&x.t!=='item'?`Rng ${rngTxt(x.r)}`:'',endless(it.k)?'':`${it.u}/${x.uses}`].filter(Boolean).join(' · ')}</span></button>`}).join('')||'<p class="sid">No items.</p>'}</div>
     ${sheetIt!=null&&u.items[sheetIt]?`<p class="sid">${itemInfo(u,u.items[sheetIt].k)}</p>`:(isHi(u.cls,u.sz)||u.team==='p'?'<p class="sid dim">Click an item to see its stats. E marks the equipped weapon.</p>':'<p class="sid dim">Click an attack to see its stats.</p>')}`;
   }
