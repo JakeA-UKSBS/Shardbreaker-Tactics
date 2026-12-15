@@ -191,7 +191,7 @@ const KITS={
   zwei:{mp:0,abil:['heavyBlow','whirlwind','battleFocus']},
   rook:{passive:'slippery',mp:0,abil:['backstab','smokeBomb','tumble']},
   rhyn:{passive:'heroic',mp:0,abil:['heroicLeap','shieldBash','challenge','holdTheLine','rescue']},
-  raptor:{passive:'twinFangs',mp:0,abil:['bellow','stormOfSteel','whirlwind','counterStance']},
+  raptor:{passive:'twinFangs',mp:0,abil:['bellow','whirlwind','counterStance']},
   lysander:{passive:'audience',mp:24,abil:['songOfValour','lullaby','soothingBallad','encore'],
     asc:{'Bard':{songOfValour:'anthem',lullaby:'grandLullaby',soothingBallad:'soothingHymn'}}}/* as a Bard: stronger songs, shorter waits */
 };
