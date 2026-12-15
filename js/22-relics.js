@@ -246,40 +246,43 @@ const CRYS_CLS = [
   isCrys = (u) => CRYS_CLS.includes(u.cls);
 /* combat hooks, called from calc(): only your units benefit */
 function relicCalc(x, xw, y, ctx) {
-  const o = { pow: 0, df: 0, acc: 0, avo: 0, crit: 0 };
+  const o = { pow: 0, df: 0, acc: 0, avo: 0, crit: 0, src: { pow: [], df: [], acc: [], avo: [], crit: [] } };
+  /* each bonus with its name, for the green +N tooltip */
+  const put = (k, l, v) => { o[k] += v; o.src[k].push([l, v]); };
+  const RN = (k) => (RELICS[k] || {}).n || k, MN = (k) => (MEALS[k] || {}).n || k;
   if (!run) return o;
   /* early ease: in Act 1, enemies deal 2 less damage on floors 1-3 and 1 less on 4-6 */
   if (x.team === "e" && !A(3) && (run.act || 1) === 1 && flScale(run.n) < 7)
-    o.pow -= 2 - Math.floor((flScale(run.n) - 1) / 3);
+    put("pow", "Early ease", -(2 - Math.floor((flScale(run.n) - 1) / 3)));
   /* Ithren's Ward: +1 Res, which only matters against magic, so it's added to the defence there */
-  if (y.team === "p" && xw.mag && R("ward")) o.df += 1;
-  if (y.team === "p" && xw.mag && R("dragonfruit")) o.df += 1;/* +1 Res, the same way */
+  if (y.team === "p" && xw.mag && R("ward")) put("df", RN("ward"), 1);
+  if (y.team === "p" && xw.mag && R("dragonfruit")) put("df", RN("dragonfruit"), 1);/* +1 Res, the same way */
   if (x.team === "p") {
-    if (M("boar")) o.pow += 2;
-    if (M("bread")) o.acc += 15;
-    if (M("vigourApple")) o.pow += 1;/* +1 Str and Mag */
+    if (M("boar")) put("pow", MN("boar"), 2);
+    if (M("bread")) put("acc", MN("bread"), 15);
+    if (M("vigourApple")) put("pow", MN("vigourApple"), 1);/* +1 Str and Mag */
   }
-  if (y.team === "p" && M("pie")) o.df += 2;
+  if (y.team === "p" && M("pie")) put("df", MN("pie"), 2);
   if (!run.relics) return o;
   if (x.team === "p") {
-    if (R("banner") && x.hp === x.maxhp) o.pow += 2;
-    if (R("horn") && state.turn === 1) o.pow += 3;
-    if (R("crown") && y.boss) o.pow += 4;
-    if (R("gemcrown")) o.pow += 3;
-    if (R("quiver") && xw.t === "bow") o.pow += 3;
+    if (R("banner") && x.hp === x.maxhp) put("pow", RN("banner"), 2);
+    if (R("horn") && state.turn === 1) put("pow", RN("horn"), 3);
+    if (R("crown") && y.boss) put("pow", RN("crown"), 4);
+    if (R("gemcrown")) put("pow", RN("gemcrown"), 3);
+    if (R("quiver") && xw.t === "bow") put("pow", RN("quiver"), 3);
     if (R("focusgem") && xw.t === "art") {
-      o.pow += 2;
-      o.acc += 10;
+      put("pow", RN("focusgem"), 2);
+      put("acc", RN("focusgem"), 10);
     }
-    if (R("whetstone")) o.acc += 10;
-    if (R("riposte") && ctx && ctx.init && ctx.init !== x) o.pow += 1;/* counterattacks */
-    if (R("coin")) o.crit += 10;
-    if (R("aventurine")) o.crit += 5;
-    if (R("notes") && isCrys(y)) o.pow += 2;
-    if (R("corrupted") && isCrys(y)) o.pow += 2;
+    if (R("whetstone")) put("acc", RN("whetstone"), 10);
+    if (R("riposte") && ctx && ctx.init && ctx.init !== x) put("pow", RN("riposte"), 1);/* counterattacks */
+    if (R("coin")) put("crit", RN("coin"), 10);
+    if (R("aventurine")) put("crit", RN("aventurine"), 5);
+    if (R("notes") && isCrys(y)) put("pow", RN("notes"), 2);
+    if (R("corrupted") && isCrys(y)) put("pow", RN("corrupted"), 2);
   } else {
-    if (R("mirror")) o.acc -= 10;
-    if (R("gemcrown")) o.acc += 10;
+    if (R("mirror")) put("acc", RN("mirror"), -(10));
+    if (R("gemcrown")) put("acc", RN("gemcrown"), 10);
   }
   if (y.team === "p") {
     if (
@@ -288,15 +291,15 @@ function relicCalc(x, xw, y, ctx) {
         (a) => a !== y && a.team === "p" && a.hp > 0 && man(a, y) === 1,
       )
     )
-      o.df += 2;
-    if (R("bulwark") && CLS[y.cls].body === "armor") o.df += 2;
-    if (R("spurs") && CLS[y.cls].mnt) o.avo += 10;
-    if (R("aventurine")) o.avo += 10;
-    if (R("ironrose") && y.hp < y.maxhp / 2) o.df += 3;
-    if (R("onyx") && isCrys(x)) o.df += 1;
-    if (R("ankh") && !xw.mag) o.df += 1;
-    if (R("gloves") && xw.mag) o.df += 2;
-    if (R("moonCat")) o.df += 1;/* +1 Def and +1 Res: whichever the hit is against */
+      put("df", RN("shield"), 2);
+    if (R("bulwark") && CLS[y.cls].body === "armor") put("df", RN("bulwark"), 2);
+    if (R("spurs") && CLS[y.cls].mnt) put("avo", RN("spurs"), 10);
+    if (R("aventurine")) put("avo", RN("aventurine"), 10);
+    if (R("ironrose") && y.hp < y.maxhp / 2) put("df", RN("ironrose"), 3);
+    if (R("onyx") && isCrys(x)) put("df", RN("onyx"), 1);
+    if (R("ankh") && !xw.mag) put("df", RN("ankh"), 1);
+    if (R("gloves") && xw.mag) put("df", RN("gloves"), 2);
+    if (R("moonCat")) put("df", RN("moonCat"), 1);/* +1 Def and +1 Res: whichever the hit is against */
   }
   return o;
 }
