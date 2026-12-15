@@ -1361,9 +1361,11 @@ Object.assign(EVENTS, {
     d: 'Another squad got this far. Their gear lies where they fell, half grown over with red crystal.',
     o: null,
     make: () => {
-      const last = (prof.hist || []).flatMap(h => h.fallen || [])[0];
-      if (last)
-        EVENTS.fallen.d = `Another squad got this far. Their gear lies where they fell, half grown over with red crystal. One of the blades is ${last.n}’s.`;
+      /* someone who fell on an earlier run, and isn't travelling with you now */
+      const last = (prof.hist || []).flatMap(h => h.fallen || []).find(f => !run.roster.some(u => u.name === f.n));
+      EVENTS.fallen.d = last
+        ? `Another squad got this far. Their gear lies where they fell, half grown over with red crystal. One of the packs is ${last.n}’s.`
+        : 'Another squad got this far. Their gear lies where they fell, half grown over with red crystal.';
       return [
         ...(last
           ? [
