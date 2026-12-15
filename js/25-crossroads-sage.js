@@ -124,8 +124,9 @@ async function musterScene(opts, need, late) {
       ];
   /* stand the travellers in an arc around the compass where the roads meet: the far ones further back, smaller */
   const ang = (i) => Math.PI * (1 - i / (n - 1)),
-    pos = (i) => 50 + 38 * Math.cos(ang(i)),
-    up = (i) => 17 + 22 * Math.sin(ang(i)),
+    end = (i) => n > 2 && (i === 0 || i === n - 1) /* the two at the ends stand forward, on the roads */,
+    pos = (i) => 50 + (end(i) ? 19 : 42) * Math.cos(ang(i)),
+    up = (i) => (end(i) ? 13 : 17 + 22 * Math.sin(ang(i))),
     sc = (i) => 1 - 0.22 * Math.sin(ang(i));
   musEl.innerHTML = `<div class="tv-scene"><img class="tv-bg" src="${musterArt()}" alt="">
       <div class="ms-post" aria-label="Signpost">${signs.map(([a, b]) => `<span class="ms-sign"><small>${a}</small>${b}</span>`).join("")}</div>
