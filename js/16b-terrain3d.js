@@ -74,9 +74,9 @@ function boulderPairs(){if(bigFor===MAP)return bigRocks;bigFor=MAP;bigRocks={};c
   for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){if(!isB(x,y)||bigRocks[key(x,y)])continue;
     for(const[px,py]of[[x+1,y],[x,y+1]])if(isB(px,py)&&!bigRocks[key(px,py)]&&hOf(px,py)===hOf(x,y)){bigRocks[key(x,y)]=[px,py];bigRocks[key(px,py)]='skip';break}}
   return bigRocks}
-/* the old blocky crystals are gone until their new art arrives: the tile keeps its ground, name and bonuses, with nothing standing on it */
-const NO_PROP_ART=['emerald','ruby','sapphire','agate','bgem-g','bgem-r','bgem-b','bgem-v'];
-function placeProp(x,y,k){if(NO_PROP_ART.includes(k))return;const im=document.createElement('img'),c=scrC(x,y);let w=Math.round(T*PROPS[k]),src=propArt(k);
+/* the gem tiles' crystals (Tom's art, art/props/crystal-*.png), replacing the old blocky ones */
+const GEM_ART={sapphire:'crystal-blue',ruby:'crystal-red',emerald:'crystal-teal',agate:'crystal-teal','bgem-b':'crystal-blue','bgem-r':'crystal-red','bgem-g':'crystal-teal','bgem-v':'crystal-purple'};
+function placeProp(x,y,k){const im=document.createElement('img'),c=scrC(x,y);let w=Math.round(T*PROPS[k]),src=GEM_ART[k]?'art/props/'+GEM_ART[k]+'.png':propArt(k);
   if(k==='boulder'&&REGION_ROCKS[actBiome().id]||KIND_ROCKS[k]){const rs=KIND_ROCKS[k]||REGION_ROCKS[actBiome().id],rd=rs.filter(r=>!r[2]),[n,sc]=itemAt(x,y)?rs[itemAt(x,y)-1]||rs[0]:rd[(x*7+y*13)%rd.length];/* picked art, else the by-tile pick (skipping pick-only art) */if(ART_PNG.has('props/'+n)){src='art/props/'+n+'.png';w=Math.round(w*sc)}}
   let cx=c.x,cy=c.y,z=(x+y)*4+3;
   /* single rocks sit inside their own diamond: no wider than ROCK_W and based nearer the tile's centre, so wide ones don't hang off the map's edge */
