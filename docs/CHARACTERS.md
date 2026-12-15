@@ -305,6 +305,7 @@ A farm boy who left home with a borrowed sword the day the beasts came. Eager, l
 - **Look:** light armour in orange, two swords (new art to come from Rhi).
 - **Passive: Twin Fangs.** Every attack is two strikes in a row.
 - **War Cry** (burst r1 · CD 3): a crocodile's bellow; adjacent enemies are Weakened (30% less damage).
+- **Tail Sweep** (single, adjacent · CD 3): 0.5× Str, push 1, and Weakened for a turn.
 - **Whirlwind** (burst r1 · CD 3): 0.9× to every adjacent enemy (shared with Zwei).
 - **Counter Stance** (self · CD 3): Guard, and his counters deal 1.3× until your next turn (shared with Jun).
 - **Skills he can learn** (his own list, no tank skills): Swift Striker (+1 Spd per adjacent enemy, doubles at 3+), Ambush from the Reeds (+20 Avoid and +3 damage in shallow water, mud or mangroves), Flurry, Focus, Wolfsbane, Early Edge.

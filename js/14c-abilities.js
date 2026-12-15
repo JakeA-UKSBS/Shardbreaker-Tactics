@@ -138,6 +138,7 @@ const ABIL={
   holdTheLine:{n:'Hold the Line',cd:4,side:'self',self:[['guard',1],['steady',1]],d:'Guard (30% less damage), and she can’t be pushed, until your next turn.'},
   /* Raptor (Fighter) */
   bellow:{n:'War Cry',cd:3,side:'self',shape:'burst1',st:['weak',1],/* Raptor's (Arthur's Rally has the id warCry) */d:'A crocodile’s bellow: enemies around him are Weakened (deal 30% less damage).'},
+  tailSweep:{n:'Tail Sweep',cd:3,side:'foe',r:[1,1],dmg:.5,push:1,st:['weak',1],d:'A sweep of his tail: 0.5× damage, pushes the enemy back 1 tile and Weakens it (deals 30% less damage) for a turn. Good for peeling a foe off an ally.'},
   stormOfSteel:{n:'Storm of Steel',cd:3,side:'foe',r:[1,1],dmg:.6,hits:4,crit:1,d:'Four cuts from both swords at 0.6× each; every cut can crit.'},
   /* Lysander (Minstrel) */
   songOfValour:{n:'Song of Valour',mp:6,side:'self',shape:'burst2',give:['valour',2],others:1,d:'Allies within 2 tiles deal 20% more damage for 2 turns.'},
@@ -191,7 +192,7 @@ const KITS={
   zwei:{mp:0,abil:['heavyBlow','whirlwind','battleFocus']},
   rook:{passive:'slippery',mp:0,abil:['backstab','smokeBomb','tumble']},
   rhyn:{passive:'heroic',mp:0,abil:['heroicLeap','shieldBash','challenge','holdTheLine','rescue']},
-  raptor:{passive:'twinFangs',mp:0,abil:['bellow','whirlwind','counterStance']},
+  raptor:{passive:'twinFangs',mp:0,abil:['bellow','tailSweep','whirlwind','counterStance']},
   lysander:{passive:'audience',mp:24,abil:['songOfValour','lullaby','soothingBallad','encore'],
     asc:{'Bard':{songOfValour:'anthem',lullaby:'grandLullaby',soothingBallad:'soothingHymn'}}}/* as a Bard: stronger songs, shorter waits */
 };
@@ -425,7 +426,7 @@ async function useAbility0(u,id,tx,ty){
       if(total&&has(u,'siphon')&&a.el==='dark'){const h=Math.min(Math.ceil(total/4),u.maxhp-u.hp);if(h){u.hp+=h;pop(u,'+'+h,'heal')}}
       exp+=expFor(u,t,total>0,t.hp<=0);
       if(total&&(a.el||abWeapon(u,a).el)==='fire')t.scorched=1;
-      if(t.hp>0&&total&&a.push){pushUnit(u,t,a.push);render();await sleep(D(250))}
+      if(t.hp>0&&landed&&a.push){/* a hit that lands pushes, even if armour soaks the damage */pushUnit(u,t,a.push);render();await sleep(D(250))}
       if(a.chain&&t.hp>0||a.chain){let prev=t;for(const c of chainTo(u,id,t)){const V2=abVs(u,id,c,a.chain[1]);sfx('thunder');await arcFx(prev,c);prev=c;
         if((rn()+rn())/2<V2.hit){const d=Math.min(V2.dmg,c.hp);c.hp-=d;pop(c,'-'+d,'dmg');flash(c);exp+=expFor(u,c,true,c.hp<=0);if(c.hp<=0)killed.push(c)}else pop(c,'Miss','miss');render();await sleep(D(260))}}
       if(t.hp<=0){killed.push(t);continue}}
