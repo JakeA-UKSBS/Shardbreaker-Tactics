@@ -389,14 +389,17 @@ function genBattle(n,kind){
       const bc=new Set(cellsOf(bx,by,bsz).map(c=>key(...c))),tk=new Set([...bc,...out.map(u=>key(u.x,u.y))]);
       for(const u of out)if(bc.has(key(u.x,u.y))){let t=null;for(const s of spawnTiles(m))if(!tk.has(key(s.x,s.y))){t=s;break}if(t){u.x=t.x;u.y=t.y;tk.add(key(t.x,t.y))}}
       out.push(bu);
-      /* the Crystal Heart's two crystals (the act 1 and act 2 bosses' colours), about 3 tiles out to its south-west and south-east,
-         each guarded by a Gem Sentinel that holds its ground beside it */
+      /* the Crystal Heart's two crystals (the act 1 and act 2 bosses' colours), about 3 tiles out to its west and east (back in the room,
+         either side of it), each guarded by a Gem Sentinel that holds its ground beside it; two more Sentinels roam and go for the squad */
       if(b.crystals){const cx=bx+(bsz-1)/2,cy=by+(bsz-1)/2,c=[];for(let y=0;y<m.map.length;y++)for(let x=0;x<m.map[0].length;x++){const d=Math.max(Math.abs(x-cx),Math.abs(y-cy));if(d>=2.5&&d<=3.5&&TER[m.map[y][x]].c<99&&!tk.has(key(x,y)))c.push({x,y,a:Math.atan2(y-cy,x-cx)})}
         const gems=[...new Set((run&&run.biomes||['forest','desert']).slice(0,2).map(b=>BOSS_GEM[b]).filter(Boolean))];while(gems.length<2)gems.push(HEART_CRYSTALS.find(g=>!gems.includes(g)));
-        gems.forEach((k,i)=>{const want=i?Math.PI/4:Math.PI*3/4;let best=null,bd=9;for(const t of c){const d=Math.abs(Math.atan2(Math.sin(t.a-want),Math.cos(t.a-want)));if(d<bd&&!tk.has(key(t.x,t.y))){bd=d;best=t}}
+        gems.forEach((k,i)=>{const want=i?-Math.PI/8:-Math.PI*7/8;/* y runs down the map: just behind due west / due east */let best=null,bd=9;for(const t of c){const d=Math.abs(Math.atan2(Math.sin(t.a-want),Math.cos(t.a-want)));if(d<bd&&!tk.has(key(t.x,t.y))){bd=d;best=t}}
           if(!best)return;const u=mkMon(k,1);u.x=best.x;u.y=best.y;u.crystal=1;tk.add(key(best.x,best.y));out.push(u);
           const g=[[0,1],[i?1:-1,0],[i?-1:1,0],[0,-1]].map(([dx,dy])=>({x:best.x+dx,y:best.y+dy})).find(p=>m.map[p.y]&&TER[m.map[p.y][p.x]]&&TER[m.map[p.y][p.x]].c<99&&!tk.has(key(p.x,p.y)));
-          if(g){const s=mkMon('GemSentinel',lvBase+(act>=2?ACT2_UP.lv:0));s.x=g.x;s.y=g.y;s.hold=true;tk.add(key(g.x,g.y));out.push(s)}})}
+          if(g){const s=mkMon('GemSentinel',lvBase+(act>=2?ACT2_UP.lv:0));s.x=g.x;s.y=g.y;s.hold=true;tk.add(key(g.x,g.y));out.push(s)}});
+        /* the two roaming Sentinels: in front of the Heart (south-west and south-east), free to hunt the squad */
+        for(const want of[Math.PI*3/4,Math.PI/4]){let best=null,bd=9;for(const t of c){const d=Math.abs(Math.atan2(Math.sin(t.a-want),Math.cos(t.a-want)));if(d<bd&&!tk.has(key(t.x,t.y))){bd=d;best=t}}
+          if(best){const s=mkMon('GemSentinel',lvBase+(act>=2?ACT2_UP.lv:0));s.x=best.x;s.y=best.y;tk.add(key(best.x,best.y));out.push(s)}}}
     }
     if(A(5))out.forEach(u=>{if(!u.skill)u.skill=pick(['wrath','steadfast','swiftstrike','bulwark','focus'])});
     out.push(...wallUnits(m.map));
