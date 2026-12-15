@@ -91,7 +91,10 @@ const theN=B=>B.noThe||/^The /.test(B.n)?B.n:'the '+B.n,TheN=B=>{const t=theN(B)
 const ACTS=3;
 /* REGION_ACTS: the regions each act draws from, so monsters can be balanced for their act */
 const REGION_ACTS=[['forest','swamp','desert'],['mountain','snow','cavern']];
-const MUSIC={title:'music/title.mp3',tavern:'music/tavern.mp3',desert:'music/desert.mp3',swamp:'music/desert.mp3'};/* region music by Tivien: the desert track plays in Sobek's Mire too for now; regions without music just have their ambience */
+const MUSIC={title:'music/title.mp3',tavern:'music/tavern.mp3',desert:'music/desert.mp3'};/* region music by Tivien (the desert); Sobek's Mire keeps just its swamp ambience; regions without music just have their ambience */
+/* music sits under the battle sounds: MUSIC_VOL is the overall level, MUSIC_TRACK_VOL turns single tracks down further */
+const MUSIC_VOL=.3,MUSIC_TRACK_VOL={desert:.5};
+const musicVol=()=>MUSIC_VOL*(MUSIC_TRACK_VOL[bgmKey]??1)*(settings.volMusic??1);
 let bgm=null,bgmKey='';
 /* Background music: music/title.mp3 and music/tavern.mp3. Missing files are skipped. */
 /* ambience: a region's sound, looping on its map, events and battles (under its music, if it has any) */
@@ -100,8 +103,8 @@ function ambience(k){k=k||'';if(k===ambKey&&amb)return;ambKey=k;try{if(amb)amb.p
 /* in a region: its music (if it has any) and its ambience */
 function regionSound(k){music(MUSIC[k]?k:null);ambience(k)}
 /* Options volume sliders: apply to what's playing now */
-function applyVol(){if(AU.out)AU.out.gain.value=SFX_VOL*(settings.volSfx??1);if(bgm)bgm.volume=.45*(settings.volMusic??1);if(amb)amb.volume=.35*(settings.volAmb??1)}
-function music(k){if(k===bgmKey&&bgm)return;bgmKey=k;try{if(bgm)bgm.pause();bgm=null;if(!settings.sound||!MUSIC[k])return;bgm=new Audio(MUSIC[k]);bgm.loop=true;bgm.volume=.45*(settings.volMusic??1);bgm.play().catch(()=>{})}catch(_){}}
+function applyVol(){if(AU.out)AU.out.gain.value=SFX_VOL*(settings.volSfx??1);if(bgm)bgm.volume=musicVol();if(amb)amb.volume=.35*(settings.volAmb??1)}
+function music(k){if(k===bgmKey&&bgm)return;bgmKey=k;try{if(bgm)bgm.pause();bgm=null;if(!settings.sound||!MUSIC[k])return;bgm=new Audio(MUSIC[k]);bgm.loop=true;bgm.volume=musicVol();bgm.play().catch(()=>{})}catch(_){}}
 
 /* BATTLE MAPS: n = name, map = rows of terrain letters (top row first, see TER for each letter), start = [x, y] tiles your units deploy on. */
 const MAPS={
