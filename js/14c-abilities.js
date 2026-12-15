@@ -190,7 +190,7 @@ const KITS={
   seren:{mp:22,abil:['bondMend','spiritWard','spiritBoon']},
   zwei:{mp:0,abil:['heavyBlow','whirlwind','battleFocus']},
   rook:{passive:'slippery',mp:0,abil:['backstab','smokeBomb','tumble']},
-  rhyn:{passive:'heroic',mp:0,abil:['shieldBash','challenge','holdTheLine','rescue']},
+  rhyn:{passive:'heroic',mp:0,abil:['heroicLeap','shieldBash','challenge','holdTheLine','rescue']},
   raptor:{passive:'twinFangs',mp:0,abil:['bellow','stormOfSteel','whirlwind','counterStance']},
   lysander:{passive:'audience',mp:24,abil:['songOfValour','lullaby','soothingBallad','encore'],
     asc:{'Bard':{songOfValour:'anthem',lullaby:'grandLullaby',soothingBallad:'soothingHymn'}}}/* as a Bard: stronger songs, shorter waits */
@@ -231,6 +231,7 @@ Object.assign(ABIL,{
   boulderToss:{n:'Boulder Toss',fx:boulderFx,snd:'earth',cd:3,side:'foe',r:[2,4],dmg:1,d:'Hurls a boulder at a target 2–4 tiles away: 1.0× damage.'},
   stalagmite:{n:'Stalagmite',tfx:'spike',cd:3,side:'foe',r:[1,3],dmg:1,flat:5,st:['chill',1],d:'Pyrite bursts up under a target up to 3 away: 5 damage (ignores Def), and the target is Slowed.'},
   groundSlam:{n:'Ground Slam',cd:3,side:'self',shape:'burst1',dmg:.7,d:'0.7× damage to every enemy around it.'},
+  heroicLeap:{n:'Heroic Leap',cd:3,side:'foe',r:[1,3],dmg:1.5,leapTo:1,eff:['colossal'],d:'Leaps up to 2 tiles, over any height, to land beside an enemy up to 3 away and strike it: 1.5× damage, effective against colossal foes.'},
   charge:{n:'Charge',cd:3,side:'foe',r:[1,2],dmg:1.2,charge:1,d:'Charges a target up to 2 away (one tile further than it can reach): 1.2× damage.'},
   iceSpray:{n:'Ice Spray',tfx:'breath',snd:'ice',cd:3,side:'foe',r:[1,1],shape:'cone',aim:'dir',dmg:.8,st:['chill',1],d:'A cone of ice (4 tiles): 0.8× damage and Slow.'},
   flameBite:{n:'Flame Bite',cd:3,side:'foe',r:[1,1],dmg:1,st:['burn',2],d:'1.0× damage and Burn.'},
@@ -325,6 +326,8 @@ function abHits(u,id,tx,ty){
 /* where an ability can be aimed: a Set of tile keys */
 /* where a Charge lands: a free tile next to both the charger and its target that it could step onto normally (not a wall, not
    too high), so it can't leap a wall or a cliff. null: no way to charge that target */
+/* where Heroic Leap lands: a free tile next to the target, at most 2 from the leaper, that isn't a wall; height doesn't matter */
+function leapLand(u,t){return DIRS.map(([dx,dy])=>({x:t.x+dx,y:t.y+dy})).filter(p=>p.x>=0&&p.y>=0&&p.x<MW&&p.y<MH&&man(u,p)<=2&&!unitAt(p.x,p.y)&&mcost(u,p.x,p.y)<99).sort((a,b)=>man(u,a)-man(u,b))[0]||null}
 function chargeLand(u,t){return DIRS.map(([dx,dy])=>({x:t.x+dx,y:t.y+dy})).find(p=>p.x>=0&&p.y>=0&&p.x<MW&&p.y<MH&&man(u,p)===1&&!unitAt(p.x,p.y)&&mcost(u,p.x,p.y)<99&&canStep(u,u.x,u.y,p.x,p.y))||null}
 /* Rescue (Rhyn): pick the ally (abTap), then which free tile next to her it lands on. rescPick: the ally's id while choosing the tile */
 let rescPick=null;
@@ -336,6 +339,7 @@ function aimTiles(u,id){
   if(a.side==='self'){s.add(key(u.x,u.y));return s}
   for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const d=Math.abs(x-u.x)+Math.abs(y-u.y);if(d<r0||d>r1)continue;
     if(a.charge&&d>1){const t=unitAt(x,y);if(!t||!chargeLand(u,t))continue}/* a Charge needs a way through to its target */
+    if(a.leapTo&&d>1){const t=unitAt(x,y);if(!t||!leapLand(u,t))continue}/* Heroic Leap needs somewhere to land beside it */
     if(a.rescue){const o=unitAt(x,y);if(o&&o!==u&&o.hp>0&&!hostile(o,u)&&!o.wall&&rescueTiles(u,o).size)s.add(key(x,y));continue}/* Rescue: an ally with somewhere next to her to go */
     if(a.aim==='dir'){if(d===1&&(abHits(u,id,x,y).foes.length||freezes(u,id,x,y)))s.add(key(x,y));continue}
     if(a.acid){if(ter(x,y).c<99)s.add(key(x,y));continue}/* an acid pool can land under anyone */
@@ -347,7 +351,8 @@ function aimTiles(u,id){
 }
 
 /* ---- damage and healing numbers (used by the forecast and when the ability goes off) ---- */
-function abWeapon(u,a){
+function abWeapon(u,a){if(a.eff){const w=abWeapon(u,{...a,eff:null});return{...w,eff:[...(w.eff||[]),...a.eff]}}/* an ability that's effective against some foes (Heroic Leap: colossal) */
+
   if(a.mag){const i=u.items.findIndex(it=>IT[it.k].t==='art'&&canUse(u,it.k));const w=i>=0?IT[u.items[i].k]:{mt:4,hit:90,t:'art',mag:true};return Object.assign({},w,{el:a.el||w.el,mag:true})}
   const i=eqIdx(u);return i>=0?IT[u.items[i].k]:{n:'Fists',mt:0,hit:85,t:'blade',r:[1,1]};
 }
@@ -395,6 +400,8 @@ async function useAbility0(u,id,tx,ty){
   else if(a.acid){const ts=shapeTiles(u,id,tx,ty).filter(([x,y])=>ter(x,y).c<99),pool='p'+(run&&run.uid?run.uid++:Date.now());(state.acid=state.acid||{});for(const[x,y]of ts)state.acid[key(x,y)]={t:a.acid,p:pool};sfx('poison');render();await sleep(D(250))}
   else if(a.side==='tile'){stepSfx(u,tx,ty);u.x=tx;u.y=ty;render();await sleep(D(250));if(land)sheetPlay(u,land);if(a.dmg){sfx('earth');shake()}/* only a move that slams down shakes (Leap, Burrow); Bound just lands */if(id==='leap'){const p=tileTop(tx,ty,vhOf(tx,ty));fxPlay(FX.shockwave,p.x,p.y+TH/2,{k:1.7})}/* the landing's shockwave ring */}
   /* Charge: run up next to the target first (the free tile beside it nearest the charger) */
+  if(a.leapTo){const t=unitAt(tx,ty);if(t&&man(u,t)>1){const p=leapLand(u,t);
+    if(p){stepSfx(u,p.x,p.y);u.x=p.x;u.y=p.y;render();await sleep(D(250));sfx('earth');shake();await sleep(D(120))}}}/* Heroic Leap: up and over, landing beside the target */
   if(a.charge){const t=unitAt(tx,ty);if(t&&man(u,t)>1){const p=chargeLand(u,t);
     if(p){stepSfx(u,p.x,p.y);u.x=p.x;u.y=p.y;render();await sleep(D(200))}}}
   if(a.tfx){if(!anim)mapPose(u,'swing',unitAt(tx,ty)||{x:tx,y:ty});await TILE_FX[a.tfx](shapeTiles(u,id,tx,ty),u)}/* a sheet monster keeps its own ability pose */

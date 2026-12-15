@@ -112,7 +112,7 @@ const MAPS={
   lair:{n:"Krondis’s Lair",map:["__nnnnnnnnnnn__","__nnnnnnnnnnn__","_nnnnnnnnnnnnn_","nnnnnnnnnnnnnnn","nnnnnnnnnnnnnnn","nnnnnnnnnnnnnnn","nnnnnnnnnnnnnnn","nnnnnnnnnnnnnnn","nnwwnnnnnnnnnnw","nnwnnnnnnnnnnnw","nwwnnnnnnnnnwww","nwnnnnnnnnnnwwn","wwnnnnnnnnnnwnn","nnnnnnnnnnnnnwn","_nnnnnnnnnnnnww","__nnnnnnnnnnnnn","___nnnnnnnnnnnn","____nnnnnnnnnnn"],start:[[6,15],[7,15],[5,14],[6,14],[7,14],[8,14]],boss:[7,2]},
   /* Amberwood */
   woodland:{n:"Amberwood",map:["..ffff.._______","f.............f","f............ff","....f........ff","...ff.^^.......","......^^ff.....","...............","...............","....ff.........","..f....ff..f...","..f....f...f.f.",".............f.","...............","f...........___","ff..........___"],start:[[0,11],[2,14],[0,12],[1,13],[2,13],[1,12]]},
-  brook:{n:'Black Brook',map:["..www.y.....P.y","f.www....f.PP..",".Twww....PPP.f.","..www...PP.....",".fwww..BB......","...wwwBB......f","y...wBB.....^..","....BBwww......","....B.wwwww....","f..PP...wwwww..","...P..f...=ww..","..^PP...^..www.",".f..P....y..www","...PPf....f..ww","...P...f....y.w"],start:[[3,13],[4,13],[3,14],[2,14],[2,13],[4,14]]},
+  brook:{n:'Black Brook',map:["..www.y.....A.y","f.www....f.AA..",".Twww....AAA.f.","..www...AA.....",".fwww..BB......","...wwwBB......f","y...wBB.....^..","....BBwww......","....B.wwwww....","f..AA...wwwww..","...A..f...=ww..","..^AA...^..www.",".f..A....y..www","...AAf....f..ww","...A...f....y.w"],start:[[3,13],[4,13],[3,14],[2,14],[2,13],[4,14]]},
   clearing:{n:"Hunter’s Clearing",map:[".....yy....y...","......y....y...","..........yy...","......y...y...y","yy..y..y.....yy",".y.yy.....yyyy.","...............","...............","yy....yy.yy....",".yy..yy...yyyyy","...............","...............","_....y.yyy...._","__..yy.y....___","___.y..y.._____"],start:[[13,6],[13,7],[13,8],[14,6],[14,7],[14,8]]},
   heart:{n:"The Hollow Heart",map:["...............","...............","...............","...............","...............","...............","...............","...............","...............","...............","...............","...............","...............","...............","..............."],start:[[6,14],[7,14],[5,14],[8,14],[6,13],[7,13]],boss:[7,0]},
   /* Volcanic Isle */
@@ -185,6 +185,7 @@ MAPS.caldera.h=["445555555544445", "555555555555555", "555553333354555", "555330
 MAPS.caldera.v=["101000000010101", "010000000000010", "101000000000101", "000000000000010", "001000000000100", "010000000000010", "100000000000101", "010000000000010", "001000000000100", "010000000000010", "101000000000101", "010100000001000", "101010000010101", "010101010101010", "101010101010101"];
 /* Volcano Edge: the magma starts as a small pool and rises each turn (magmaTurn) */
 MAPS.caldera.rising=1;
+MAPS.tundra.avalanche=1;/* the Open Tundra: an avalanche buries it row by row (avalancheTurn) */
 MAPS.ridge.h=["111111111111111", "111111111111111", "111111111111111", "000220000000000", "000220000000000", "000222000000111", "000000000000001", "000000000000001", "001111111111221", "111222222222111", "111222222222111", "222333333333222", "333334444443333", "333334444443333", "333444444444333"];
 MAPS.crater.h=["000334444443000", "000334444443000", "002333333333220", "112222222222221", "112222222222221", "111111000111111", "111110000001111", "111110000001111", "111111000111111", "001111111111110", "001111111111110", "000000000000000", "000000000000000", "000000000000000", "000000000000000"];
 /* Defence fights: one hand-made map per region (town_<region>), in its own terrain. You start along the bottom (TOWN_START)
@@ -297,6 +298,21 @@ function magmaTurn(){if(!BATTLE.rising)return;const t=state.turn;
   const taken=new Set(state.units.filter(u=>u.hp>0).map(u=>key(u.x,u.y)));
   for(const u of state.units)if(u.hp>0&&!u.wall&&ter(u.x,u.y).k==='lava'&&!CLS[u.cls].lava){taken.delete(key(u.x,u.y));const p=freeNear(u.x,u.y,taken,u);u.x=p.x;u.y=p.y;taken.add(key(p.x,p.y));const d=Math.min(4,u.hp-1);if(d>0){u.hp-=d;pop(u,'-'+d,'dmg')}}
   sfx('fire');toast(t<MAGMA_TURNS?`The magma rises (turn ${t} of ${MAGMA_TURNS})`:'The magma is at the rim. The volcano will erupt next turn!');buildBoard();render()}
+/* ---- avalanche (maps with avalanche:1, the Open Tundra) ----
+   From turn AV_START, at the start of each player phase the next row from the top (the far side from the deploy tiles) is buried
+   in boulders, one row a turn, until only AV_LEFT rows are left. Anyone in the row is thrown clear to the nearest free tile and takes
+   AV_DMG (never lethal). */
+const AV_START=3,AV_LEFT=3,AV_DMG=4;
+const avRow=()=>state.turn-AV_START;/* the row buried this turn */
+function avalancheTurn(){if(!BATTLE.avalanche)return;const y=avRow();
+  if(y===-1){toast('The mountain rumbles. The avalanche comes down next turn, from the top of the map');return}
+  if(y<0||y>MH-1-AV_LEFT)return;
+  for(let x=0;x<MW;x++){const t=TER[MAP[y][x]];if(t&&!t.v)setTile(x,y,'^')}BATTLE.map=MAP;
+  const taken=new Set(state.units.filter(u=>u.hp>0).map(u=>key(u.x,u.y)));
+  for(const u of state.units)if(u.hp>0&&!u.wall&&u.y===y){taken.delete(key(u.x,u.y));const p=freeNear(u.x,u.y,taken,u);u.x=p.x;u.y=p.y;taken.add(key(p.x,p.y));const d=Math.min(AV_DMG,u.hp-1);if(d>0){u.hp-=d;pop(u,'-'+d,'dmg')}}
+  shake();sfx('earth');buildBoard();render();
+  for(let x=1;x<MW;x+=4){const p=tileTop(x,y,vhOf(x,y));fxPlay(FX.avalanche,p.x,p.y+TH/2,{k:2})}
+  toast(y<MH-1-AV_LEFT?`The avalanche buries row ${y+1} of ${MH}`:'The avalanche stops. It has buried all but the last rows')}
 const setTile=(x,y,c)=>{MAP[y]=MAP[y].slice(0,x)+c+MAP[y].slice(x+1);const D=BATTLE&&BATTLE.d;if(D&&D[y])D[y]=D[y].slice(0,x)+'0'+D[y].slice(x+1)};/* the tile's item goes with what was there */
 function breakWalls(){if(!state||!BATTLE||!BATTLE.walls)return;let hit=0;
   MAP.forEach((r,y)=>[...r].forEach((c,x)=>{if((c==='X'||c==='T'||c==='V')&&!state.units.some(u=>u.wall&&u.hp>0&&u.x===x&&u.y===y)){if(c==='T')fellTree(x,y);else if(c==='V')breakVase(x,y);else{setTile(x,y,'m');hit=1}}}));
@@ -347,6 +363,7 @@ function genBattle(n,kind){
   const goal=bossFight?'boss':town?'defend':'rout';
     if(m.rising)m={...m,map:shrinkPool(m.map)};
   const def={biome:B.id,rising:!!m.rising,villager:town&&!!m.villager,walls:m.map.some(r=>r.includes('X')||r.includes('T')||r.includes('V')),title:bossFight?(B.boss&&B.boss.name||'Boss Battle'):town?'Defence':elite?'Elite Battle':'Battle',/* no map names in titles; bosses go by their own name */goal,turns,map:m.map,h:m.h,v:m.v,d:m.d,start:m.start,gifts:{},
+  const def={biome:B.id,rising:!!m.rising,avalanche:!!m.avalanche,villager:town&&!!m.villager,walls:m.map.some(r=>r.includes('X')||r.includes('T')),title:bossFight?(B.boss&&B.boss.name||'Boss Battle'):town?'Defence':elite?'Elite Battle':'Battle',/* no map names in titles; bosses go by their own name */goal,turns,map:m.map,h:m.h,v:m.v,d:m.d,start:m.start,gifts:{},
     intro:bossFight&&B.boss.intro?B.boss.intro:bossFight?`${bossName} waits for you in the ${m.n}. Defeat it to clear ${theN(B)}.`:town?`Crystallised beasts are closing on the ${m.n.toLowerCase()}. Hold them off for ${turns} turns`+(m.villager?', and keep the villager alive.':'.'):elite?`A pack led by something old and strong holds the ${m.n.toLowerCase()}. Rout them all.`:''};/* ordinary fights: no intro line, the goal says it */
   /* drops: 12% of enemies carry gear (at most one weapon a battle, and never a weapon the squad already has); of the rest, 10% carry a salve */
   def.foes=()=>{const H=m.map.length,Wd=m.map[0].length,edge=t=>t.x<=1||t.x>=Wd-2||t.y<=1||t.y>=H-2;/* a Defence fight's first foes come in from the edges, not from inside the fort */
