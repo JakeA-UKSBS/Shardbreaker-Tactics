@@ -302,6 +302,41 @@ const EVENTS = {
     ]
   },
 
+  /* A kobold's potion roulette: each sip is a gamble, good or bad, for good. (no kobold art yet: just the backdrop) */
+  kobold: {
+    t: 'The Kobold’s Potions',
+    art: 'kobold',
+    d: 'A kobold sits behind a tray of bubbling, unlabelled vials. “Sip, sip! Might make you strong. Might make you… less. Only one way to know!”',
+    o: [
+      {
+        l: 'One vial (10 gold)',
+        sub: 'One unit drinks: 60% a stat +2, 40% a stat −1',
+        cost: 10,
+        go: async () => {
+          const u = await pickUnit('Who drinks?', 'A random stat goes up 2, or (less likely) down 1.');
+          if (!u) return null;
+          spend(10);
+          return koboldSip(u, rand() < 0.6 ? 2 : -1);
+        }
+      },
+      {
+        l: 'The red vial (10 gold)',
+        sub: 'One unit: 60% +5 max HP, 40% −3 max HP',
+        cost: 10,
+        go: async () => {
+          const u = await pickUnit('Who drinks?', '+5 max HP for good, or (less likely) −3.');
+          if (!u) return null;
+          spend(10);
+          const d = rand() < 0.6 ? 5 : -Math.min(3, u.maxhp - 1);
+          if (d) bump(u, 'hp', d);
+          sfx(d > 0 ? 'heal' : 'broke');
+          return d > 0 ? `${u.name} glows a healthy pink: <b>+${d} max HP</b>.` : `${u.name} goes pale: <b>${d} max HP</b>.`;
+        }
+      },
+      { l: 'Walk on', go: async () => 'The kobold shrugs and drinks one himself. He turns briefly green.' }
+    ]
+  },
+
 
   /* Free the traveller and they join the squad. */
   cage: {
@@ -755,6 +790,14 @@ function bump(u, s, n) {
     u.maxhp += n;
     u.hp += n;
   } else u[s] += n;
+}
+/* the kobold's potions: a random stat up or down (never below 0) */
+function koboldSip(u, n) {
+  const s = pick(['hp', powS(u), 'skl', 'spd', 'lck', 'def', 'res']);
+  const d = n < 0 ? -Math.min(-n, s === 'hp' ? u.maxhp - 1 : u[s]) : n;
+  if (d) bump(u, s, d);
+  sfx(d > 0 ? 'ding' : 'broke');
+  return d > 0 ? `${u.name} feels stronger: <b>+${d} ${SN[s]}</b>.` : d < 0 ? `${u.name} looks queasy: <b>${d} ${SN[s]}</b>.` : `${u.name} burps. Nothing else happens.`;
 }
 const SN = { hp: 'max HP', str: 'Str', mag: 'Mag', skl: 'Skl', lck: 'Luck', spd: 'Spd', def: 'Def', res: 'Res' };
 const powS = u => (usesMag(u) ? 'mag' : 'str');
