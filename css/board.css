@@ -578,3 +578,17 @@
     filter: none;
   }
 }
+/* the Yeti's roar brings its map's boulders down: each drops in from above */
+.prop.drop {
+  animation: propDrop 0.35s ease-in both;
+}
+@keyframes propDrop {
+  from {
+    translate: 0 -140px;
+    opacity: 0;
+  }
+  to {
+    translate: 0 0;
+    opacity: 1;
+  }
+}
