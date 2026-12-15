@@ -820,3 +820,6 @@
 .nu-stats[hidden] {
   display: none;
 }
+.nu-inj {
+  color: #e0705a;
+}
