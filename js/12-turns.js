@@ -313,6 +313,7 @@ function aiAbil(e,tiles,ps,canAtk){
             if((a.healPct||a.healFlat||a.heal)&&t.hp<t.maxhp*.6)s+=Math.min(healAmt(e,id,t),t.maxhp-t.hp)*1.2}
           if(buff)s-=.5*Math.min(...ps.map(p=>man({x,y,sz:e.sz},p)))
           if(!h.foes.length&&!(a.give||a.self||a.healPct||a.healFlat||a.heal))continue;
+          if(a.prio&&h.foes.length)s+=1000;/* a signature move (Death Roll) beats any other choice */
           if(!a.dmg&&!buff&&s<=s0)continue/* a move that would change nothing (everyone in reach already Deafened, nobody hurt to heal) */}
         if(s>0&&(!best||s>best.s))best={s,tile:{x:a.side==='tile'?e.x:x,y:a.side==='tile'?e.y:y},abil:id,aim:{x:tx,y:ty}}}}}
   return best;
