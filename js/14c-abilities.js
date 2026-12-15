@@ -341,6 +341,7 @@ function aimTiles(u,id){
   for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const d=Math.abs(x-u.x)+Math.abs(y-u.y);if(d<r0||d>r1)continue;
     if(a.charge&&d>1){const t=unitAt(x,y);if(!t||!chargeLand(u,t))continue}/* a Charge needs a way through to its target */
     if(a.leapTo&&d>1){const t=unitAt(x,y);if(!t||!leapLand(u,t))continue}/* Heroic Leap needs somewhere to land beside it */
+    if(a.side==='foe'&&a.dmg&&!a.shape&&!a.leapTo&&tooHigh(u,unitAt(x,y)))continue;/* can't strike a single target more than 2 levels up (Heroic Leap jumps up to it) */
     if(a.rescue){const o=unitAt(x,y);if(o&&o!==u&&o.hp>0&&!hostile(o,u)&&!o.wall&&rescueTiles(u,o).size)s.add(key(x,y));continue}/* Rescue: an ally with somewhere next to her to go */
     if(a.aim==='dir'){if(d===1&&(abHits(u,id,x,y).foes.length||freezes(u,id,x,y)))s.add(key(x,y));continue}
     if(a.acid){if(ter(x,y).c<99)s.add(key(x,y));continue}/* an acid pool can land under anyone */
