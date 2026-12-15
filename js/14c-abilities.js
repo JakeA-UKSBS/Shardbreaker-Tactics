@@ -75,7 +75,7 @@ Object.assign(SKILLS,{
 /* ---- abilities ----
    mp / cd: cost. side: foe, ally, self (centred on the user) or tile (an empty tile, for Leap).
    r: range from the user ([min,max], or 'wpn' = their weapon's range). shape: one, cross, area (3×3), burst1 (3×3 round
-   the user), burst2 (2 tiles round the user), field (the whole map), pierce (2 tiles in a line), cone (1 tile in front, then the 3 tiles behind it).
+   the user), burst5 (5×5 round the user), burst2 (2 tiles round the user), field (the whole map), pierce (2 tiles in a line), cone (1 tile in front, then the 3 tiles behind it).
    aim: 'any' = aim at any tile in range (area spells); 'dir' = pick a direction (an adjacent tile).
    dmg: × attack power; hit: + Hit; hits: number of strikes; mag: uses Mag (a spell); el: element (colour, Attunement).
    st: [status, turns, chance] on the enemies hit; give: [status, turns] on the allies in the shape; self: statuses on the user.
@@ -102,7 +102,7 @@ const ABIL={
   blizzard:{n:'Blizzard',tfx:'ice',mp:10,mag:1,el:'ice',side:'foe',r:[1,4],shape:'area',aim:'any',dmg:.7,st:['chill',1],d:'A 3×3 storm of ice up to 4 away: 0.7× magic damage and Slow to every enemy in it.'},
   /* Drecken (Elemental Mage) */
   spark:{n:'Lightning Bolt',tfx:'bolt',mp:4,mag:1,el:'lightning',side:'foe',r:[1,3],dmg:1,st:['stun',1,.15],d:'A bolt from the sky on one enemy up to 3 away: 1.0× magic damage, 15% chance to Stun.'},/* id kept as spark */
-  thunderclap:{n:'Thunderclap',mp:10,mag:1,el:'lightning',side:'self',shape:'burst1',dmg:1.1,st:['stun',1,.3],d:'1.1× magic damage to every enemy around him, 30% chance to Stun each.'},
+  thunderclap:{n:'Thunderclap',mp:10,mag:1,el:'lightning',side:'self',shape:'burst5',dmg:1.1,st:['stun',1,.3],d:'1.1× magic damage to every enemy within 2 tiles of him (a 5×5 square), 30% chance to Stun each.'},
   /* Pepr (Poisoner; cut, see docs/CHARACTERS.md): Poison Dart and Noxious Cloud are unused */
   poisonDart:{n:'Poison Dart',cd:2,side:'foe',r:[2,3],dmg:.6,psn:1,d:'0.6× damage from 2–3 tiles away, and the target is Poisoned.'},
   noxiousCloud:{n:'Noxious Cloud',cd:4,side:'foe',r:[1,3],shape:'area',aim:'any',dmg:.3,psn:1,st:['weak',1],d:'A 3×3 cloud up to 3 away: 0.3× damage, Poison and Weak (30% less damage) for a turn on every enemy in it.'},
@@ -308,7 +308,7 @@ function abRange(u,id){const a=ABIL[id];if(a.r!=='wpn')return a.r;let r0=9,r1=0;
 function shapeTiles(u,id,tx,ty){
   const a=ABIL[id],sh=a.shape||'one',out=[];const add=(x,y)=>{if(inB(x,y))out.push([x,y])};
   if(a.side==='self'&&sh==='field'){for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(man(u,{x,y}))add(x,y);return out}/* the whole map */
-  if(a.side==='self'){const R=sh==='burst2'?2:1,z=u.sz||1;for(let y=u.y-R;y<u.y+z+R;y++)for(let x=u.x-R;x<u.x+z+R;x++){const d=man(u,{x,y});if(!d)continue;if(sh==='burst2'?d<=2:Math.max(Math.max(0,u.x-x,x-(u.x+z-1)),Math.max(0,u.y-y,y-(u.y+z-1)))<=1)add(x,y)}return out}
+  if(a.side==='self'){const R=sh==='burst2'||sh==='burst5'?2:1,z=u.sz||1;for(let y=u.y-R;y<u.y+z+R;y++)for(let x=u.x-R;x<u.x+z+R;x++){const d=man(u,{x,y});if(!d)continue;if(sh==='burst2'?d<=2:Math.max(Math.max(0,u.x-x,x-(u.x+z-1)),Math.max(0,u.y-y,y-(u.y+z-1)))<=R)add(x,y)}return out}
   if(sh==='one')add(tx,ty);
   else if(sh==='cross'){add(tx,ty);for(const[dx,dy]of DIRS)add(tx+dx,ty+dy)}
   else if(sh==='wall'){const ac=Math.abs(tx-u.x)>=Math.abs(ty-u.y);for(let s=-1;s<=1;s++)add(tx+(ac?0:s),ty+(ac?s:0))}
@@ -486,7 +486,7 @@ if(state.ice)for(const k in state.ice)if(--state.ice[k]<=0)delete state.ice[k];i
 
 /* ---- the Abilities menu, aiming and the forecast ---- */
 let abSel=null,abT=null,aimSet=null;
-const SHAPE_N={one:'',cross:'Cross',area:'3×3 area',burst1:'Around the user',burst2:'Within 2 of the user',pierce:'2 tiles in a line',cone:'Cone, 4 tiles'};
+const SHAPE_N={one:'',cross:'Cross',area:'3×3 area',burst1:'Around the user',burst2:'Within 2 of the user',burst5:'5×5 round the user',pierce:'2 tiles in a line',cone:'Cone, 4 tiles'};
 function abCostTxt(u,id){const a=ABIL[id];return a.mp?`${abCost(u,id)} MP${a.once?' · once':''}`:`CD ${abCd(u,id)}`}
 function abRangeTxt(u,id){const a=ABIL[id];if(a.side==='self')return SHAPE_N[a.shape]||'Self';const r=abRange(u,id);return`Rng ${r[0]===r[1]?r[0]:r[0]+'–'+r[1]}${a.shape&&a.shape!=='one'?' · '+SHAPE_N[a.shape]:''}`}
 function mpLine(u){const m=mpMax(u);return m?`<div class="mpl"><span class="bar"><i style="width:${(u.mp||0)/m*100}%"></i></span><span>${u.mp||0}/${m} MP</span></div>`:''}
