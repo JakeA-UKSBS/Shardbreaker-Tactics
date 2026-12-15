@@ -37,10 +37,12 @@ const KIND_ROCKS={sandstone:[['desert-rock-1',1.2],['desert-rock-2',1.2],['deser
 /* items placed by the map (MAPS.<id>.d, painted with the map editor's Items tool), one character a tile ('0' none, then ITEM_CODES):
    on a feature tile (boulder, tree, cactus...) the nth art from its list (KIND_ROCKS / REGION_ROCKS; none set: picked by tile);
    on any other tile the nth DECOR_ITEMS, which is only decoration. [art, size × a tile, lies flat] */
-const ITEM_CODES='123456789abcdefghijklmnopqrstuvwxyz';
+const ITEM_CODES='123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const DECOR_ITEMS=[['bone-skull',1.8,1]/* the horned skull: big, about 2×2 */,['bone-jaw',.5,1],['reeds-1',.55,0],['reeds-2',.65,0],['reeds-3',.65,0],['lilypad-1',.4,1],['lilypad-2',.4,1],['great-tree-stump',1,0],['cactus-barrel',0.64,0],['cactus-pink',0.95,0],['egypt-sphinx-small',1.18,0,'block'],['egypt-sphinx',1.3,0,'block'],['desert-cart',1.59,0,'block'],['egypt-ankh',1.03,0,'block'],['egypt-tablet',1.13,0],['egypt-crook-flail',1.13,0],['egypt-lotus-pillar',1.56,0,'cover'],['egypt-throne',1.2,0,'block'],['egypt-sun-disc',1.13,0],['papyrus',1.37,0],['egypt-brazier',0.81,0],['chest-wood',1.2,0,'chest'],['chest-metal',1.2,0,'chest'],['chest-gold',1.2,0,'chest'],['chest-white',1.2,0,'chest'],['vase-shards',.5,1],
   /* sdavgha's Dungeon, Castle & Mine props */
-  ['dungeon-lever',.7],['dungeon-pillar-broken',1,0,'block'],['cave-mushrooms-blue',.65],['cave-pool',.95],['ice-barrel',.8,0,'block'],['brazier-blue',.8],['dragon-skull',2,0,'block']];
+  ['dungeon-lever',.7],['dungeon-pillar-broken',1,0,'block'],['cave-mushrooms-blue',.65],['cave-pool',.95],['ice-barrel',.8,0,'block'],['brazier-blue',.8],['dragon-skull',2,0,'block'],
+  /* Tom's crystals, to place anywhere */
+  ['crystal-blue',1],['crystal-red',1],['crystal-teal',1],['crystal-purple',1],['crystal-orange',1],['crystal-yellow',1]];
 function itemAt(x,y){const D=BATTLE&&BATTLE.d,c=D&&D[y]&&D[y][x];return c?ITEM_CODES.indexOf(c)+1:0}
 /* decorations marked 'block' (the sphinxes, ankh, throne, cart) stand in the way like the Great Tree: no unit moves onto them or starts there.
    D = a map's item rows, M = its terrain rows (a feature tile's item is its art, not a decoration) */
@@ -76,7 +78,9 @@ function boulderPairs(){if(bigFor===MAP)return bigRocks;bigFor=MAP;bigRocks={};c
   return bigRocks}
 /* the gem tiles' crystals (Tom's art, art/props/crystal-*.png), replacing the old blocky ones */
 const GEM_ART={sapphire:'crystal-blue',ruby:'crystal-red',emerald:'crystal-teal',agate:'crystal-teal','bgem-b':'crystal-blue','bgem-r':'crystal-red','bgem-g':'crystal-teal','bgem-v':'crystal-purple'};
-function placeProp(x,y,k){const im=document.createElement('img'),c=scrC(x,y);let w=Math.round(T*PROPS[k]),src=GEM_ART[k]?'art/props/'+GEM_ART[k]+'.png':propArt(k);
+/* in the Gem Caverns, about one gem tile in three shows an orange or yellow crystal instead, for variety */
+function gemArt(k,x,y){if(actBiome().id==='cavern'&&(x*7+y*13)%3===0)return(x+y)%2?'crystal-orange':'crystal-yellow';return GEM_ART[k]}
+function placeProp(x,y,k){const im=document.createElement('img'),c=scrC(x,y);let w=Math.round(T*PROPS[k]),src=GEM_ART[k]?'art/props/'+gemArt(k,x,y)+'.png':propArt(k);
   if(k==='boulder'&&REGION_ROCKS[actBiome().id]||KIND_ROCKS[k]){const rs=KIND_ROCKS[k]||REGION_ROCKS[actBiome().id],rd=rs.filter(r=>!r[2]),[n,sc]=itemAt(x,y)?rs[itemAt(x,y)-1]||rs[0]:rd[(x*7+y*13)%rd.length];/* picked art, else the by-tile pick (skipping pick-only art) */if(ART_PNG.has('props/'+n)){src='art/props/'+n+'.png';w=Math.round(w*sc)}}
   let cx=c.x,cy=c.y,z=(x+y)*4+3;
   /* single rocks sit inside their own diamond: no wider than ROCK_W and based nearer the tile's centre, so wide ones don't hang off the map's edge */

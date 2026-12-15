@@ -116,7 +116,7 @@ async function load(){
   /* items (js/16b-terrain3d.js): which tile kinds are features, each feature's art choices, and the decorations */
   const tr=txt[5],grab=re=>{const m=tr.match(re);return m?new Function('return '+m[1])():null};
   PROPS=grab(/const PROPS=(\{[\s\S]*?\});/)||{};KIND_ROCKS=grab(/const KIND_ROCKS=(\{[\s\S]*?\});/)||{};REGION_ROCKS=grab(/const REGION_ROCKS=(\{.*?\});/)||{};
-  DECOR_ITEMS=grab(/const DECOR_ITEMS=(\[.*?\]);/)||[];ITEM_CODES=(tr.match(/const ITEM_CODES='(\w+)'/)||[])[1]||ITEM_CODES;
+  DECOR_ITEMS=grab(/const DECOR_ITEMS=(\[[\s\S]*?\]\]);/)||[];/* spans several lines */ITEM_CODES=(tr.match(/const ITEM_CODES='(\w+)'/)||[])[1]||ITEM_CODES;
   /* the game's ground variants (js/08-render.js TILE_VARS), only those with a PNG */
   const tv=txt[4].match(/const TILE_VARS=(\{.*?\});/);if(tv)TILE_VARS=new Function('return '+tv[1])();
   for(const m of all.matchAll(/\n  (\w+):\{n:'([^']+)'(?:(?!\n  \w+:\{n:)[\s\S])*?maps:(\[[^\]]*\]),bossMap:'(\w+)'/g)){
