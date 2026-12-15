@@ -227,7 +227,7 @@ Object.assign(ABIL,{
   burrow:{n:'Burrow',cd:3,side:'tile',r:[1,4],shape:'area',dmg:.9,d:'Tunnels to an empty tile up to 4 away and bursts out: 0.9× damage to every enemy around it.'},
   sandBlast:{n:'Sand Blast',cd:3,side:'foe',r:[1,1],shape:'cone',aim:'dir',dmg:.8,st:['blind',2],d:'A cone of sand (4 tiles): 0.8× damage and Blind.'},
   iceBurst:{n:'Ice Burst',cd:4,mag:1,side:'self',shape:'burst1',dmg:1,el:'ice',d:'Bursts apart into ice spikes: 1.0× magic ice damage to every enemy around it.'},
-  deathRoll:{n:'Death Roll',snd:'water',fx:krondisRollFx,cd:3,side:'foe',r:[1,1],dmg:.7,hits:3,d:'Grabs and rolls: three hits of 0.7× damage.'},
+  deathRoll:{n:'Death Roll',snd:'water',fx:krondisRollFx,cd:3,prio:1,/* the AI always uses it when it can reach someone */side:'foe',r:[1,1],dmg:.7,hits:3,d:'Grabs and rolls: three hits of 0.7× damage.'},
   boulderToss:{n:'Boulder Toss',fx:boulderFx,snd:'earth',cd:3,side:'foe',r:[2,4],dmg:1,d:'Hurls a boulder at a target 2–4 tiles away: 1.0× damage.'},
   stalagmite:{n:'Stalagmite',tfx:'spike',cd:3,side:'foe',r:[1,3],dmg:1,flat:5,st:['chill',1],d:'Pyrite bursts up under a target up to 3 away: 5 damage (ignores Def), and the target is Slowed.'},
   groundSlam:{n:'Ground Slam',cd:3,side:'self',shape:'burst1',dmg:.7,d:'0.7× damage to every enemy around it.'},
@@ -343,7 +343,7 @@ function rescueTiles(u,t){const s=new Set();for(const[dx,dy]of DIRS){const x=u.x
 function aimTiles(u,id){
   const a=ABIL[id],[r0,r1]=abRange(u,id)||[0,0],s=new Set();
   if(a.side==='self'){s.add(key(u.x,u.y));return s}
-  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const d=Math.abs(x-u.x)+Math.abs(y-u.y);if(d<r0||d>r1)continue;
+  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const d=man(u,{x,y});/* from the nearest edge of a big unit (Krondis is 2×2) */if(d<r0||d>r1)continue;
     if(a.charge&&d>1){const t=unitAt(x,y);if(!t||!chargeLand(u,t))continue}/* a Charge needs a way through to its target */
     if(a.leapTo&&d>1){const t=unitAt(x,y);if(!t||!leapLand(u,t))continue}/* Heroic Leap needs somewhere to land beside it */
     if(a.side==='foe'&&a.dmg&&!a.shape&&!a.leapTo&&tooHigh(u,unitAt(x,y)))continue;/* can't strike a single target more than 2 levels up (Heroic Leap jumps up to it) */
