@@ -9,7 +9,6 @@ const MEALS={
   boar:{n:'Roast Boar',p:35,f:3,d:'+2 damage'},
   bread:{n:'Honey Bread',p:25,f:3,d:'+15 Hit'},
   pie:{n:'Fish Pie',p:30,f:3,d:'+2 Def and Res'},
-  stew:{n:'Pepper Stew',p:40,f:2,d:'+1 Move'},
   soup:{n:'Mushroom Soup',p:20,f:3,d:'Immune to poison'},
   /* orchard fruit (free, from the Orchard event): temporary like food, with their own effects */
   vigourApple:{n:'Vigour Apple',f:2,d:'+1 Str and Mag for every unit',fruit:1},
@@ -26,8 +25,7 @@ const DRINKS={
   ale:{n:'A round of ale',p:25,d:'Every unit gains 15 EXP.',all:true},
   whiskey:{n:'Dragonfire Whiskey',p:45,d:'One unit gains +1 Str or Mag (whichever is higher).',st:u=>u.mag>u.str?'mag':'str'},
   cordial:{n:'Moonberry Cordial',p:45,d:'One unit gains +1 Spd.',st:()=>'spd'},
-  stout:{n:'Ironbark Stout',p:45,d:'One unit gains +1 Def.',st:()=>'def'},
-  tea:{n:'Sage Tea',p:35,d:'One unit gains +1 Res and +1 Luck.',st:()=>['res','lck']}
+  stout:{n:'Ironbark Stout',p:45,d:'One unit gains +1 Def.',st:()=>'def'}
 };
 const GREET=['“What’ll it be?”'];
 const tavEl=document.createElement('div');tavEl.className='tav';tavEl.hidden=true;document.body.appendChild(tavEl);
@@ -60,7 +58,7 @@ async function tavernNode(){
   tip('tavern','The tavern','Spend the gold you earn from fights: one drink, one meal and one hire per visit. Food lasts a few fights; drink boosts are permanent.');
   let text=pick(GREET);
   for(;;){
-    const m=await tavShow(text,[['drink','Drinks at the bar',done.drink?'You’ve had your drink':'Ale, spirits and tea',done.drink],['food','Something to eat',done.food?'You’ve eaten':`Buffs for a few fights${(run.meals||[]).length?` · ${run.meals.length} active`:''}`,done.food],['hire','Anyone looking for work?',done.hire?'You’ve hired someone':`${hires.length} sellsword${hires.length===1?'':'s'} at the tables`,done.hire],/*['rumour','Heard any rumours?',''],*/['leave','Head back out','']]);
+    const m=await tavShow(text,[['drink','Drinks at the bar',done.drink?'You’ve had your drink':'Ale and spirits',done.drink],['food','Something to eat',done.food?'You’ve eaten':`Buffs for a few fights${(run.meals||[]).length?` · ${run.meals.length} active`:''}`,done.food],['hire','Anyone looking for work?',done.hire?'You’ve hired someone':`${hires.length} sellsword${hires.length===1?'':'s'} at the tables`,done.hire],/*['rumour','Heard any rumours?',''],*/['leave','Head back out','']]);
     if(m==='leave'){tavEl.hidden=true;tavEl.onclick=null;regionSound(B.id);return}
     if(m==='rumour'){text=pick([`“They say ${B.boss.name||'a minotaur lord'} is waiting at the end of ${theN(B)}. ${B.tip[2]}”`,`“A traveller came through last week, white as milk. Said ${theN(B)} is no place for the unprepared. ${B.tip[2]}”`]);continue}
     if(m==='drink'){

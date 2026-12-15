@@ -7,6 +7,7 @@ function saveGame(){if(!SAVES_ON||!run)return;const map=run.phase==='map';try{lo
 /* dropGone: strips skills and items that no longer exist (e.g. Pierce and Lifetaker, and their scrolls) from a save, so older runs still load */
 const ITEM_RENAMED={emberSigil:'fireSigil',barbedSpear:'qiang',cleaver:'steelHatchet',jadeFang:'jadeFangs',runeStaff:'runeCrook',sparkSigil:'thunderSigil'};
 function dropGone(o){if(!o||typeof o!=='object')return;
+  if(Array.isArray(o.meals))o.meals=o.meals.filter(m=>MEALS[m.id]);/* meals no longer on the menu (Pepper Stew, Dec 2026) */
   if(o.skill==='bulwarkAura')o.skill='heroic';/* Rhyn's old personal skill (Nov 2026) */
   if(o.cast==='raptor'&&(o.skill==='swiftStriker'||o.skill==='beginnersLuck'))o.skill='twinFangs';/* Raptor's personal skill (Dec 2026) */
   if(o.cast==='vaar'&&o.skill==='ironBody')o.skill='outlander';/* Vaar's old personal skill (Nov 2026) */

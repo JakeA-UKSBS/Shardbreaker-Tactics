@@ -307,8 +307,7 @@ const relicMov = (u) =>
   u.team !== "p"
     ? 0
     : (R("boots") ? 1 : 0) +
-      (R("spurs") && CLS[u.cls].mnt ? 1 : 0) +
-      (M("stew") ? 1 : 0);
+      (R("spurs") && CLS[u.cls].mnt ? 1 : 0);
 
 /* PNG art (art/<key>.png, see art() in 03-art.js) */
 function relicArt(k) {
