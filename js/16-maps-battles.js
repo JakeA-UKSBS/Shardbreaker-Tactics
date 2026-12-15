@@ -352,7 +352,8 @@ function actBiome(){const a=run&&run.act||1;if(a>=3)return BIOMES.heart;
 /* BOSS_MOV: max tiles a boss moves per turn */
 const BOSS_MOV=2;
 /* ACT2_UP: Act 2 monsters (not bosses, who scale on their own) are a little stronger: extra levels, HP, and Str/Mag for whichever they use */
-const ACT2_UP={lv:1,hp:2,atk:1};
+const ACT2_UP={lv:2,hp:4,atk:2,def:1};/* act 2 monsters (incl. reinforcements) sit clearly above act 1's last floors */
+function act2Up(u){if((run&&run.act||1)!==2)return u;u.maxhp+=ACT2_UP.hp;u.hp=u.maxhp;if(u.str)u.str+=ACT2_UP.atk;if(u.mag)u.mag+=ACT2_UP.atk;u.def+=ACT2_UP.def;return u}
 function genBattle(n,kind){
   const act=run&&run.act||1,B=actBiome(),bossFight=kind==='boss',elite=kind==='elite',town=!bossFight&&!elite&&MAPS['town_'+B.id]&&!!(run&&run.def);/* set from the node (nodeDef in 18-node-map.js) */
   const opts=bossFight?[B.bossMap]:town?['town_'+B.id,...(B.townMaps||[])]:B.maps,fresh=opts.filter(k=>!run||k!==run.lastMap);/* townMaps: more Defence maps for the region */
@@ -375,7 +376,7 @@ function genBattle(n,kind){
   def.foes=()=>{const H=m.map.length,Wd=m.map[0].length,edge=t=>t.x<=1||t.x>=Wd-2||t.y<=1||t.y>=H-2;/* a Defence fight's first foes come in from the edges, not from inside the fort */
     const tiles=town?spawnTiles(m).filter(edge):spawnTiles(m),out=[];let wDrop=0;
     list.forEach((c,i)=>{const lv=Math.max(1,lvBase+(rand()<.3?1:0)-(c==='Wolf'?1:0)+(elite?2:0)+(act===2?ACT2_UP.lv:0)),u=mkMon(c,lv),t=tiles[i%tiles.length];u.x=t.x;u.y=t.y;
-      if(act===2){u.maxhp+=ACT2_UP.hp;u.hp+=ACT2_UP.hp;if(u.str)u.str+=ACT2_UP.atk;if(u.mag)u.mag+=ACT2_UP.atk}
+      act2Up(u);
       if(elite&&i===0){u.name='Elder '+u.name;u.boss=true;u.elder=true;const eb=A(2)?2:1;ST.forEach(k=>{if(k==='hp'){u.maxhp+=6*eb;u.hp+=6*eb}else u[k]+=2*eb});u.skill=u.skill||pick(['wrath','steadfast','swiftstrike','bulwark'])}
       if(rand()<.12){const k=pick(['claymore','steelHatchet','steelSpear','yewGreatbow','javelin','javelin','throwingAxe','throwingAxe','throwingKnives','leatherArmour','wardingCloak','travellersBoots'].filter(k=>!isWpn(k)||!wDrop&&!squadHas(k)));if(isWpn(k))wDrop=1;u.items.push({k,u:IT[k].uses,d:true})}else if(rand()<.1)u.items.push({k:'salve',u:IT.salve.uses,d:true});/* salves have their own roll: 10% of the enemies that carry nothing else */out.push(u)});
     if(bossFight){let[bx,by]=MAPS[mk].boss||[6,3];/* the map's boss:[x,y] is where the boss stands */
@@ -409,9 +410,9 @@ function genBattle(n,kind){
     const anchors=[[0,0],[mx,0],[Wd-1,0],[0,my],[Wd-1,my],[0,H-1],[mx,H-1],[Wd-1,H-1]].filter(far);
     const zones=shuffle(anchors.map(([ax,ay])=>{const z=[];for(let y=0;y<H;y++)for(let x=0;x<Wd;x++)if((x<=1||x>=Wd-2||y<=1||y>=H-2)&&Math.abs(x-ax)+Math.abs(y-ay)<=2&&TER[m.map[y][x]].c<99&&!decorBlocksIn(m.map,m.d,x,y)&&far([x,y]))z.push({x,y});return shuffle(z)}).filter(z=>z.length)).slice(0,3);
     const used=zones.map(()=>0);let e=0;
-    for(let t=2;t<=turns;t++)W[t]=Array.from({length:1+(t%2)+(act>=2?1:0)},()=>{const i=(e++)%zones.length,z=zones[i];return{c:roll(),lv:Math.max(1,lvBase-1),...z[(used[i]++)%z.length]}})}
+    for(let t=2;t<=turns;t++)W[t]=Array.from({length:1+(t%2)+(act>=2?1:0)},()=>{const i=(e++)%zones.length,z=zones[i];return{c:roll(),lv:Math.max(1,lvBase-1+(act===2?ACT2_UP.lv:0)),...z[(used[i]++)%z.length]}})}
   /* summoning bosses: two more every other turn. summon:'*' picks from the region's pool */
-  if(bossFight&&B.boss.summon){const sc=()=>B.boss.summon==='*'?roll():B.boss.summon;for(const t of(B.id==='heart'?[3,5,7]:[3,5,7,9])){const sx=Math.round(m.map[0].length*.6),sy=Math.round(m.map.length*.3);W[t]=[{c:sc(),lv:lvBase,x:sx,y:sy,ifBoss:1},{c:sc(),lv:lvBase,x:sx,y:sy,ifBoss:1}]};def.summonTxt=B.boss.summonTxt}
+  if(bossFight&&B.boss.summon){const sc=()=>B.boss.summon==='*'?roll():B.boss.summon;for(const t of(B.id==='heart'?[3,5,7]:[3,5,7,9])){const sx=Math.round(m.map[0].length*.6),sy=Math.round(m.map.length*.3);W[t]=[{c:sc(),lv:lvBase+(act===2?ACT2_UP.lv:0),x:sx,y:sy,ifBoss:1},{c:sc(),lv:lvBase+(act===2?ACT2_UP.lv:0),x:sx,y:sy,ifBoss:1}]};def.summonTxt=B.boss.summonTxt}
   if(Object.keys(W).length)def.waves=W;
   return def;
 }
