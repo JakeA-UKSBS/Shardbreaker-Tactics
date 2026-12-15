@@ -207,7 +207,8 @@ function refreeze(){for(const u of state.units){if(u.hp<=0||pasOf(u)!=='refreeze
    It can kill: the dead are cleared and the fight checked straight away */
 const FIRE_DMG=4;
 function fireHurt(u){const d=Math.min(FIRE_DMG,u.hp);u.hp-=d;pop(u,'Flame Wall -'+d,'crit');sfx('fire');if(u.hp<=0){render();state.units=state.units.filter(o=>o.hp>0);checkEnd()}}
-/* the frog's Acid Pool (state.acid: tile -> {t: enemy turns left, p: which pool}): enemies that start their turn in it are Poisoned.
+/* the frog's Acid Pool (state.acid: tile -> {t: enemy turns left, p: which pool}): enemies are Poisoned when it lands on them, when they start
+   their turn in it, and when they end their move in it.
    Fire sets a pool off: every enemy standing in it takes ACID_BOOM, and the pool is gone */
 const ACID_BOOM=12;
 function acidTick(){if(!state.acid)return;for(const u of state.units)if(u.team==='e'&&u.hp>0&&state.acid[key(u.x,u.y)]&&!u.psn){u.psn=3;pop(u,'Poisoned','crit');sfx('poison');poisonFx(u)}}
@@ -265,7 +266,7 @@ async function enemyPhase(){
   for(const u of state.units)if(u.team==='p')u.stone=0;
   banner('Enemy Phase','e');await sleep(950);
   for(const u of state.units)if(u.team==='e')for(const k in u.cd||{})if(u.cd[k]>0)u.cd[k]--;
-  phaseHeal('e');refreeze();tickSt('e','start');burnTick('e');fireTick();acidTick();render();await runAI('e');tickSt('e','end');
+  phaseHeal('e');refreeze();tickSt('e','start');burnTick('e');fireTick();acidTick();render();await runAI('e');acidTick();/* and any that walked into it */tickSt('e','end');
   busy=false;if(over)return;
   spawnWaves(state.turn+1);
   state.turn++;state.units.forEach(u=>{u.acted=false;u.canto=0});phase='player';phaseHeal('p');abPlayerStart();

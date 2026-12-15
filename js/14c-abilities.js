@@ -247,7 +247,7 @@ Object.assign(ABIL,{
   curlUp:{n:'Curl Up',cd:4,side:'self',solo:1,self:[['guard',1]],d:'Curls into its armour: takes 30% less damage until its next turn.'},
   venomSting:{n:'Venom Sting',cd:3,side:'foe',r:[1,1],dmg:.8,psn:1,d:'Strikes with its tail: 0.8× damage, and the target is Poisoned.'},
   bound:{n:'Bound',cd:4,side:'tile',r:[1,3],bound:1,d:'Leaps up or down a ledge 2–3 high to a tile up to 3 away, at no Move cost.'},
-  acidPool:{n:'Acid Pool',cd:3,side:'tile',r:[1,3],shape:'sq2',acid:3,d:'Spits a 2×2 pool of acid up to 3 away for 3 enemy turns: enemies that start their turn in it are Poisoned. Fire sets it off: it explodes for 12 damage to every enemy standing in it.'},
+  acidPool:{n:'Acid Pool',cd:3,side:'tile',r:[1,3],shape:'sq2',acid:3,d:'Spits a 2×2 pool of acid up to 3 away for 3 enemy turns: enemies it lands on, or that start or end their turn in it, are Poisoned (2 damage at the start of each of their turns, for 3 turns). Fire sets it off: it explodes for 12 damage to every enemy standing in it.'},
   spiritBoon:{n:'Spirit Boon',mp:5,side:'ally',r:[1,4],summonOnly:1,give:['boon',3],d:'Her familiar, up to 4 away, gets +2 to its attack (Str or Mag) and +2 Def for 3 turns.'},
   revivify:{n:'Revivify',mp:12,once:1,side:'ally',r:[0,3],give:['halo',99],d:'An ally up to 3 away (or herself) gets a halo. The next time they would fall this fight, they get back up with half their HP instead, and the halo is gone. Once per fight.'},
   regenerate:{n:'Regenerate',cd:4,side:'self',solo:1,healPct:.3,d:'Heals 30% of its max HP.'}
@@ -404,7 +404,7 @@ async function useAbility0(u,id,tx,ty){
   if(a.rescue){const t=byId(rescPick);rescPick=null;if(t&&t.hp>0){t.x=tx;t.y=ty;pop(t,'Rescued','heal');sfx('move');render();await sleep(D(250))}}
   if(a.wall){(state.ice=state.ice||{});for(const[x,y]of shapeTiles(u,id,tx,ty))if(!unitAt(x,y)&&ter(x,y).c<99)state.ice[key(x,y)]=a.wall;sfx('ice');render();await sleep(D(250))}
   else if(a.fwall){(state.fire=state.fire||{});const ts=shapeTiles(u,id,tx,ty).filter(([x,y])=>ter(x,y).c<99);for(const[x,y]of ts)state.fire[key(x,y)]=a.fwall;mapPose(u,'swing',{x:tx,y:ty});sfx('fire');await TILE_FX.fire(ts,u);render();await sleep(D(200))}
-  else if(a.acid){const ts=shapeTiles(u,id,tx,ty).filter(([x,y])=>ter(x,y).c<99),pool='p'+(run&&run.uid?run.uid++:Date.now());(state.acid=state.acid||{});for(const[x,y]of ts)state.acid[key(x,y)]={t:a.acid,p:pool};sfx('poison');render();await sleep(D(250))}
+  else if(a.acid){const ts=shapeTiles(u,id,tx,ty).filter(([x,y])=>ter(x,y).c<99),pool='p'+(run&&run.uid?run.uid++:Date.now());(state.acid=state.acid||{});for(const[x,y]of ts)state.acid[key(x,y)]={t:a.acid,p:pool};sfx('poison');acidTick();/* enemies it lands on are Poisoned straight away */render();await sleep(D(250))}
   else if(a.side==='tile'){stepSfx(u,tx,ty);u.x=tx;u.y=ty;render();await sleep(D(250));if(land)sheetPlay(u,land);if(a.dmg){sfx('earth');shake()}/* only a move that slams down shakes (Leap, Burrow); Bound just lands */if(id==='leap'){const p=tileTop(tx,ty,vhOf(tx,ty));fxPlay(FX.shockwave,p.x,p.y+TH/2,{k:1.7})}/* the landing's shockwave ring */}
   /* Charge: run up next to the target first (the free tile beside it nearest the charger) */
   if(a.leapTo){const t=unitAt(tx,ty);if(t&&man(u,t)>1){const p=leapLand(u,t);
