@@ -7,7 +7,7 @@ function promote(u,to){
   const old={lv:u.lv};ST.forEach(s=>old[s]=s==='hp'?u.maxhp:u[s]);
   const gift=CLS[to].gift&&u.items.length<5?CLS[to].gift:null;if(gift)u.items.push({k:gift,u:IT[gift].uses});
   castSwap(u,to);
-  u.cls=to;u.mov=CLS[to].mov;/* ascending keeps the level (and the EXP towards the next) */
+  u.cls=to;u.mov=CLS[to].mov-(u.injured?INJURY.mov:0);/* an Injured unit stays 1 Move down *//* ascending keeps the level (and the EXP towards the next) */
   ST.forEach((s,i)=>{if(s==='hp'){u.maxhp+=b[i];u.hp+=b[i]}else u[s]+=b[i]});
   return{from,to,old,b,gift};
 }
