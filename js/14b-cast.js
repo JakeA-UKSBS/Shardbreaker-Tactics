@@ -69,25 +69,26 @@ const horseOf = (u) => (u && u.cast && HORSE[u.cast]) || null;
 
 /* CAST_GROWTH: each character's growth % per stat (HP, Str, Mag, Skl, Spd, Lck, Def, Res); each level-up raises a stat by 1 at that chance.
    0 = the attack stat they don't use (it never levels). A character missing here rolls 60-80% (GROWTH in 06-rules.js) */
+/* Dec 2026: every growth but HP −10, and any 100 down to 85 (the cap) */
 const CAST_GROWTH = {
-  rook: [65, 80, 0, 100, 100, 100, 65, 60],
-  seren: [90, 0, 70, 55, 55, 60, 60, 100],
-  morrigan: [90, 0, 90, 75, 70, 70, 85, 100],
-  yvaine: [90, 0, 80, 75, 70, 65, 65, 85],
-  drecken: [65, 0, 85, 100, 80, 85, 55, 90],
-  maelis: [65, 0, 100, 55, 65, 70, 60, 100],
-  klaus: [65, 0, 90, 75, 70, 70, 65, 90],
-  lysander: [65, 0, 100, 55, 60, 55, 55, 70],
-  kili: [90, 65, 0, 100, 75, 80, 60, 80],
-  jun: [70, 80, 0, 100, 100, 100, 65, 75],
-  rhyn: [90, 75, 0, 75, 75, 100, 80, 90],
-  raptor: [70, 70, 0, 90, 80, 70, 55, 55],
-  vaar: [90, 100, 0, 75, 75, 70, 70, 60],
-  arthur: [70, 70, 0, 75, 75, 70, 70, 70],
-  kaya: [65, 65, 0, 60, 80, 70, 70, 80],
-  zwei: [90, 100, 0, 90, 65, 70, 70, 65],
-  aldric: [90, 65, 0, 65, 60, 60, 100, 60],
-  celestine: [70, 75, 0, 75, 70, 100, 75, 65],
+  rook: [65, 70, 0, 85, 85, 85, 55, 50],
+  seren: [90, 0, 60, 45, 45, 50, 50, 85],
+  morrigan: [90, 0, 80, 65, 60, 60, 70, 85],
+  yvaine: [80, 0, 70, 65, 60, 55, 55, 75],
+  drecken: [65, 0, 75, 85, 65, 75, 45, 80],
+  maelis: [65, 0, 85, 45, 55, 60, 50, 85],
+  klaus: [65, 0, 80, 65, 60, 60, 55, 80],
+  lysander: [65, 0, 85, 45, 50, 45, 45, 60],
+  kili: [90, 55, 0, 85, 55, 70, 50, 70],
+  jun: [70, 70, 0, 85, 85, 85, 55, 65],
+  rhyn: [90, 65, 0, 65, 65, 80, 70, 80],
+  raptor: [70, 60, 0, 80, 70, 60, 50, 50],
+  vaar: [90, 85, 0, 65, 65, 60, 60, 50],
+  arthur: [70, 60, 0, 65, 65, 60, 60, 60],
+  kaya: [65, 55, 0, 50, 75, 60, 60, 70],
+  zwei: [90, 85, 0, 80, 55, 55, 60, 55],
+  aldric: [90, 55, 0, 55, 50, 50, 85, 50],
+  celestine: [70, 65, 0, 65, 60, 85, 65, 55],
 };
 /* BASE_ADJ: small per-class tweaks on top of the role's base stats, in stat order */
 /* CAST_HIT: extra Hit a character always has */
