@@ -403,6 +403,11 @@
   opacity: 0.3 !important;
   transition: opacity 0.15s;
 }
+/* a faded unit lets clicks through to the tile behind it */
+.board.iso .unit.vfade,
+.board.iso .unit.vfade * {
+  pointer-events: none;
+}
 .t-water {
   background: url(../art/tiles/water.png) 0 0/100% 100%;
 }

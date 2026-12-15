@@ -98,6 +98,14 @@ function aimFade(){
       for(const u of state.units)if(u!==t&&u.hp>0&&uEls[u.id]&&unitZ(u)>z&&over(body,vis(u)))fade.add(uEls[u.id]);
       boardEl.querySelectorAll('img.prop').forEach(im=>{if(+im.style.zIndex>z&&over(body,css(im)))fade.add(im)});
       boardEl.querySelectorAll('.blk').forEach(bk=>{const[x,y]=bk.dataset.k.split(',').map(Number);if(x+y>d&&vhOf(x,y)>h&&over(body,css(bk))){fade.add(bk);const tl=boardEl.querySelector(`.tile[data-k="${bk.dataset.k}"]`);if(tl)fade.add(tl)}})}}
+  /* choosing where to move: props, units and taller blocks in front of a blue tile fade too, so a hidden tile can be seen and clicked */
+  if(ui==='move'&&moveSet){const css=e=>({l:parseFloat(e.style.left),t:parseFloat(e.style.top),w:parseFloat(e.style.width)||e.offsetWidth,h:parseFloat(e.style.height)||e.offsetHeight}),
+    over=(a,b)=>a.l<b.l+b.w&&b.l<a.l+a.w&&a.t<b.t+b.h&&b.t<a.t+a.h,at=k=>k.split(',').map(Number),
+    tiles=[...moveSet.keys()].map(k=>{const tl=boardEl.querySelector(`.tile[data-k="${k}"]`);if(!tl)return null;const[x,y]=at(k);return{d:x+y,h:vhOf(x,y),b:css(tl)}}).filter(Boolean),
+    hides=(d,b,taller)=>tiles.some(t=>d>t.d&&(taller==null||taller>t.h)&&over(t.b,b));
+    boardEl.querySelectorAll('img.prop').forEach(im=>{const[x,y]=at(im.dataset.k);if(hides(x+y,css(im)))fade.add(im)});
+    for(const u of state.units)if(u.id!==sel&&u.hp>0&&uEls[u.id]&&hides(u.x+u.y+((u.sz||1)-1)*2,uBox(u)))fade.add(uEls[u.id]);
+    boardEl.querySelectorAll('.blk').forEach(bk=>{const[x,y]=at(bk.dataset.k);if(hides(x+y,css(bk),vhOf(x,y))){fade.add(bk);const tl=boardEl.querySelector(`.tile[data-k="${bk.dataset.k}"]`);if(tl)fade.add(tl)}})}
   boardEl.querySelectorAll('.vfade').forEach(e=>{if(!fade.has(e))e.classList.remove('vfade')});fade.forEach(e=>e.classList.add('vfade'))}
 /* each render: tall props fade when a unit stands just behind them */
 function propsRender(){
