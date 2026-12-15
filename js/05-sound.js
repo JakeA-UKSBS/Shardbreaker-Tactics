@@ -21,14 +21,14 @@ const SFX_FILE={sandswipe:['sfx/sand-swipe.mp3',.8],earth:['sfx/sand-swipe.mp3',
   /* boss roars (VoiceBosch, CC BY-SA 4.0): played as the boss fight's intro opens (BOSS_ROAR) */
   'roar-hollowbear':['sfx/roar-hollow-bear.mp3',.5],'roar-krondis':['sfx/roar-krondis.mp3',.5],'roar-magmadragon':['sfx/roar-magma-dragon.mp3',.5],'roar-yeti':['sfx/roar-yeti.mp3',.5],'roar-amethystturtle':['sfx/roar-amethyst-turtle.mp3',.5],
   /* the Crystal Heart beats instead of roaring: the normal beat as its fight opens, the fast one each time its shell shatters */
-  'heartbeat-crystalheart':['sfx/heartbeat-crystal-heart.mp3',.6],'heartbeat-crystalheart-fast':['sfx/heartbeat-crystal-heart-fast.mp3',.6],
+
   /* monster attack voices (Coucassi, CC BY 4.0): played instead of the weapon sound for that monster's attacks and moves (MON_ATK) */
   'dragon-attack':['sfx/dragon-attack.mp3',.55],'yeti-attack':['sfx/yeti-attack.mp3',.55],'lamia-attack':['sfx/lamia-attack.mp3',.55],
   /* events */
   anvil:['sfx/anvil.mp3',.45],book:['sfx/book.mp3',.5],lever:['sfx/lever.mp3',.4],pour:['sfx/pour.mp3',.45],chestopen:['sfx/chest-open.mp3',.45],paper:['sfx/paper.mp3',.7]};
 /* boss -> its intro sound (a roar, or the Crystal Heart's heartbeat / the Colossus's rumble once those exist) */
 const MON_ATK={MagmaDragon:'dragon-attack',Yeti:'yeti-attack',Lamia:'lamia-attack'};
-const BOSS_ROAR={HollowBear:'roar-hollowbear',Krondis:'roar-krondis',MagmaDragon:'roar-magmadragon',Yeti:'roar-yeti',AmethystTurtle:'roar-amethystturtle',CrystalHeart:'heartbeat-crystalheart'};
+const BOSS_ROAR={HollowBear:'roar-hollowbear',Krondis:'roar-krondis',MagmaDragon:'roar-magmadragon',Yeti:'roar-yeti',AmethystTurtle:'roar-amethystturtle'};/* the Crystal Heart gets its own fight music instead */
 /* voice lines: a new one cuts off the one still playing, so they never talk over each other */
 const VOICE=new Set(['marla','marlaHire','marlaFood','ithren']);let voiceSrc=null;
 function playBuf(n,delay=0,rate=1){const c=AU.ctx,s=c.createBufferSource(),g=c.createGain();s.buffer=AU.buf[n];s.playbackRate.value=rate;g.gain.value=SFX_FILE[n][1];s.connect(g).connect(AU.out);
