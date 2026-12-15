@@ -320,12 +320,17 @@ const EVENTS = {
         }
       },
       {
-        l: 'The whole tray (25 gold)',
-        sub: 'Everyone drinks: each a stat +1 or −1',
-        cost: 25,
+        l: 'The red vial (10 gold)',
+        sub: 'One unit: 60% +5 max HP, 40% −3 max HP',
+        cost: 10,
         go: async () => {
-          spend(25);
-          return run.roster.map(u => koboldSip(u, rand() < 0.5 ? 1 : -1)).join('<br>');
+          const u = await pickUnit('Who drinks?', '+5 max HP for good, or (less likely) −3.');
+          if (!u) return null;
+          spend(10);
+          const d = rand() < 0.6 ? 5 : -Math.min(3, u.maxhp - 1);
+          if (d) bump(u, 'hp', d);
+          sfx(d > 0 ? 'heal' : 'broke');
+          return d > 0 ? `${u.name} glows a healthy pink: <b>+${d} max HP</b>.` : `${u.name} goes pale: <b>${d} max HP</b>.`;
         }
       },
       { l: 'Walk on', go: async () => 'The kobold shrugs and drinks one himself. He turns briefly green.' }
