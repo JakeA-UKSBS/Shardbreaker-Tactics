@@ -135,7 +135,7 @@ Bio to come.
 - **Passive: Lightning Strikes Twice.** With a lightning sigil: +3 Spd when checking for a double attack, but his second strike deals 0.8×.
 - **Spark** (single, range 3 · 4 MP): 1.0× Mag, 15% chance to Stun.
 - **Chain Lightning** (single, range 4 · 9 MP): 1.0× Mag, then bounces up to 2 times, each to an enemy within 2 tiles of the last one hit, at 0.6×.
-- **Thunderclap** (burst r1 · 10 MP): 1.1× Mag to every adjacent enemy, 30% chance to Stun each.
+- **Thunderclap** (5×5 round him · 10 MP): 1.1× Mag to every enemy within 2 tiles (a 5×5 square), 30% chance to Stun each.
 
 ### Aldric: Knight
 ![Aldric](visuals/cast/aldric.png)
