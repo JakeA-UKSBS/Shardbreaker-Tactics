@@ -400,9 +400,9 @@ function castUnit(id, lv) {
   if (M.st) M.st.forEach((d, i) => (s[i] = Math.max(0, s[i] + d)));
   if (t === "2" && CLS[c.cls].bonus)
     CLS[c.cls].bonus.forEach((d, i) => (s[i] += d));
-  const g = R.gr.map(([a, b]) => Math.round((a + b) / 2)),
+  const g = CAST_GROWTH[id] || R.gr.map(([a, b]) => Math.round((a + b) / 2)),
     items = [];
-  /* advanced joiners get the average growth of Lv 1 to 5, so they match a unit that ascended at Lv 5 */
+  /* advanced joiners get the average growth of Lv 1 to 5 (their own growths), so they match a unit that ascended at Lv 5 */
   if (t === "2")
     g.forEach((p, i) => (s[i] += Math.round((p * (PROMO_LV - 1)) / 100)));
   if (c.wk) items.push({ k: c.wk, u: IT[c.wk].uses });
