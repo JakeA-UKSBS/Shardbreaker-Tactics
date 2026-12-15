@@ -5,6 +5,9 @@ Object.assign(IT,{
   chainmail:{n:'Chainmail',t:'gear',kind:'armor',uses:1,gear:{def:3},tint:'steel',key:'chainmail'},
   wardingCloak:{n:'Warding Cloak',t:'gear',kind:'cloak',uses:1,gear:{res:3},key:'wardingCloak'},
   travellersBoots:{n:'Traveller’s Boots',t:'gear',kind:'boots',uses:1,gear:{mov:1},key:'travellersBoots'},
+  /* Buckthor Moccasin's boots (his shop event) */
+  fleetfootBoots:{n:'Fleetfoot Boots',t:'gear',kind:'boots',uses:1,gear:{spd:2},key:'travellersBoots'},
+  ironshodBoots:{n:'Ironshod Boots',t:'gear',kind:'boots',uses:1,gear:{def:2},tint:'steel',key:'travellersBoots'},
   ironGauntlets:{n:'Iron Gauntlets',t:'gear',kind:'gauntlet',uses:1,gear:{str:2},key:'ironGauntlets'}
 });
 const GEAR_N={def:'Def',res:'Res',spd:'Spd',mov:'Move',str:'Str'};

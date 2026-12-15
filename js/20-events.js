@@ -303,6 +303,33 @@ const EVENTS = {
   },
 
 
+  /* Buckthor Moccasin, a dwarf cobbler: three pairs of boots (no art yet: just the backdrop).
+     Options are made when the event opens, since the boots are defined later (26-gear-skills-summons.js). */
+  buckthor: {
+    t: 'Buckthor Moccasin’s Boots',
+    art: 'buckthor',
+    d: 'A dwarf has set up shop on a tree stump, boots hanging from every branch. “Buckthor Moccasin, cobbler! Finest soles this side of the mountains. Try a pair!”',
+    o: null,
+    make: () =>
+      [
+        ['travellersBoots', 60],
+        ['fleetfootBoots', 45],
+        ['ironshodBoots', 45]
+      ]
+        .map(([k, cost]) => ({
+          l: `Buy ${IT[k].n} (${cost} gold)`,
+          sub: gearText(IT[k]),
+          cost,
+          go: async () => {
+            const u = await giveTo(k, `${gearText(IT[k])} while carried.`);
+            if (!u) return null;
+            spend(cost);
+            return `${u.name} laces up the ${IT[k].n}. “Wear them in gently!”`;
+          }
+        }))
+        .concat([{ l: 'Leave', go: async () => '“Mind your feet out there.”' }])
+  },
+
   /* Free the traveller and they join the squad. */
   cage: {
     t: 'The Caged Traveller',
