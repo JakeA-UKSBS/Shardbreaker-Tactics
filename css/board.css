@@ -565,6 +565,7 @@
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
+}
 /* Revivify: the fallen unit fades slowly back in, bright, then settles */
 .unit.revive {
   animation: revive 1.6s ease-out both;
@@ -596,4 +597,10 @@
     translate: 0 0;
     opacity: 1;
   }
+}
+
+/* Prisms: a tile in a beam of crystal light */
+.board.iso .tile.beam {
+  filter: brightness(1.45) saturate(1.3);
+  box-shadow: inset 0 0 10px #f3e6ff;
 }

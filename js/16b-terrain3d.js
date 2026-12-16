@@ -156,3 +156,13 @@ function autoHeights(id,m,P){
 }
 for(const b in BIOMES){const B=BIOMES[b],P=HPROF[b];if(!P)continue;
   for(const id of[...(B.maps||[]),B.bossMap,'town_'+b]){const m=MAPS[id];if(m&&!m.h)m.h=autoHeights(id,m,P)}}
+
+/* ---- Prisms (maps with prisms:1) ----
+   Light runs in straight lines between gem crystals in the same row or column, over the open floor between them.
+   A unit standing in a beam attacks with +15 Hit and +10 Crit (calc in 06-rules.js). Walls, rocks and other crystals block a beam. */
+const PRISM_HIT=15,PRISM_CRIT=10;
+function beamSet(){const s=new Set();if(!BATTLE||!BATTLE.prisms)return s;const gem=(x,y)=>!!GEM_ART[ter(x,y).k];
+  const run=(cells)=>{let last=-1;cells.forEach(([x,y],i)=>{if(gem(x,y)){if(last>=0&&i-last>1&&cells.slice(last+1,i).every(([a,b])=>ter(a,b).c<99&&!gem(a,b)))cells.slice(last+1,i).forEach(([a,b])=>s.add(key(a,b)));last=i}else if(ter(x,y).c>=99)last=-1})};
+  for(let y=0;y<MH;y++)run(Array.from({length:MW},(_,x)=>[x,y]));for(let x=0;x<MW;x++)run(Array.from({length:MH},(_,y)=>[x,y]));return s}
+const inBeam=u=>!!(BATTLE&&BATTLE.prisms&&beamSet().has(key(u.x,u.y)));
+function beamFade(){const B=beamSet();boardEl.querySelectorAll('.tile[data-k]').forEach(e=>e.classList.toggle('beam',B.has(e.dataset.k)))}
