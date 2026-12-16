@@ -15,7 +15,7 @@ const propGround=(k,gk)=>k==='cactus'?'t-sand'/* cacti always stand on sand */:O
 texStyle.textContent+=Object.keys(PROPS).filter(k=>!OVER_T.includes(k)&&!['boulder','cactus','greattree'].includes(k)).map(k=>`.t-g-${k}{background:url(${propGroundArt(k)}) 0 0/100% 100%}`).join('');
 /* stand a prop on tile x,y (called by buildBoard). Its base sits a little below the tile's centre */
 /* other regions' boulders: CraftPix rocks (art/props/<name>.png, padded square, scale × the boulder's size). Regions not listed keep the plain boulder */
-const REGION_ROCKS={desert:[['sand-rock',1.1]],snow:[['ice-block',.9],['snow-peaks',1.1]],forest:[['moss-rock',1.1]],swamp:[['moss-rock',1.1]],mountain:[['red-spire',1.1]],/* the Volcanic Isle: red spires */heart:[['red-spire',1.1]]};
+const REGION_ROCKS={desert:[['sand-rock',1.1]],snow:[['ice-block',.9],['snow-peaks',1.1]],forest:[['moss-rock',1.1]],swamp:[['moss-rock',1.1]],mountain:[['red-spire',1.1]],/* the Volcanic Isle: red spires */heart:[['red-spire',1.1]],/* the Gem Caverns: the same stalagmites */cavern:[['red-spire',1.1]]};
 /* tile kinds drawn with CraftPix rocks in every region: the desert's Sandstone Rocks (k) are six upright brown rocks (from the isometric tile sheet), mirrored on every other tile
    (the pale stone piles were drawn from above, so they looked like they were lying flat) */
 /* ROCK_W: widest a single rock prop is drawn, in px (a tile is 68 wide) */
