@@ -65,8 +65,8 @@ Object.assign(TER,{
   'F':{n:'Flagstones',k:'flagstone',c:1,av:0,df:0},
   /* a cobbled Stone Bridge (B) and a Dirt Path (P): plain ground, just drawn differently */
   'B':{n:'Stone Bridge',k:'stonebridge',c:1,av:0,df:0},'A':{n:'Dirt Path',k:'path',c:1,av:0,df:0},
-  /* a Great Tree (T) blocks the way and holds a GreatTree object with HP; fell it and it crashes over in the direction with the most
-     water ahead (fallDir), turning up to 4 tiles into a Fallen Log (L): a bridge over water, cover on land */
+  /* a Great Tree (T) blocks the way and holds a GreatTree object with HP; fell it and it crashes over away from whoever felled it
+     (fellTree), turning up to 2 tiles into a Fallen Log (L): a bridge over water, cover on land, 10 damage to foes caught under it */
   'T':{n:'Great Tree',k:'greattree',c:99,av:0,df:0},'L':{n:'Fallen Log',k:'log',c:1,av:10,df:0}
 });
 texStyle.textContent+=['sandstone','quicksand','snow','agate','ice','cave','cavewall','emerald','ruby','sapphire','scorch','bgem-g','bgem-r','bgem-b','bgem-v','spire'].map(k=>`.t-${k}{background:url(${bioTile2(k)}) 0 0/100% 100%}`).join('');
@@ -367,23 +367,27 @@ function shatterCrystal(x,y){setTile(x,y,'H');const D=BATTLE.d=BATTLE.d||MAP.map
   BATTLE.map=MAP;sfx('broke');buildBoard();toast('The crystal shatters. Its shards cut anyone who stands on them')}
 function shardTick(team){for(const u of state.units)if(u.team===team&&u.hp>0&&!u.wall&&TER[MAP[u.y][u.x]]&&TER[MAP[u.y][u.x]].shards){const d=Math.min(SHARD_DMG,u.hp-1);if(d>0){u.hp-=d;pop(u,'-'+d+' shards','dmg')}}}
 /* which way a felled tree falls: the side with the most water (then mud, magma or void) in the next 4 tiles; ties go towards you (down the map) */
-const FALL_LEN=4;
+const FALL_LEN=2,TREE_DMG=10;
 function fallDir(x,y){let best=[0,1],bs=-1;for(const[dx,dy]of[[0,1],[1,0],[-1,0],[0,-1]]){let s=0,wet=0;
     for(let i=1;i<=FALL_LEN;i++){const t=TER[(MAP[y+dy*i]||'')[x+dx*i]];if(!t)break;if(['water','mud','lava'].includes(t.k)||t.v){s++;wet=1}else if(t.c>=99)break;else if(wet){s+=2;break}/* reaches the far bank: a real crossing */}
     if(s>bs){bs=s;best=[dx,dy]}}
   return best}
-/* a Great Tree comes down: its tile becomes ground with a stump on it, up to FALL_LEN tiles ahead become a Fallen Log (over water at the stump's height,
-   so you can walk across). Anyone where it lands takes 8 damage (never fatal). The tree tips over, dust, a shake, then the board redraws */
-function fellTree(x,y){const[dx,dy]=fallDir(x,y),H=HM,h0=H[y][x],gk=(MAP[y].replace(/[TL]/g,'')[0])||'.',cells=[];
+/* a Great Tree comes down: it falls away from whoever felled it (the unit acting when it broke; with no one, e.g. a burn, toward the most water).
+   Its tile becomes ground with a stump on it, up to FALL_LEN tiles beyond become a Fallen Log (over water at the stump's height, so you can walk
+   across). Every foe of the feller where it lands takes TREE_DMG (it can kill). The tree tips over, dust, a shake, then the board redraws */
+function fellerOf(){return phase==='enemy'?acting:(sel&&byId(sel))||(lastActor&&byId(lastActor))||null}
+function fellDir(x,y,f){if(!f||f.wall)return fallDir(x,y);const ax=x-f.x,ay=y-f.y;if(!ax&&!ay)return fallDir(x,y);
+  return Math.abs(ax)>=Math.abs(ay)?[Math.sign(ax),0]:[0,Math.sign(ay)]}
+function fellTree(x,y){const f=fellerOf(),[dx,dy]=fellDir(x,y,f),H=HM,h0=H[y][x],gk=(MAP[y].replace(/[TL]/g,'')[0])||'.',cells=[];
   setTile(x,y,TER[gk]&&TER[gk].c<99?gk:'.');(BATTLE.stumps=BATTLE.stumps||[]).push(key(x,y));/* drawn as a stump (no effect on play) */
   for(let i=1;i<=FALL_LEN;i++){const cx=x+dx*i,cy=y+dy*i,t=TER[(MAP[cy]||'')[cx]];if(!t||t.v||(t.c>=99&&!['water','mud','lava'].includes(t.k)))break;
     const wet=t.c>=99;setTile(cx,cy,'L');if(wet)H[cy][cx]=Math.max(H[cy][cx],h0-(i>2?1:0));cells.push([cx,cy])}
   BATTLE.map=MAP;BATTLE.h=H.map(r=>r.join(''));
-  for(const u of state.units)if(u.hp>0&&!u.wall&&cells.some(([a,b])=>a===u.x&&b===u.y)){const d=Math.min(8,u.hp-1);if(d>0){u.hp-=d;pop(u,'-'+d,'dmg')}}
+  let kill=0;for(const u of state.units)if(u.hp>0&&!u.wall&&(!f||hostile(u,f))&&cells.some(([a,b])=>a===u.x&&b===u.y)){const d=Math.min(TREE_DMG,u.hp);u.hp-=d;pop(u,'-'+d,'crit');if(u.hp<=0)kill=1}
   sfx('earth');toast('The Great Tree comes crashing down!');
   const pr=boardEl.querySelector(`.prop[data-k="${key(x,y)}"]`),right=dx>0||dy<0;
   if(pr){pr.style.transformOrigin='50% 92%';pr.animate([{rotate:'0deg'},{rotate:(right?78:-78)+'deg'}],{duration:D(560),easing:'cubic-bezier(.55,0,1,.45)',fill:'forwards'})}
-  setTimeout(()=>{shake();for(const[cx,cy]of cells){const p=tileTop(cx,cy,vhOf(cx,cy));fxPlay(FX.smoke,p.x,p.y+TH/2,{k:1.6})}buildBoard();render()},D(560))}
+  setTimeout(()=>{shake();for(const[cx,cy]of cells){const p=tileTop(cx,cy,vhOf(cx,cy));fxPlay(FX.smoke,p.x,p.y+TH/2,{k:1.6})}if(kill)state.units=state.units.filter(o=>o.hp>0);buildBoard();render();if(kill)checkEnd()},D(560))}
 function actBiome(){const a=run&&run.act||1;if(a>=3)return BIOMES.heart;
   return BIOMES[run&&run.biomes&&run.biomes[a-1]]||BIOMES.forest}
 /* bosses lumber: they move, but only a couple of tiles a turn */
