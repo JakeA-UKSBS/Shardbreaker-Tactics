@@ -187,6 +187,34 @@ function goalShort(){const c=BATTLE,g=c.goal||'boss',b=state.units.find(u=>u.bos
   if(g==='rout')return`Rout · ${foesLeft()} left`;
   if(g==='defend')return`Hold · turn ${Math.min(state.turn,c.turns)}/${c.turns}`;
   return`Defeat ${b?b.name.replace(/^(The|Captain|Matron) /,'').replace(/ the .*/,''):'boss'}`}
+/* ---- bonus objectives: one in each normal battle; doing it pays BONUS_GOLD after the win ----
+   break: break every crystal and vase on the map (maps that have them). elite: defeat the marked foe (the strongest) by the end of turn BONUS_TURN.
+   Kept in state, so restarting the fight resets it. */
+const BONUS_GOLD=20,BONUS_TURN=4,BREAKABLE=['AmethystCrystal','Vase'];
+function bonusSetup(){if(!BATTLE||BATTLE.goal!=='rout')return;
+  if(state.units.some(u=>BREAKABLE.includes(u.cls))){state.bonus={k:'break'};return}
+  const es=state.units.filter(u=>u.team==='e'&&!u.wall&&!u.boss);if(!es.length)return;
+  const pow=u=>u.maxhp+u.str+u.mag+u.def+u.res+u.spd,e=es.reduce((a,b)=>pow(b)>pow(a)?b:a);e.mark=1;state.bonus={k:'elite',id:e.id,name:e.name,by:BONUS_TURN}}
+const bonusLeft=()=>state.units.filter(u=>BREAKABLE.includes(u.cls)&&u.hp>0).length;
+function bonusState(){const b=state&&state.bonus;if(!b)return null;if(b.done)return'done';if(b.failed)return'failed';
+  if(b.k==='break'){if(bonusLeft())return'open'}
+  else{if(state.units.some(u=>u.id===b.id&&u.hp>0))return state.turn>b.by?(b.failed=1,'failed'):'open';if(state.turn>b.by)return(b.failed=1,'failed')}
+  b.done=1;toast(`Bonus done: +${BONUS_GOLD} gold after the fight`);return'done'}
+function bonusShort(){const s=bonusState();if(!s)return'';const b=state.bonus;
+  const what=b.k==='break'?`Break every crystal and vase${s==='open'?` <span class="on">${bonusLeft()} left</span>`:''}`:`Defeat the marked ${b.name} by turn ${b.by}`;
+  return s==='done'?`${what} <span class="ok">✓ +${BONUS_GOLD} gold</span>`:s==='failed'?`<s>${what}</s> <span class="on">missed</span>`:what}
+/* ---- what the magma or avalanche does next turn: its tiles are marked on the map (hazardTiles) and named in the goal box ---- */
+function hazardTiles(){const s=new Set();if(!BATTLE||!state)return s;const t=state.turn;
+  if(BATTLE.avalanche){const y=avRow()+1;if(y>=0&&y<=MH-1-AV_LEFT)for(let x=0;x<MW;x++){const tt=TER[MAP[y][x]];if(tt&&!tt.v)s.add(key(x,y))}}
+  if(BATTLE.rising){const L=magmaLevel(t+1),now=magmaLevel(t);if(L>now){const m=magmaMap(BATTLE.orig,BATTLE.h,L);m.forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='l'&&MAP[y][x]!=='l')s.add(key(x,y))}))}}
+  return s}
+function hazardText(){if(!BATTLE)return'';const t=state.turn;
+  if(BATTLE.avalanche){const y=avRow()+1;if(y<0)return`Avalanche from the top <span class="on">in ${-y+1} turns</span>`;if(y<=MH-1-AV_LEFT)return`Avalanche buries row ${y+1} <span class="on">next turn (marked)</span>`;return'Avalanche over'}
+  if(BATTLE.rising){const L=magmaLevel(t+1),now=magmaLevel(t);
+    if(L>now)return`Magma rises <span class="on">next turn (marked)</span>`;
+    if(L<now)return now<=0?'Magma drains next turn <span class="on">chest revealed</span>':`Magma sinks <span class="on">next turn</span>`;
+    let n=1;while(magmaLevel(t+n)===now&&n<20)n++;return now<0?`Crater clear <span class="on">magma back in ${n} turns</span>`:''}
+  return''}
 function loseText(){return BATTLE.villager?'Every unit falls, or the villager does':'Every unit falls'}
 function checkEnd(){if(over)return;
   if(!state.units.some(u=>u.team==='p'&&!u.summon)||BATTLE.villager&&!state.units.some(u=>u.villager&&u.hp>0)){over='lose';render();loseScreen();return}

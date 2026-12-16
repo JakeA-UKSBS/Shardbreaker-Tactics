@@ -152,13 +152,20 @@ button.it.sel {
 }
 .obj b {
   display: inline-block;
-  min-width: 34px;
+  min-width: 50px;
   color: var(--gold);
   font-family: var(--display);
   letter-spacing: 0.06em;
 }
 .obj div:last-child b {
   color: var(--red);
+}
+.obj .hz b {
+  color: #ff8a3d;
+}
+.obj .ok {
+  color: #8fd18f;
+  margin-left: 4px;
 }
 .obj.dim {
   opacity: 0;
