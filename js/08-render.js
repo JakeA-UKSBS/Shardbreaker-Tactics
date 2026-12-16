@@ -116,9 +116,10 @@ function render(){breakWalls();
       const was=+el.dataset.bars||u.bars;el.dataset.bars=bb.n;if(bb.n<was&&u.hp>0){pop(u,'The shell shatters!','dmg');sfx('broke');{const sm=MON_SHEET[u.cls]&&MON_SHEET[u.cls].smash;if(sm!=null){shake();sheetPlay(u,[sm,sm,sm,sm,sm])}}/* the Heart bursts apart, then pulls back together */if(u.cls==='CrystalHeart')sfx('heartbeat-crystalheart-fast');toast(`${u.name} cracks: ${bb.n} bar${bb.n===1?'':'s'} left`)}}}
   }
   for(const id in uEls)if(!live.has(id)){uEls[id].remove();delete uEls[id]}
-  propsRender();aimFade();darkFade();beamFade();
+  propsRender();aimFade();darkFade();beamFade();{const H=hazardTiles();boardEl.querySelectorAll('.tile[data-k]').forEach(e=>e.classList.toggle('warn',H.has(e.dataset.k)))}
   $('#turn').textContent=`Floor ${run?run.n:1} · Turn ${state.turn}`+(phase==='enemy'?' · Enemy':'');
   $('#obj').innerHTML=`<div><b>Goal</b>${goalShort()}</div><div><b>Lose</b>${loseText()}</div>`;
+  {const bo=bonusShort(),hz=hazardText(),o2=$('#obj2');o2.hidden=!(bo||hz);o2.innerHTML=(bo?`<div><b>Bonus</b>${bo}</div>`:'')+(hz?`<div class="hz"><b>Hazard</b>${hz}</div>`:'')}/* the bonus and hazard: their own box to the right */
   const idle=phase==='player'&&!busy&&!over;
 
   $('#btnEnd').disabled=!idle;

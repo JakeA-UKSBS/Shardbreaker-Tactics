@@ -52,7 +52,7 @@ async function winScreen(){
   run.roster.push(...hurt.map(s=>{const r=clone(s);injure(r);r.hp=1;r.acted=false;r.stone=0;r.psn=0;r.st={};return r}));
   const bossWin=run.kind==='boss',final=bossWin&&(run.act||1)>=ACTS,rw=battleRewards();
   if(dead.length){run.lost=(run.lost||0)+dead.length;(run.fallen=run.fallen||[]).push(...dead.map(u=>({n:u.name,c:CLS[u.cls].n,act:run.act||1,floor:run.n})))}if(bossWin&&!prof.bosses.includes(actBiome().id)){prof.bosses.push(actBiome().id);saveProf()}
-  const gg=(GOLDWIN[run.kind]||GOLDWIN.battle)+(R('plenty')?15:0)+(rw.gold||0);run.gold=gold()+gg;afterFightMeals();
+  const gg=(GOLDWIN[run.kind]||GOLDWIN.battle)+(R('plenty')?15:0)+(rw.gold||0)+(state.bonus&&state.bonus.done?BONUS_GOLD:0);/* the bonus objective */run.gold=gold()+gg;afterFightMeals();
   /* beating the Crystal Heart ends the run: straight to Victory, no floor summary, loot or skills */
   /* beating the Crystal Heart ends the run: straight to Victory, no spoils */
   if(!final){const note={};for(const u of fallen)note[u.id]=dead.includes(u)?'Fallen for good':'Back up at 1 HP, Injured';

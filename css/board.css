@@ -615,3 +615,17 @@
   visibility: hidden;
   pointer-events: none;
 }
+
+/* the magma or avalanche reaches these tiles next turn */
+.board.iso .tile.warn {
+  box-shadow: inset 0 0 0 2px #ff7a2e, inset 0 0 14px #ff5a1e;
+  animation: warnPulse 1s ease-in-out infinite alternate;
+}
+@keyframes warnPulse {
+  from {
+    filter: brightness(1);
+  }
+  to {
+    filter: brightness(1.5) saturate(1.4);
+  }
+}

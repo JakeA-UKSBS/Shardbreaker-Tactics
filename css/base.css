@@ -152,13 +152,20 @@ button.it.sel {
 }
 .obj b {
   display: inline-block;
-  min-width: 34px;
+  min-width: 50px;
   color: var(--gold);
   font-family: var(--display);
   letter-spacing: 0.06em;
 }
 .obj div:last-child b {
   color: var(--red);
+}
+.obj .hz b {
+  color: #ff8a3d;
+}
+.obj .ok {
+  color: #8fd18f;
+  margin-left: 4px;
 }
 .obj.dim {
   opacity: 0;
@@ -299,6 +306,34 @@ body.preview .vp {
 .obj div:last-child b {
   min-width: 52px;
 }
+/* the bonus and hazard box, right of the goal: every line the same size */
+.obj:has(+ .obj2:not([hidden])) {
+  margin-right: 0;
+}
+.obj2 {
+  margin-left: 8px;
+}
+.obj2 div,
+.obj2 div:first-child,
+.obj2 div:last-child {
+  font-size: 12px;
+  font-weight: 400;
+  opacity: 1;
+  color: var(--fg);
+}
+.obj2 div b,
+.obj2 div:first-child b,
+.obj2 div:last-child b {
+  font-size: 12px;
+  min-width: 56px;
+  color: var(--gold);
+}
+.obj2 div.hz b {
+  color: #ff8a3d;
+}
+.obj2[hidden] {
+  display: none;
+}
 
 /* floor / turn / run time, in the battle bar beside End Turn */
 .turnbox {
@@ -318,6 +353,10 @@ body.preview .vp {
     order: 9;
     flex-basis: 100%;
     box-sizing: border-box;
+  }
+  .obj2 {
+    order: 10;
+    margin-left: 0;
   }
   .turnbox {
     margin-left: auto;
