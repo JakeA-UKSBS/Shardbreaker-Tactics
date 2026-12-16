@@ -5,13 +5,13 @@
    instead of being painted flat onto the diamond. Solid ones (boulders, rocks, spires) no longer raise a block. */
 const PROPS={forest:1.3,hill:1,cliff:1.1,crag:1.1,boulder:1.15,
   mangrove:1.25,curse:1.15,sandstone:1,agate:1,emerald:1,ruby:1,sapphire:1,malachite:.9,
-  'bgem-g':1,'bgem-r':1,'bgem-b':1,'bgem-v':1,spire:1.45,cactus:1.35,greattree:2.6,vase:1};
+  'bgem-g':1,'bgem-r':1,'bgem-b':1,'bgem-v':1,spire:1.45,cactus:1.35,greattree:2.6,vase:1,amcrystal:1};
 /* the feature alone (transparent round it), and the ground under it */
 function propArt(k,used){if(OVER_T.includes(k))return tileArt(k,used,true);if(k==='boulder')return boulderArt();
   return art('tiles/'+k+'-bare')}
 function propGroundArt(k){return art('tiles/'+k+'-ground')}
 /* the ground class: the shared features (trees, boulders...) sit on the map's usual ground, region features on their own */
-const propGround=(k,gk)=>k==='cactus'?'t-sand'/* cacti always stand on sand */:OVER_T.includes(k)||['boulder','curse','greattree','vase'].includes(k)?'t-'+gk:'t-g-'+k;
+const propGround=(k,gk)=>k==='cactus'?'t-sand'/* cacti always stand on sand */:OVER_T.includes(k)||['boulder','curse','greattree','vase','amcrystal'].includes(k)?'t-'+gk:'t-g-'+k;
 texStyle.textContent+=Object.keys(PROPS).filter(k=>!OVER_T.includes(k)&&!['boulder','cactus','greattree'].includes(k)).map(k=>`.t-g-${k}{background:url(${propGroundArt(k)}) 0 0/100% 100%}`).join('');
 /* stand a prop on tile x,y (called by buildBoard). Its base sits a little below the tile's centre */
 /* other regions' boulders: CraftPix rocks (art/props/<name>.png, padded square, scale × the boulder's size). Regions not listed keep the plain boulder */
@@ -32,6 +32,7 @@ const KIND_ROCKS={sandstone:[['desert-rock-1',1.2],['desert-rock-2',1.2],['deser
   greattree:[['fm-willow',.85]],
   /* a breakable vase (V): a Vase object with 1 HP; broken, it leaves vase-shards (an Items decoration) */
   vase:[['vase',.65]],
+  amcrystal:[['crystal-purple',1]],
   /* the swamp's Mangrove Roots: rooted swamp trees */
   mangrove:[['swamp-tree-1',1.25],['swamp-tree-2',1.25],['swamp-tree-3',1.3],['swamp-tree-4',1.3]]};
 /* items placed by the map (MAPS.<id>.d, painted with the map editor's Items tool), one character a tile ('0' none, then ITEM_CODES):
@@ -42,7 +43,8 @@ const DECOR_ITEMS=[['bone-skull',1.8,1]/* the horned skull: big, about 2×2 */,[
   /* sdavgha's Dungeon, Castle & Mine props */
   ['dungeon-lever',.7],['dungeon-pillar-broken',1,0,'block'],['cave-mushrooms-blue',.65],['cave-pool',.95],['ice-barrel',.8,0,'block'],['brazier-blue',.8],['dragon-skull',2,0,'block'],
   /* Tom's crystals, to place anywhere */
-  ['crystal-blue',1],['crystal-red',1],['crystal-teal',1],['crystal-purple',1],['crystal-orange',1],['crystal-yellow',1]];
+  ['crystal-blue',1],['crystal-red',1],['crystal-teal',1],['crystal-purple',1],['crystal-orange',1],['crystal-yellow',1],
+  ['crystal-purple',.4,0,'shard']/* what's left of a broken Amethyst Crystal */];
 function itemAt(x,y){const D=BATTLE&&BATTLE.d,c=D&&D[y]&&D[y][x];return c?ITEM_CODES.indexOf(c)+1:0}
 /* decorations marked 'block' (the sphinxes, ankh, throne, cart) stand in the way like the Great Tree: no unit moves onto them or starts there.
    D = a map's item rows, M = its terrain rows (a feature tile's item is its art, not a decoration) */
@@ -156,3 +158,24 @@ function autoHeights(id,m,P){
 }
 for(const b in BIOMES){const B=BIOMES[b],P=HPROF[b];if(!P)continue;
   for(const id of[...(B.maps||[]),B.bossMap,'town_'+b]){const m=MAPS[id];if(m&&!m.h)m.h=autoHeights(id,m,P)}}
+
+/* ---- Prisms (maps with prisms:1) ----
+   Light runs in straight lines between gem crystals in the same row or column, over the open floor between them.
+   A unit standing in a beam attacks with +15 Hit and +10 Crit (calc in 06-rules.js). Walls, rocks and other crystals block a beam. */
+const PRISM_HIT=15,PRISM_CRIT=10;
+function beamSet(){const s=new Set();if(!BATTLE||!BATTLE.prisms)return s;const gem=(x,y)=>!!GEM_ART[ter(x,y).k];
+  const run=(cells)=>{let last=-1;cells.forEach(([x,y],i)=>{if(gem(x,y)){if(last>=0&&i-last>1&&cells.slice(last+1,i).every(([a,b])=>ter(a,b).c<99&&!gem(a,b)))cells.slice(last+1,i).forEach(([a,b])=>s.add(key(a,b)));last=i}else if(ter(x,y).c>=99)last=-1})};
+  for(let y=0;y<MH;y++)run(Array.from({length:MW},(_,x)=>[x,y]));for(let x=0;x<MW;x++)run(Array.from({length:MH},(_,y)=>[x,y]));return s}
+const inBeam=u=>!!(BATTLE&&BATTLE.prisms&&beamSet().has(key(u.x,u.y)));
+function beamFade(){const B=beamSet();boardEl.querySelectorAll('.tile[data-k]').forEach(e=>e.classList.toggle('beam',B.has(e.dataset.k)))}
+/* ---- the Glowing Grotto (maps with dark:1) ----
+   The cave is dark: you only see what your units (3 tiles round each) or a glowing crystal (2 tiles round each gem tile) light up.
+   Enemies in the dark are hidden: they can't be targeted or inspected, and don't show in the danger zone. They still see you. */
+const LIGHT_UNIT=3,LIGHT_GEM=2;let LIT=null;
+function litSet(){const s=new Set(),add=(cx,cy,r)=>{for(let y=Math.max(0,cy-r);y<=Math.min(MH-1,cy+r);y++)for(let x=Math.max(0,cx-r);x<=Math.min(MW-1,cx+r);x++)if(Math.abs(x-cx)+Math.abs(y-cy)<=r)s.add(key(x,y))};
+  for(const u of state.units)if(u.team==='p'&&u.hp>0&&!u.wall)add(u.x,u.y,LIGHT_UNIT);
+  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(GEM_ART[ter(x,y).k])add(x,y,LIGHT_GEM);return s}
+const unseen=u=>!!(BATTLE&&BATTLE.dark&&u.team==='e'&&!(LIT||litSet()).has(key(u.x,u.y)));
+function darkFade(){if(!BATTLE||!BATTLE.dark){LIT=null;return}LIT=litSet();
+  boardEl.querySelectorAll('.tile[data-k],.blk[data-k],img.prop[data-k]').forEach(e=>e.classList.toggle('unlit',!LIT.has(e.dataset.k)));
+  for(const u of state.units)if(u.team==='e'&&uEls[u.id])uEls[u.id].classList.toggle('hid',!LIT.has(key(u.x,u.y)))}
