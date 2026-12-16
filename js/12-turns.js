@@ -187,18 +187,18 @@ function goalShort(){const c=BATTLE,g=c.goal||'boss',b=state.units.find(u=>u.bos
   if(g==='rout')return`Rout · ${foesLeft()} left`;
   if(g==='defend')return`Hold · turn ${Math.min(state.turn,c.turns)}/${c.turns}`;
   return`Defeat ${b?b.name.replace(/^(The|Captain|Matron) /,'').replace(/ the .*/,''):'boss'}`}
-/* ---- sleepers: in about half the normal battles, a cluster of 3 foes (the furthest from the squad and its 2 nearest) spawns together
-   and stays still, asleep (Zz), until one of your units comes within SLEEP_RANGE of any of them or one is hurt: then all wake together.
-   Checked at the start of each enemy phase. */
-const SLEEP_RANGE=6,SLEEP_CHANCE=.5;
-function sleepSetup(){if(!BATTLE||BATTLE.goal!=='rout'||rand()>=SLEEP_CHANCE)return;
-  const ps=state.units.filter(u=>u.team==='p'),es=state.units.filter(u=>u.team==='e'&&!u.wall&&!u.boss&&!u.elder&&!(u.sz>1));if(es.length<4)return;
-  const far=u=>Math.min(...ps.map(p=>man(p,u))),a=es.reduce((x,y)=>far(y)>far(x)?y:x),near=es.filter(u=>u!==a).sort((x,y)=>man(a,x)-man(a,y)).slice(0,2);
+/* ---- sleepers (maps with sleepers:1, one battle map per region): a cluster of up to 3 foes (the furthest from the squad and its
+   nearest) spawns together and stays still until one of your units comes within SLEEP_RANGE of any of them or one is hurt: then all
+   wake together. Checked at the start of each enemy phase. Nothing marks them. */
+const SLEEP_RANGE=6;
+function sleepSetup(){if(!BATTLE||BATTLE.goal!=='rout'||!BATTLE.sleepers)return;
+  const ps=state.units.filter(u=>u.team==='p'),es=state.units.filter(u=>u.team==='e'&&!u.wall&&!u.boss&&!u.elder&&!(u.sz>1));if(es.length<3)return;
+  const far=u=>Math.min(...ps.map(p=>man(p,u))),a=es.reduce((x,y)=>far(y)>far(x)?y:x),near=es.filter(u=>u!==a).sort((x,y)=>man(a,x)-man(a,y)).slice(0,Math.min(2,es.length-2));
   const taken=new Set(state.units.filter(u=>!near.includes(u)).map(u=>key(u.x,u.y)));
   for(const u of near){const p=freeNear(a.x,a.y,taken,u);u.x=p.x;u.y=p.y;taken.add(key(p.x,p.y))}
   for(const u of[a,...near])u.sleep=1}
 function wakeCheck(){const zs=state.units.filter(u=>u.sleep&&u.hp>0);if(!zs.length)return;
-  if(zs.some(z=>z.hp<z.maxhp||state.units.some(p=>p.team==='p'&&p.hp>0&&!p.wall&&man(p,z)<=SLEEP_RANGE))){zs.forEach(z=>{z.sleep=0;pop(z,'Awake!','miss')});toast('The sleeping foes wake up!')}}
+  if(zs.some(z=>z.hp<z.maxhp||state.units.some(p=>p.team==='p'&&p.hp>0&&!p.wall&&man(p,z)<=SLEEP_RANGE))){zs.forEach(z=>{z.sleep=0});toast('Enemies stir nearby!')}}
 /* ---- bonus objectives: one in each normal battle; doing it pays BONUS_GOLD after the win ----
    elite: in an Elite fight, defeat its Elder by the end of turn BONUS_TURN. break: on maps with crystals or vases, break every one.
    Kept in state, so restarting the fight resets it. */

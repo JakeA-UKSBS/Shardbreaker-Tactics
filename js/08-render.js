@@ -102,7 +102,6 @@ function render(){breakWalls();
     if(!el){el=document.createElement('div');el.innerHTML='<img alt=""><div class="hpb"><i></i></div>';boardEl.appendChild(el);uEls[u.id]=el}
     el.className='unit '+u.team+(u.summon?' sum':'')+(u.stone?' stone':'')+(u.psn?' psn':'')+(u.boss?' boss':'')+(u.acted&&!u.canto&&!(busy&&u.id===lastActor)&&u.team==='p'?' done':'')+(thr.has(u.id)?' threat':'');
     {let s=el.querySelector('.elder-mark');if(u.elder&&u.hp>0&&!s){s=document.createElement('img');s.className='elder-mark';s.alt='Elite';s.src=art('nodes/elite');el.appendChild(s)}else if(!(u.elder&&u.hp>0)&&s)s.remove()}/* an elite fight's Elder: the map's red skull by its health bar */
-    {let z=el.querySelector('.zz');const on=u.sleep&&u.hp>0;if(on&&!z){z=document.createElement('div');z.className='zz';z.textContent='Zz';z.title=`Asleep: wakes when one of your units comes within ${SLEEP_RANGE} tiles, or it's hurt`;el.appendChild(z)}else if(!on&&z)z.remove()}/* a sleeper */
     {let h=el.querySelector('.halo');const on=u.hp>0&&hasSt(u,'halo');if(on&&!h){h=document.createElement('div');h.className='halo';el.appendChild(h)}else if(!on&&h)h.remove()}/* Revivify's halo floats over their head */
     const ub=uBox(u);
     /* units with a move frame (horses: Kaya) show it while they slide to a new tile */

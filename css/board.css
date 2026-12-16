@@ -630,23 +630,6 @@
   }
 }
 
-/* a sleeping foe (sleepers) */
-.unit .zz {
-  position: absolute;
-  right: -2px;
-  top: -10px;
-  font-size: 12px;
-  font-weight: 700;
-  color: #b9c7ff;
-  text-shadow: 0 0 3px #000;
-  pointer-events: none;
-  animation: zzBob 1.6s ease-in-out infinite;
-}
-@keyframes zzBob {
-  50% {
-    translate: 2px -4px;
-  }
-}
 /* Danger on: who each enemy means to attack */
 .board svg.intent {
   position: absolute;
