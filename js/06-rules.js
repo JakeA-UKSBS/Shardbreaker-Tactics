@@ -76,8 +76,9 @@ function calc(x,xw,y,yw,ctx){
   if(has(x,'charger')&&myTurn&&man(origin,x)>=3)pow+=add(bp,'Charger',2);
   if(has(x,'ambush')&&REEDS.has(ter(x.x,x.y).k))pow+=add(bp,'Ambush from the Reeds',3);
   if(has(x,'heroic')&&state.units.some(o=>o!==x&&o.team===x.team&&o.hp>0&&man(o,x)===1))pow+=add(bp,'Heroic',2);
+  if(warded(x))pow+=add(bp,'Ward Crystal',WARD_POW);
   const yf=!!CLS[y.cls].fly;let df=add(bd,xw.mag?'Res':'Def',xw.mag?y.res:y.def)+add(bd,xw.mag?'Gear Res':'Gear Def',xw.mag?gy.res:gy.def)+add(bd,(t.n||'Terrain')+(has(x,'clearShot')&&t.df>0?' (Clear Shot ignores)':''),yf||(has(x,'clearShot')&&t.df>0)?0:t.df)+RB.src.df.reduce((t,[l,v])=>t+add(bd,l,v),0)+SB.src.df.reduce((t,[l,v])=>t+add(bd,l,v),0);if(has(y,'steadfast')&&ctx.phase==='enemy'&&ctx.init!==y)df+=add(bd,'Steadfast',4);
-  if(state.units.some(o=>o!==y&&o.team===y.team&&o.hp>0&&man(o,y)===1&&has(o,'guardian')))df+=add(bd,'Guardian ally',2);if(xw.mag&&state.units.some(o=>o!==y&&o.team===y.team&&o.hp>0&&man(o,y)===1&&has(o,'lightWard')))df+=add(bd,'Light Ward ally',2);
+  if(warded(y))df+=add(bd,'Ward Crystal',WARD_DEF);if(state.units.some(o=>o!==y&&o.team===y.team&&o.hp>0&&man(o,y)===1&&has(o,'guardian')))df+=add(bd,'Guardian ally',2);if(xw.mag&&state.units.some(o=>o!==y&&o.team===y.team&&o.hp>0&&man(o,y)===1&&has(o,'lightWard')))df+=add(bd,'Light Ward ally',2);
   if(y.cls==='CrystalHeart'&&crystalsUp())df+=add(bd,'Blight Crystals',3*crystalsUp());/* +3 Def and Res for each one standing */
   if(has(y,'kinship')&&state.units.some(o=>o.summon&&o.owner===y.id&&o.hp>0&&man(o,y)===1))df+=add(bd,'Kinship',2);
   
