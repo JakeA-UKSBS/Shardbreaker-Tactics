@@ -29,7 +29,16 @@ A snapshot of what's outstanding, as of 24 November 2026. Tick things off or del
 - [ ] Rest site (campfire): its own music track. It currently keeps playing the region's music. Add it to MUSIC (js/16-maps-battles.js) and call music() for it in restNode (js/18-node-map.js).
 - [ ] Player phase and enemy phase stings: short tracks (about 1 to 2 s, so they finish while the banner is up) to replace the generated ones. They go in as `phase` and `ephase` in SFX_FILE (js/05-sound.js); the banner in js/09-fx.js already plays them.
 
+## Maps (the next big job)
+- [ ] Not every map needs a gimmick, but **every map should have a secondary objective or another way to win**: kill an elite, escape, find treasure while fighting, and so on.
+- [ ] Gimmicks being tried out (Dec 2026): rising magma (Volcano Edge), avalanche, darkness (Glowing Grotto), prism beams (Prisms), breakable amethyst and shards (Amethyst Geode). Settle on which stay.
+- [ ] Frozen Crossing: change it so it's not another bridge map.
+- [ ] Yeti's Domain: redo the new edges from the 20×20 resize in the editor.
+- [ ] Gemstone Caverns battle maps: names not decided (natural caves, not mining). Ideas: a bat roost, Echo Hollow, Glimmerdeep.
+- [ ] Defence map props: tents, a statue head, barricades, crates (waiting on art).
+
 ## Decisions to make
+- [ ] **Injuries** (first fall = Injured, second = gone): needs more testing. At Ascension 5 and up every fall is already final; decide if that line should move.
 
 - [ ] **Bridges:** shrink by 1 square (Jake to sort)
 
@@ -42,7 +51,7 @@ The big overhaul is planned; until then, these are thin. Starting weapons are ex
 
 | Who | Weapon type | Other weapons they can use |
 |---|---|---|
-| Lysander | Lyre (instrument) | 0: his Lyre can't attack or heal, and he can't use staves |
+| Lysander | Lyre (instrument) | 0: by design, he doesn't use weapons (his kit is his songs) |
 | Kili, Kaya | Bow | 5: the other bows (Short, Long, Rapid, Hawkeye, Yew Greatbow). Kaya starts with the Horse Bow |
 | Rook | Dagger | 4: Stiletto, Jade Fangs, Steel Knives, Throwing Knives |
 | Rhyn, Jun, Raptor | Sword | 4: Twin Khopesh / Worn Sword, Jade Jian, Gale Sword, Holy Sword |
@@ -90,8 +99,8 @@ Wolves, golems, the Ice Golem and the Blighted Croc have passives (see below); o
 
 **No abilities at all:**
 
-- [ ] Gem Sentinel (crystals)
-- [ ] The Crystal Heart (final boss: Focus passive, no moves)
+- [ ] **Gem Sentinel (crystals): give it abilities. Do this next; it fights in the final boss room, 4 of them since #405**
+- [ ] The Crystal Heart (final boss: Focus passive, no moves). Waiting on its new art; do its moves with that
 - [ ] Spirit Frog (summon; maybe fine as it is)
 
 **Only one ability:**
