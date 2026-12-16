@@ -629,3 +629,8 @@
     filter: brightness(1.5) saturate(1.4);
   }
 }
+
+/* a pulled lever: the same art, flipped */
+.board.iso img.prop[data-p="leverdown"] {
+  transform: scaleX(-1);
+}
