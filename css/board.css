@@ -633,6 +633,7 @@
 /* a pulled lever: the same art, flipped */
 .board.iso img.prop[data-p="leverdown"] {
   transform: scaleX(-1);
+}
 /* an enemy warded by a Ward Crystal */
 .unit.warded img {
   filter: drop-shadow(0 0 2px #ff3b3b) drop-shadow(0 0 5px rgba(255, 40, 60, 0.7));
@@ -649,6 +650,7 @@
   to {
     filter: drop-shadow(0 0 8px #ff2a40) brightness(1.25);
   }
+}
 /* Danger on: who each enemy means to attack */
 .board svg.intent {
   position: absolute;
@@ -666,6 +668,7 @@
   stroke-dasharray: 7 4;
   opacity: 0.9;
   filter: drop-shadow(0 0 2px #000);
+}
 /* Thin Ice: paler, with a few hairline cracks; Cracked Ice: deep cracks, about to give way (drawn on ::before, over the texture) */
 .board.iso .tile.thin {
   filter: brightness(1.12) saturate(0.8);
