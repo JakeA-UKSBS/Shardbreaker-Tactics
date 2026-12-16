@@ -21,7 +21,7 @@ function buildBoard(){
   /* features (trees, rocks, gems...) stand up as props (16b-terrain3d.js) on the map's usual ground */const gc={};for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const t=ter(x,y);if(t.c<99&&!OVER_T.includes(t.k)&&!PROPS[t.k]&&!['flagstone','bridge','stonebridge','path','log'].includes(t.k))/* a fort floor or a bridge isn't the ground trees grow on */gc[t.k]=(gc[t.k]||0)+1}const gk=Object.keys(gc).sort((a,b)=>gc[b]-gc[a])[0]||'plain';
   const firstOf={};
   for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){if(ter(x,y).v)continue;/* void: no tile */const t=document.createElement('div'),k0=ter(x,y).k;const vol=BATTLE&&BATTLE.biome==='mountain',tk=k0==='hill'&&!vol?'stonebridge':k0/* Rubble shows as Stone Bridge for now */,ov=k0==='hill'&&vol?'crag':tk;
-    t.className=PROPS[ov]?'tile '+propGround(ov,gk):'tile t-'+tk;t.dataset.k=key(x,y);{const th=TER[MAP[y][x]]&&TER[MAP[y][x]].thin;if(th)t.classList.add(th>1?'cracked':'thin')}/* Thin / Cracked Ice */
+    const fg=PROPS[ov]&&featGround(ov,x,y);t.className=fg?'tile t-'+fg.k:PROPS[ov]?'tile '+propGround(ov,gk):'tile t-'+tk;if(fg&&fg.v)t.style.backgroundImage=`url(${fg.v})`;t.dataset.k=key(x,y);{const th=TER[MAP[y][x]]&&TER[MAP[y][x]].thin;if(th)t.classList.add(th>1?'cracked':'thin')}/* Thin / Cracked Ice */
     if(!PROPS[ov]){const v=tileVariant(tk,x,y);if(v)t.style.backgroundImage=`url(${v})`}
     const vh=vhOf(x,y),p=tileTop(x,y,vh),z=(x+y)*4;
     Object.assign(t.style,{left:p.x+'px',top:p.y+'px',zIndex:z+1,transform:`matrix(${TW/2/T},${TH/2/T},${-TW/2/T},${TH/2/T},0,0)`});
@@ -52,6 +52,13 @@ const TILE_VARS={plain:[null,null,null,null,'fm-grass-2','fm-grass-3']/* plain-2
 function tileVariant(k,x,y){const V=BATTLE&&BATTLE.v;if(V&&V[y]){const n=+V[y][x]||0,v=n&&(TILE_VARS[k]||[])[n-1];return v&&ART_PNG.has('tiles/'+v)?'art/tiles/'+v+'.png':null}
   const vs=(TILE_VARS[k]||[]).filter(v=>ART_PNG.has('tiles/'+v));if(!vs.length)return null;
   const h=(Math.imul(x+1,73856093)^Math.imul(y+1,19349663))>>>0,i=h%(vs.length*2);return i<vs.length?'art/tiles/'+vs[i]+'.png':null}
+/* the ground under a tree, rock or crystal: whatever ground surrounds it (the commonest ground kind and art among its 8 neighbours), so it matches
+   the tiles painted round it. Cacti keep their sand and mangroves their own roots; a feature with no plain ground beside it keeps the old pick */
+function featGround(k,x,y){if(['cactus','mangrove'].includes(k))return null;const n={};
+  for(const[dx,dy]of[[0,-1],[1,0],[0,1],[-1,0],[-1,-1],[1,-1],[1,1],[-1,1]]){const a=x+dx,b=y+dy;if(!MAP[b]||!MAP[b][a])continue;const t=ter(a,b);
+    if(t.v||t.c>=99||PROPS[t.k]||OVER_T.includes(t.k)||['flagstone','bridge','stonebridge','path','log'].includes(t.k))continue;
+    const v=tileVariant(t.k,a,b),id=t.k+'|'+(v||'');(n[id]=n[id]||{k:t.k,v,c:0}).c++}
+  const best=Object.values(n).sort((p,q)=>q.c-p.c)[0];return best||null}
 const SIDEC={};
 function sideColor(src,cb){if(SIDEC[src])return cb(SIDEC[src]);const im=new Image();im.onload=()=>{const cv=document.createElement('canvas');cv.width=cv.height=1;const cx=cv.getContext('2d');cx.drawImage(im,0,0,1,1);let d;try{d=cx.getImageData(0,0,1,1).data}catch(_){return}/* opened from file://: PNG art can't be read back, keep the default */cb(SIDEC[src]=`rgb(${d[0]},${d[1]},${d[2]})`)};im.src=src}
 function threatMap(){const m=new Map();for(const e of state.units.filter(u=>u.team==='e'&&u.hp>0&&!u.fresh&&!unseen(u))){const ms=reach(e),all=new Set([...ms,...fringeOf(e,ms)]);for(const k of all){if(!m.has(k))m.set(k,[]);m.get(k).push(e.id)}}return m}
