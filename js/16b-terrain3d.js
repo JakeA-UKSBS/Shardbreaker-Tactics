@@ -166,3 +166,14 @@ function beamSet(){const s=new Set();if(!BATTLE||!BATTLE.prisms)return s;const g
   for(let y=0;y<MH;y++)run(Array.from({length:MW},(_,x)=>[x,y]));for(let x=0;x<MW;x++)run(Array.from({length:MH},(_,y)=>[x,y]));return s}
 const inBeam=u=>!!(BATTLE&&BATTLE.prisms&&beamSet().has(key(u.x,u.y)));
 function beamFade(){const B=beamSet();boardEl.querySelectorAll('.tile[data-k]').forEach(e=>e.classList.toggle('beam',B.has(e.dataset.k)))}
+/* ---- the Glowing Grotto (maps with dark:1) ----
+   The cave is dark: you only see what your units (3 tiles round each) or a glowing crystal (2 tiles round each gem tile) light up.
+   Enemies in the dark are hidden: they can't be targeted or inspected, and don't show in the danger zone. They still see you. */
+const LIGHT_UNIT=3,LIGHT_GEM=2;let LIT=null;
+function litSet(){const s=new Set(),add=(cx,cy,r)=>{for(let y=Math.max(0,cy-r);y<=Math.min(MH-1,cy+r);y++)for(let x=Math.max(0,cx-r);x<=Math.min(MW-1,cx+r);x++)if(Math.abs(x-cx)+Math.abs(y-cy)<=r)s.add(key(x,y))};
+  for(const u of state.units)if(u.team==='p'&&u.hp>0&&!u.wall)add(u.x,u.y,LIGHT_UNIT);
+  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(GEM_ART[ter(x,y).k])add(x,y,LIGHT_GEM);return s}
+const unseen=u=>!!(BATTLE&&BATTLE.dark&&u.team==='e'&&!(LIT||litSet()).has(key(u.x,u.y)));
+function darkFade(){if(!BATTLE||!BATTLE.dark){LIT=null;return}LIT=litSet();
+  boardEl.querySelectorAll('.tile[data-k],.blk[data-k],img.prop[data-k]').forEach(e=>e.classList.toggle('unlit',!LIT.has(e.dataset.k)));
+  for(const u of state.units)if(u.team==='e'&&uEls[u.id])uEls[u.id].classList.toggle('hid',!LIT.has(key(u.x,u.y)))}
