@@ -630,6 +630,22 @@
   }
 }
 
+/* an enemy warded by a Ward Crystal */
+.unit.warded img {
+  filter: drop-shadow(0 0 2px #ff3b3b) drop-shadow(0 0 5px rgba(255, 40, 60, 0.7));
+}
+/* a Ward Crystal: a pulsing red glow, so it reads apart from the ruby gem clusters */
+.board.iso img.prop[data-p="wardcrystal"],
+.unit img[src*="crystal-red"] {
+  animation: wardPulse 1.4s ease-in-out infinite alternate;
+}
+@keyframes wardPulse {
+  from {
+    filter: drop-shadow(0 0 3px #ff3b3b);
+  }
+  to {
+    filter: drop-shadow(0 0 8px #ff2a40) brightness(1.25);
+  }
 /* Danger on: who each enemy means to attack */
 .board svg.intent {
   position: absolute;

@@ -202,7 +202,7 @@ function wakeCheck(){const zs=state.units.filter(u=>u.sleep&&u.hp>0);if(!zs.leng
 /* ---- bonus objectives: one in each normal battle; doing it pays BONUS_GOLD after the win ----
    elite: in an Elite fight, defeat its Elder by the end of turn BONUS_TURN. break: on maps with crystals or vases, break every one.
    Kept in state, so restarting the fight resets it. */
-const BONUS_GOLD=20,BONUS_TURN=4,BREAKABLE=['AmethystCrystal','Vase'];
+const BONUS_GOLD=20,BONUS_TURN=4,BREAKABLE=['AmethystCrystal','Vase','WardCrystal'];
 function bonusSetup(){if(!BATTLE||BATTLE.goal!=='rout')return;
   const e=state.units.find(u=>u.elder);if(e){state.bonus={k:'elite',id:e.id,name:e.name,by:BONUS_TURN};return}
   if(state.units.some(u=>BREAKABLE.includes(u.cls)))state.bonus={k:'break'}}
