@@ -696,11 +696,17 @@
   pointer-events: none;
   background: url("../art/props/swamp-bubbles.png") 0 0 / 1200% 100% no-repeat;
   image-rendering: pixelated;
-  animation: bubbles 2.4s steps(12) infinite;
+  animation: bubbles 5s infinite;
 }
+/* the 8 bubble frames over the first 1.6s, then the blank frame until the next round */
 @keyframes bubbles {
-  to {
-    background-position: 109.0909% 0;
+  0% {
+    background-position: 0 0;
+    animation-timing-function: steps(8, end);
+  }
+  32%,
+  100% {
+    background-position: 72.7273% 0;
   }
 }
 
