@@ -336,12 +336,12 @@ function breakVase(x,y){const n={};MAP.forEach(r=>[...r].forEach(c=>{const t=TER
   setTile(x,y,g);const D=BATTLE.d=BATTLE.d||MAP.map(r=>'0'.repeat(r.length));D[y]=D[y].slice(0,x)+ITEM_CODES[DECOR_ITEMS.findIndex(i=>i[0]==='vase-shards')]+D[y].slice(x+1);
   state.gold=(state.gold||0)+10;const salve=rand()<.5;if(salve)(state.loot=state.loot||[]).push('salve');
   BATTLE.map=MAP;sfx('broke');buildBoard();notify('Vase broken',salve?'A salve and 10 gold, added to the spoils.':'10 gold, added to the spoils.',art('props/vase-shards'))}
-/* Ward Crystals (M): breakable walls (14 HP) that ward every enemy while at least one stands: +WARD_POW Str/Mag and +WARD_DEF Def/Res,
-   shown as 'Ward Crystal' in the forecast and a red glow on warded enemies. Breaking the last one lifts it. */
-const WARD_POW=2,WARD_DEF=2;
-const warded=u=>u&&u.team==='e'&&!u.wall&&!!state&&state.units.some(w=>w.cls==='WardCrystal'&&w.hp>0);
+/* Ward Crystals (M): breakable walls (14 HP) that ward every enemy within WARD_RANGE tiles of a standing one: +WARD_POW Str/Mag and
+   +WARD_DEF Def/Res, shown as 'Ward Crystal' in the forecast and a red glow on warded enemies. Breaking a crystal lifts its ward. */
+const WARD_POW=2,WARD_DEF=2,WARD_RANGE=5;
+const warded=u=>u&&u.team==='e'&&!u.wall&&!!state&&state.units.some(w=>w.cls==='WardCrystal'&&w.hp>0&&man(w,u)<=WARD_RANGE);
 function breakWard(x,y){const n={};MAP.forEach(r=>[...r].forEach(c=>{const t=TER[c];if(t&&t.c===1&&!t.v)n[c]=(n[c]||0)+1}));setTile(x,y,Object.keys(n).sort((a,b)=>n[b]-n[a])[0]||'.');
-  BATTLE.map=MAP;sfx('broke');buildBoard();toast(state.units.some(w=>w.cls==='WardCrystal'&&w.hp>0)?'A Ward Crystal shatters':'The last Ward Crystal shatters: the enemy loses its ward')}
+  BATTLE.map=MAP;sfx('broke');buildBoard();toast(state.units.some(w=>w.cls==='WardCrystal'&&w.hp>0)?'A Ward Crystal shatters: its ward is lifted':'The last Ward Crystal shatters: the enemy loses its ward')}
 /* an Amethyst Crystal (J) that breaks leaves Amethyst Shards (H): anyone standing on them at the start of their side's turn takes SHARD_DMG */
 const SHARD_DMG=3;
 function shatterCrystal(x,y){setTile(x,y,'H');const D=BATTLE.d=BATTLE.d||MAP.map(r=>'0'.repeat(r.length));D[y]=D[y].slice(0,x)+ITEM_CODES[DECOR_ITEMS.findIndex(i=>i[3]==='shard')]+D[y].slice(x+1);
