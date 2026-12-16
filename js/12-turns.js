@@ -286,17 +286,19 @@ function aiPlan(e){
   const tiles=[...reach(e)].map(k=>k.split(',').map(Number));let ps=state.units.filter(u=>u.hp>0&&!u.wall&&hostile(u,e)),best=null;
   /* Challenged: only the challenger counts as a target, if it can be reached this turn */
   if(hasSt(e,'challenged')){const ch=byId(e.st.challenged.by);if(ch&&ch.hp>0&&tiles.some(([x,y])=>wpnsAt({...e,x,y},man({x,y,sz:e.sz},ch),ch).length))ps=[ch]}
-  for(const[x,y]of tiles)for(const p of ps){const d=man({x,y,sz:e.sz},p);
+  /* a siege map (BATTLE.siege): while the barricades still shut the keep, enemies ignore everyone and go for the barricades (below) */
+  const siege=BATTLE.siege&&e.team==='e'&&!e.hold&&e.mov>0&&state.units.some(w=>w.cls==='Barricade'&&w.hp>0)&&field(ps,e,true)[key(e.x,e.y)]===undefined;
+  if(!siege)for(const[x,y]of tiles)for(const p of ps){const d=man({x,y,sz:e.sz},p);
     for(const wi of wpnsAt({...e,x,y},d,p)){const f=forecast({...e,x,y},wi,p),A=f.A,D=f.D;
       const s=A.dmg*A.n*A.hit/100+(A.dmg*A.n>=p.hp?40:0)-(D?D.dmg*D.n*D.hit/200:0)+ter(x,y).av/10+(has(p,'taunt')?25:0);
       if(!best||s>best.s)best={s,tile:{x,y},target:p,wi}}}
-  const ab=aiAbil(e,tiles,ps,!!best);if(ab&&(!best||ab.s>=best.s))return ab;
+  const ab=!siege&&aiAbil(e,tiles,ps,!!best);if(ab&&(!best||ab.s>=best.s))return ab;
   if(best||e.hold||e.mov===0)return best||{};
   /* head for the foes the open way, unless breaking through a Cracked Wall is a shortcut (the way round is WALL_SHORTCUT+ moves longer)
      or the only way in: then it goes for the wall and batters it */
   const Fo=field(ps,e,true),Fw=field(ps,e),ko=Fo[key(e.x,e.y)],kw=Fw[key(e.x,e.y)],open=ko!==undefined&&!(kw!==undefined&&ko-kw>=WALL_SHORTCUT),F=open?Fo:Fw;
   /* walled off and nobody to hit: break the Cracked Wall in reach that's nearest the foes (it batters its way into the fort) */
-  if(e.team==='e'&&!open){let wb=null;for(const w of state.units.filter(o=>o.wall&&o.hp>0)){const fw=F[key(w.x,w.y)]??999;if(wb&&fw>=wb.f)continue;
+  if(e.team==='e'&&!open){let wb=null;for(const w of state.units.filter(o=>o.wall&&o.hp>0&&(!siege||o.cls==='Barricade'))){const fw=F[key(w.x,w.y)]??999;if(wb&&fw>=wb.f)continue;
       for(const[x,y]of tiles){const wi=wpnsAt({...e,x,y},man({x,y,sz:e.sz},w),w)[0];if(wi!==undefined){wb={f:fw,tile:{x,y},target:w,wi};break}}}
     if(wb)return wb}let bt=null,bv=1e9;for(const[x,y]of tiles){const v=(F[key(x,y)]??999)-ter(x,y).av/100;if(v<bv){bv=v;bt={x,y}}}
   return{tile:bt};
