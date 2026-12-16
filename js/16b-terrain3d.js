@@ -40,7 +40,7 @@ const KIND_ROCKS={sandstone:[['desert-rock-1',1.2],['desert-rock-2',1.2],['deser
 /* items placed by the map (MAPS.<id>.d, painted with the map editor's Items tool), one character a tile ('0' none, then ITEM_CODES):
    on a feature tile (boulder, tree, cactus...) the nth art from its list (KIND_ROCKS / REGION_ROCKS; none set: picked by tile);
    on any other tile the nth DECOR_ITEMS, which is only decoration. [art, size × a tile, lies flat] */
-const ITEM_CODES='123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const ITEM_CODES='123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ!#$%&*+-:;<=>?@^_~';/* past Z, symbols (never a quote, backslash or ']') */
 const DECOR_ITEMS=[['bone-skull',1.8,1]/* the horned skull: big, about 2×2 */,['bone-jaw',.5,1],['reeds-1',.55,0],['reeds-2',.65,0],['reeds-3',.65,0],['lilypad-1',.4,1],['lilypad-2',.4,1],['great-tree-stump',1,0],['cactus-barrel',0.64,0],['cactus-pink',0.95,0],['egypt-sphinx-small',1.18,0,'block'],['egypt-sphinx',1.3,0,'block'],['desert-cart',1.59,0,'block'],['egypt-ankh',1.03,0,'block'],['egypt-tablet',1.13,0],['egypt-crook-flail',1.13,0],['egypt-lotus-pillar',1.56,0,'cover'],['egypt-throne',1.2,0,'block'],['egypt-sun-disc',1.13,0],['papyrus',1.37,0],['egypt-brazier',0.81,0],['chest-wood',1.2,0,'chest'],['chest-metal',1.2,0,'chest'],['chest-gold',1.2,0,'chest'],['chest-white',1.2,0,'chest'],['vase-shards',.5,1],
   /* sdavgha's Dungeon, Castle & Mine props */
   ['dungeon-lever',.7],['dungeon-pillar-broken',1,0,'block'],['cave-mushrooms-blue',.65],['cave-pool',.95],['ice-barrel',.8,0,'block'],['brazier-blue',.8],['dragon-skull',2,0,'block'],
@@ -57,7 +57,11 @@ const DECOR_ITEMS=[['bone-skull',1.8,1]/* the horned skull: big, about 2×2 */,[
   ['rope-bridge',1,1,'span'],['swamp-tree',2.6,0,'block'],
   /* footprints: a fifth entry [w,h] makes the piece cover w×h tiles from the one it's painted on (that tile is its back corner, the lowest x and y);
      a 'block' piece then blocks all of them. [1,2] draws the art mirrored, so the same piece can face the other way (the 1×1 cart stays as it was: Woodland uses it) */
-  ['desert-cart',1.9,0,'block',[2,1]],['desert-cart',1.9,0,'block',[1,2]]];
+  ['desert-cart',1.9,0,'block',[2,1]],['desert-cart',1.9,0,'block',[1,2]],
+  /* rubberduck's isometric props and tents (CC0): tents and lean-to awnings (2×2, in the way), fire pits and cooking tripods (in the way) */
+  ['tent-1',2.4,0,'block',[2,2]],['tent-2',2.4,0,'block',[2,2]],['tent-3',2.4,0,'block',[2,2]],['tent-4',2.5,0,'block',[2,2]],['tent-5',2.5,0,'block',[2,2]],
+  ['awning-1',2.5,0,'block',[2,2]],['awning-2',2.5,0,'block',[2,2]],['awning-3',2.5,0,'block',[2,2]],
+  ['firepit-1',1.05,0,'block'],['firepit-2',1.05,0,'block'],['tripod-1',1.25,0,'block'],['tripod-2',1.25,0,'block']];
 function itemAt(x,y){const D=BATTLE&&BATTLE.d,c=D&&D[y]&&D[y][x];return c?ITEM_CODES.indexOf(c)+1:0}
 /* decorations marked 'block' (the sphinxes, ankh, throne, cart) stand in the way like the Great Tree: no unit moves onto them or starts there.
    D = a map's item rows, M = its terrain rows (a feature tile's item is its art, not a decoration) */
