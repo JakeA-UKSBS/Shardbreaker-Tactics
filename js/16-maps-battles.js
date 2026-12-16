@@ -293,7 +293,7 @@ MAPS.mountainDef2.d=["y0000000y000000000", "0000000y0000000000", "00000000000000
 MAPS.desert2.h=["222222222222222", "222222222222222", "222222222222222", "222222222222222", "111111111111111", "111111111111111", "111111111111111", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000"];
 MAPS.desertDef2.h=["000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000001111100000", "000001111100000", "000001111100000", "000001111100000", "000001111100000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000"];
 MAPS.snow2.h=["66540000000000000000", "60540000000000000000", "66540222222222222000", "66540222222222222000", "61500222222222222000", "65440222222002222000", "65410111111100011000", "65410111111110100000", "65440111111111001000", "66500000000000000000", "06440000000000000000", "66440000000000000000", "60400000000000000000", "65440000000000000000", "65400000000000000000", "65400000000000000000", "64400000000000000000", "04400000000000000000", "15400000000000000000", "65400000000000000000"];
-MAPS.snow2.avalanche=1;/* the Avalanche map: an avalanche buries it row by row (avalancheTurn) */
+MAPS.snow2.avalanche=5;/* the Avalanche map: an avalanche buries it column by column from the left, starting at x 4, the first column below the raised slope (avalancheTurn) */
 MAPS.snow2.v=["00000000000000000000", "00000000000000000000", "00100010101010001000", "00010100010101010000", "00101000001000101000", "00010100010101000000", "00100010101030101000", "00010101000100010000", "00101010001010101000", "00000101010101010000", "00101000101000101000", "00010101010000010000", "00101032101000101000", "00010101010101010000", "00101010101010101000", "00010101010101010000", "00101010101010101000", "00000000000000000000", "00000000000000000000", "00000000000000000000"];
 MAPS.snowDef2.h=["000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000001111100000", "000001111100000", "000001111100000", "000001111100000", "000001111100000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000"];
 MAPS.cavern2.h=["222222222222222", "222222222222222", "222222222222222", "222222222222222", "111111111111111", "111111111111111", "111111111111111", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000"];
@@ -343,21 +343,23 @@ function magmaTurn(){if(!BATTLE.rising)return;const t=state.turn;if(t<2)return;c
   if(L<was){sfx('earth');toast(L<0?(got?'The magma drains from the crater':'The magma drains away. A gold chest lies on the crater floor!'):`The magma sinks (level ${L})`)}
   else{sfx('fire');toast(L===0&&!got?'The magma is coming back. Get to the chest!':L===0?'The magma rises again':`The magma rises (level ${L})`)}
   buildBoard();render()}
-/* ---- avalanche (maps with avalanche:1, the Avalanche map) ----
-   From turn AV_START, at the start of each player phase the next row from the top (the far side from the deploy tiles) is buried
-   in boulders, one row a turn, until only AV_LEFT rows are left. Anyone in the row is thrown clear to the nearest free tile and takes
-   AV_DMG (never lethal). */
+/* ---- avalanche (maps with avalanche:N, the Avalanche map) ----
+   From turn AV_START, at the start of each player phase the next column from the left is buried in boulders, starting at column N-1
+   (the first column below the raised slope; avalanche:1 starts at the left edge), one column a turn, until only AV_LEFT columns are left.
+   Anyone in the column is thrown clear to the nearest free tile and takes AV_DMG (never lethal). Next turn's column is marked red. */
 const AV_START=3,AV_LEFT=3,AV_DMG=4;
-const avRow=()=>state.turn-AV_START;/* the row buried this turn */
-function avalancheTurn(){if(!BATTLE.avalanche)return;const y=avRow();
-  if(y===-1){toast('The mountain rumbles. The avalanche comes down next turn, from the top of the map');return}
-  if(y<0||y>MH-1-AV_LEFT)return;
-  for(let x=0;x<MW;x++){const t=TER[MAP[y][x]];if(t&&!t.v)setTile(x,y,'^')}BATTLE.map=MAP;
+const avRow=()=>state.turn-AV_START;/* how many turns the avalanche has been coming down (-1: next turn) */
+const avCol=i=>(BATTLE.avalanche||1)-1+i;/* the column buried on step i */
+const avLast=()=>MW-1-AV_LEFT;
+function avalancheTurn(){if(!BATTLE.avalanche)return;const i=avRow(),x=avCol(i);
+  if(i===-1){toast('The mountain rumbles. The avalanche comes down next turn, from the left (marked red)');return}
+  if(i<0||x>avLast())return;
+  for(let y=0;y<MH;y++){const t=TER[MAP[y][x]];if(t&&!t.v)setTile(x,y,'^')}BATTLE.map=MAP;
   const taken=new Set(state.units.filter(u=>u.hp>0).map(u=>key(u.x,u.y)));
-  for(const u of state.units)if(u.hp>0&&!u.wall&&u.y===y){taken.delete(key(u.x,u.y));const p=freeNear(u.x,u.y,taken,u);u.x=p.x;u.y=p.y;taken.add(key(p.x,p.y));const d=Math.min(AV_DMG,u.hp-1);if(d>0){u.hp-=d;pop(u,'-'+d,'dmg')}}
+  for(const u of state.units)if(u.hp>0&&!u.wall&&u.x===x){taken.delete(key(u.x,u.y));const p=freeNear(u.x,u.y,taken,u);u.x=p.x;u.y=p.y;taken.add(key(p.x,p.y));const d=Math.min(AV_DMG,u.hp-1);if(d>0){u.hp-=d;pop(u,'-'+d,'dmg')}}
   shake();sfx('earth');buildBoard();render();
-  for(let x=1;x<MW;x+=4){const p=tileTop(x,y,vhOf(x,y));fxPlay(FX.avalanche,p.x,p.y+TH/2,{k:2})}
-  toast(y<MH-1-AV_LEFT?`The avalanche buries row ${y+1} of ${MH}`:'The avalanche stops. It has buried all but the last rows')}
+  for(let y=1;y<MH;y+=4){const p=tileTop(x,y,vhOf(x,y));fxPlay(FX.avalanche,p.x,p.y+TH/2,{k:2})}
+  toast(x<avLast()?`The avalanche buries column ${x+1} of ${MW}`:'The avalanche stops. It has buried all but the last columns')}
 const setTile=(x,y,c)=>{MAP[y]=MAP[y].slice(0,x)+c+MAP[y].slice(x+1);const D=BATTLE&&BATTLE.d;if(D&&D[y])D[y]=D[y].slice(0,x)+'0'+D[y].slice(x+1)};/* the tile's item goes with what was there */
 /* Thin Ice (I): when a unit stops on it, it cracks (E); once nobody stands on the cracked ice, it gives way to open water (w) for good.
    Passing over it mid-move doesn't crack it. Checked on every render, like breakWalls. */
@@ -442,7 +444,7 @@ function genBattle(n,kind){
   const goal=bossFight?'boss':town?'defend':'rout';
     if(m.rising){const ch=magmaChest(m.map),d=(m.d||m.map.map(r=>'0'.repeat(r.length))).slice();if(ch)d[ch[1]]=d[ch[1]].slice(0,ch[0])+ITEM_CODES[DECOR_ITEMS.findIndex(i=>i[0]==='chest-gold')]+d[ch[1]].slice(ch[0]+1);
       m={...m,orig:m.map,map:magmaMap(m.map,m.h,MAGMA_MAX,m.start),d,chest:ch}}/* starts at its highest, with the relic chest under it */
-  const def={siege:!!m.siege,magmaSafe:m.rising?m.start:undefined,guards:m.guard?m.map.join('').split(m.guard).length-1:0,hide:m.hide,relicChests:!!m.relicChests,biome:B.id,rising:!!m.rising,avalanche:!!m.avalanche,dark:!!m.dark,prisms:!!m.prisms,sleepers:!!m.sleepers,orig:m.orig,chest:m.chest,villager:town&&!!m.villager,walls:m.map.some(r=>r.includes('X')||r.includes('T')||r.includes('V')||r.includes('J')||r.includes('M')||r.includes('Z')),title:bossFight?(B.boss&&B.boss.name||'Boss Battle'):town?'Defence':elite?'Elite Battle':'Battle',/* no map names in titles; bosses go by their own name */goal,turns,map:m.map,h:m.h,v:m.v,d:m.d,start:m.start,gifts:{},
+  const def={siege:!!m.siege,magmaSafe:m.rising?m.start:undefined,guards:m.guard?m.map.join('').split(m.guard).length-1:0,hide:m.hide,relicChests:!!m.relicChests,biome:B.id,rising:!!m.rising,avalanche:m.avalanche?+m.avalanche:0,dark:!!m.dark,prisms:!!m.prisms,sleepers:!!m.sleepers,orig:m.orig,chest:m.chest,villager:town&&!!m.villager,walls:m.map.some(r=>r.includes('X')||r.includes('T')||r.includes('V')||r.includes('J')||r.includes('M')||r.includes('Z')),title:bossFight?(B.boss&&B.boss.name||'Boss Battle'):town?'Defence':elite?'Elite Battle':'Battle',/* no map names in titles; bosses go by their own name */goal,turns,map:m.map,h:m.h,v:m.v,d:m.d,start:m.start,gifts:{},
     intro:bossFight&&B.boss.intro?B.boss.intro:bossFight?`${bossName} waits for you in the ${m.n}. Defeat it to clear ${theN(B)}.`:town?`Crystallised beasts are closing on the ${m.n.toLowerCase()}. Hold them off for ${turns} turns`+(m.villager?', and keep the villager alive.':'.'):elite?`A pack led by something old and strong holds the ${m.n.toLowerCase()}. Rout them all.`:''};/* ordinary fights: no intro line, the goal says it */
   /* drops: 12% of enemies carry gear (at most one weapon a battle, and never a weapon the squad already has); of the rest, 10% carry a salve */
   def.foes=()=>{const H=m.map.length,Wd=m.map[0].length,edge=t=>t.x<=1||t.x>=Wd-2||t.y<=1||t.y>=H-2;/* a Defence fight's first foes come in from the edges, not from inside the fort */

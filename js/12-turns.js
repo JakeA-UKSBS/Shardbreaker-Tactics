@@ -216,12 +216,14 @@ function bonusShort(){const s=bonusState();if(!s)return'';const b=state.bonus;
   const what=b.k==='break'?`Break every crystal and vase${s==='open'?` <span class="on">${bonusLeft()} left</span>`:''}`:`Defeat ${b.name} by turn ${b.by}`;
   return s==='done'?`${what} <span class="ok">✓ +${BONUS_GOLD} gold</span>`:s==='failed'?`<s>${what}</s> <span class="on">missed</span>`:what}
 /* ---- what the magma or avalanche does next turn: its tiles are marked on the map (hazardTiles) and named in the goal box ---- */
+/* next turn's avalanche column: marked red */
+function avTiles(){const s=new Set();if(!BATTLE||!state||!BATTLE.avalanche)return s;const i=avRow()+1,x=avCol(i);
+  if(i>=0&&x<=avLast())for(let y=0;y<MH;y++){const tt=TER[MAP[y][x]];if(tt&&!tt.v)s.add(key(x,y))}return s}
 function hazardTiles(){const s=new Set();if(!BATTLE||!state)return s;const t=state.turn;
-  if(BATTLE.avalanche){const y=avRow()+1;if(y>=0&&y<=MH-1-AV_LEFT)for(let x=0;x<MW;x++){const tt=TER[MAP[y][x]];if(tt&&!tt.v)s.add(key(x,y))}}
   if(BATTLE.rising){const L=magmaLevel(t+1),now=magmaLevel(t);if(L>now){const m=magmaMap(BATTLE.orig,BATTLE.h,L,BATTLE.magmaSafe);m.forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='l'&&MAP[y][x]!=='l')s.add(key(x,y))}))}}
   return s}
 function hazardText(){if(!BATTLE)return'';const t=state.turn;
-  if(BATTLE.avalanche){const y=avRow()+1;if(y<0)return`Avalanche from the top <span class="on">in ${-y+1} turns</span>`;if(y<=MH-1-AV_LEFT)return`Avalanche buries row ${y+1} <span class="on">next turn (marked)</span>`;return'Avalanche over'}
+  if(BATTLE.avalanche){const i=avRow()+1,x=avCol(i);if(i<0)return`Avalanche from the left <span class="on">in ${-i+1} turns</span>`;if(x<=avLast())return`Avalanche buries column ${x+1} <span class="on">next turn (marked red)</span>`;return'Avalanche over'}
   if(BATTLE.rising){const L=magmaLevel(t+1),now=magmaLevel(t);
     if(L>now)return`Magma rises <span class="on">next turn (marked)</span>`;
     if(L<now)return now<=0?'Magma drains next turn <span class="on">chest revealed</span>':`Magma sinks <span class="on">next turn</span>`;

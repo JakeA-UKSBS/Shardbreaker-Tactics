@@ -617,6 +617,11 @@
 }
 
 /* the magma or avalanche reaches these tiles next turn */
+/* next turn's avalanche column (avTiles): a red wash over the tiles */
+.board.iso .tile.avwarn {
+  box-shadow: inset 0 0 0 2px #ff3030, inset 0 0 40px rgba(255, 40, 40, 0.75);
+  animation: warnPulse 1s ease-in-out infinite alternate;
+}
 .board.iso .tile.warn {
   box-shadow: inset 0 0 0 2px #ff7a2e, inset 0 0 14px #ff5a1e;
   animation: warnPulse 1s ease-in-out infinite alternate;
