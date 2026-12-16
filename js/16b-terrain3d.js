@@ -5,13 +5,13 @@
    instead of being painted flat onto the diamond. Solid ones (boulders, rocks, spires) no longer raise a block. */
 const PROPS={forest:1.3,hill:1,cliff:1.1,crag:1.1,boulder:1.15,
   mangrove:1.25,curse:1.15,sandstone:1,agate:1,emerald:1,ruby:1,sapphire:1,malachite:.9,
-  'bgem-g':1,'bgem-r':1,'bgem-b':1,'bgem-v':1,spire:1.45,cactus:1.35,greattree:2.6,vase:1};
+  'bgem-g':1,'bgem-r':1,'bgem-b':1,'bgem-v':1,spire:1.45,cactus:1.35,greattree:2.6,vase:1,amcrystal:1};
 /* the feature alone (transparent round it), and the ground under it */
 function propArt(k,used){if(OVER_T.includes(k))return tileArt(k,used,true);if(k==='boulder')return boulderArt();
   return art('tiles/'+k+'-bare')}
 function propGroundArt(k){return art('tiles/'+k+'-ground')}
 /* the ground class: the shared features (trees, boulders...) sit on the map's usual ground, region features on their own */
-const propGround=(k,gk)=>k==='cactus'?'t-sand'/* cacti always stand on sand */:OVER_T.includes(k)||['boulder','curse','greattree','vase'].includes(k)?'t-'+gk:'t-g-'+k;
+const propGround=(k,gk)=>k==='cactus'?'t-sand'/* cacti always stand on sand */:OVER_T.includes(k)||['boulder','curse','greattree','vase','amcrystal'].includes(k)?'t-'+gk:'t-g-'+k;
 texStyle.textContent+=Object.keys(PROPS).filter(k=>!OVER_T.includes(k)&&!['boulder','cactus','greattree'].includes(k)).map(k=>`.t-g-${k}{background:url(${propGroundArt(k)}) 0 0/100% 100%}`).join('');
 /* stand a prop on tile x,y (called by buildBoard). Its base sits a little below the tile's centre */
 /* other regions' boulders: CraftPix rocks (art/props/<name>.png, padded square, scale × the boulder's size). Regions not listed keep the plain boulder */
@@ -32,6 +32,7 @@ const KIND_ROCKS={sandstone:[['desert-rock-1',1.2],['desert-rock-2',1.2],['deser
   greattree:[['fm-willow',.85]],
   /* a breakable vase (V): a Vase object with 1 HP; broken, it leaves vase-shards (an Items decoration) */
   vase:[['vase',.65]],
+  amcrystal:[['crystal-purple',1]],
   /* the swamp's Mangrove Roots: rooted swamp trees */
   mangrove:[['swamp-tree-1',1.25],['swamp-tree-2',1.25],['swamp-tree-3',1.3],['swamp-tree-4',1.3]]};
 /* items placed by the map (MAPS.<id>.d, painted with the map editor's Items tool), one character a tile ('0' none, then ITEM_CODES):
@@ -42,7 +43,8 @@ const DECOR_ITEMS=[['bone-skull',1.8,1]/* the horned skull: big, about 2×2 */,[
   /* sdavgha's Dungeon, Castle & Mine props */
   ['dungeon-lever',.7],['dungeon-pillar-broken',1,0,'block'],['cave-mushrooms-blue',.65],['cave-pool',.95],['ice-barrel',.8,0,'block'],['brazier-blue',.8],['dragon-skull',2,0,'block'],
   /* Tom's crystals, to place anywhere */
-  ['crystal-blue',1],['crystal-red',1],['crystal-teal',1],['crystal-purple',1],['crystal-orange',1],['crystal-yellow',1]];
+  ['crystal-blue',1],['crystal-red',1],['crystal-teal',1],['crystal-purple',1],['crystal-orange',1],['crystal-yellow',1],
+  ['crystal-purple',.4,0,'shard']/* what's left of a broken Amethyst Crystal */];
 function itemAt(x,y){const D=BATTLE&&BATTLE.d,c=D&&D[y]&&D[y][x];return c?ITEM_CODES.indexOf(c)+1:0}
 /* decorations marked 'block' (the sphinxes, ankh, throne, cart) stand in the way like the Great Tree: no unit moves onto them or starts there.
    D = a map's item rows, M = its terrain rows (a feature tile's item is its art, not a decoration) */

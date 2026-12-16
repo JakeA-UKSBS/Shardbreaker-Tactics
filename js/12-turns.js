@@ -266,10 +266,10 @@ async function enemyPhase(){
   for(const u of state.units)if(u.team==='p')u.stone=0;
   banner('Enemy Phase','e');await sleep(950);
   for(const u of state.units)if(u.team==='e')for(const k in u.cd||{})if(u.cd[k]>0)u.cd[k]--;
-  phaseHeal('e');refreeze();tickSt('e','start');burnTick('e');fireTick();acidTick();render();await runAI('e');acidTick();/* and any that walked into it */tickSt('e','end');
+  phaseHeal('e');shardTick('e');refreeze();tickSt('e','start');burnTick('e');fireTick();acidTick();render();await runAI('e');acidTick();/* and any that walked into it */tickSt('e','end');
   busy=false;if(over)return;
   spawnWaves(state.turn+1);
-  state.turn++;state.units.forEach(u=>{u.acted=false;u.canto=0});phase='player';phaseHeal('p');abPlayerStart();
+  state.turn++;state.units.forEach(u=>{u.acted=false;u.canto=0});phase='player';phaseHeal('p');shardTick('p');abPlayerStart();
   magmaTurn();avalancheTurn();checkEnd();if(over)return;
   for(const u of state.units)if(u.team==='p'&&u.stone)u.acted=true;
   render();banner('Player Phase','p');
