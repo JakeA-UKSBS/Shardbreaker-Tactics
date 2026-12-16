@@ -565,6 +565,7 @@
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
+}
 /* Revivify: the fallen unit fades slowly back in, bright, then settles */
 .unit.revive {
   animation: revive 1.6s ease-out both;
@@ -596,4 +597,15 @@
     translate: 0 0;
     opacity: 1;
   }
+}
+
+/* the Glowing Grotto: tiles out of the light are dark, and enemies there are hidden */
+.board.iso .tile.unlit,
+.board.iso .blk.unlit,
+.board.iso img.prop.unlit {
+  filter: brightness(0.3) saturate(0.6);
+}
+.board.iso .unit.hid {
+  visibility: hidden;
+  pointer-events: none;
 }
