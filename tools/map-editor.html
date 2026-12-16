@@ -169,7 +169,7 @@ function draw(){
     if(tx){/* the middle of the diamond tile art, which is all texture */c.drawImage(tx,tx.width*.3,tx.height*.3,tx.width*.4,tx.height*.4,x*S,y*S,S,S);if(v){c.fillStyle=`rgba(255,255,255,${.07*v})`;c.fillRect(x*S,y*S,S,S)}}
     else{c.fillStyle=shade(colOf(ch(x,y)),1+.17*v);c.fillRect(x*S,y*S,S,S)}c.strokeStyle='#14141a';c.lineWidth=1;c.strokeRect(x*S+.5,y*S+.5,S-1,S-1);
     if(solid(x,y)){c.strokeStyle='#0008';c.beginPath();c.moveTo(x*S+6,y*S+6);c.lineTo(x*S+S-6,y*S+S-6);c.moveTo(x*S+S-6,y*S+6);c.lineTo(x*S+6,y*S+S-6);c.stroke()}
-    {const n=itemArt(x,y),im=n&&propImg(n);if(im)c.drawImage(im,x*S+4,y*S+4,S-8,S-8)}
+    {const n=itemArt(x,y),im=n&&propImg(n),f=!featK(x,y)&&(DECOR_ITEMS[ITEM_CODES.indexOf(cur.d[y][x])]||[])[4]||[1,1];if(im)c.drawImage(im,x*S+4,y*S+4,f[0]*S-8,f[1]*S-8)}/* a bigger piece spans its footprint */
     if(v){c.font='bold 15px system-ui';c.fillStyle='#000a';c.fillText(v,x*S+S/2+1,y*S+S/2+1);c.fillStyle='#fff';c.fillText(v,x*S+S/2,y*S+S/2)}
     if(u2.has(x+','+y)){c.strokeStyle='#ff4a4a';c.lineWidth=3;c.strokeRect(x*S+3,y*S+3,S-6,S-6)}
     else if(u1.has(x+','+y)){c.strokeStyle='#ffa03a';c.lineWidth=2;c.setLineDash([4,3]);c.strokeRect(x*S+4,y*S+4,S-8,S-8);c.setLineDash([])}}
@@ -228,7 +228,7 @@ function buildPalette(){const r=REG[$('region').value],/* every terrain used on 
   const btn=(k,i,n,t)=>`<button class="vt${ibrush.k===k&&ibrush.i===i?' on':''}" data-ik="${k}" data-ii="${i}" title="${t}" style="padding:3px;min-width:42px">${n?`<img src="../art/props/${n}.png" width="34" height="34" style="display:block;image-rendering:pixelated">`:t}</button>`;
   /* every feature with art choices (not only those on this map) */
   const fk=[...new Set(Object.values(TER).map(t=>t.k))].filter(k=>propList(k));if(ibrush.k!=='decor'&&!fk.includes(ibrush.k))ibrush={k:'decor',i:1};
-  $('ipal').innerHTML=`<div class="msg">Decoration</div><div class="row" style="margin-bottom:8px">${btn('decor',0,'','None')}${DECOR_ITEMS.map(([n,,,t],i)=>t==='chest'?'':btn('decor',i+1,n,t==='block'?n+' (blocks movement)':t==='cover'?n+' (+10 Avoid)':n)).join('')}</div>`
+  $('ipal').innerHTML=`<div class="msg">Decoration</div><div class="row" style="margin-bottom:8px">${btn('decor',0,'','None')}${DECOR_ITEMS.map(([n,,,t,f],i)=>{const nm=f?`${n} (${f[0]}×${f[1]} tiles)`:n;return t==='chest'?'':btn('decor',i+1,n,t==='block'?nm+' (blocks movement)':t==='cover'?nm+' (+10 Avoid)':t==='span'?nm+' (paint it along a line of tiles, land to land)':nm)}).join('')}</div>`
     +(DECOR_ITEMS.some(d=>d[3]==='chest')?`<div class="msg">Chest (opened by a unit ending its move on it: 15 gold and an item)</div><div class="row" style="margin-bottom:8px">${DECOR_ITEMS.map(([n,,,t],i)=>t==='chest'?btn('decor',i+1,n,n):'').join('')}</div>`:'')
     +fk.map(k=>`<div class="msg">${Object.values(TER).find(t=>t.k===k).n}</div><div class="row" style="margin-bottom:8px">${btn(k,0,'','By tile')}${propList(k).map(([n],i)=>btn(k,i+1,n,n)).join('')}</div>`).join('');
   $('ipal').querySelectorAll('[data-ik]').forEach(b=>b.onclick=()=>{ibrush={k:b.dataset.ik,i:+b.dataset.ii};buildPalette()})}

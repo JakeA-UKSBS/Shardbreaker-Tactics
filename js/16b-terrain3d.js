@@ -51,20 +51,42 @@ const DECOR_ITEMS=[['bone-skull',1.8,1]/* the horned skull: big, about 2×2 */,[
   ['barricade-1',1.15,0,'block'],['barricade-2',1.15,0,'block'],['barricade-3',1.15,0,'block'],['barricade-4',1.15,0,'block'],
   ['logs-1',.95,0,'block'],['logs-2',.95,0,'block'],['logs-3',.95,0,'block'],['logs-4',.95,0,'block'],
   /* rubberduck's CC0 medieval props: a well and market stalls (about 2 tiles wide) */
-  ['well',1.4,0,'block'],['stall-1',2,0,'block'],['stall-2',2,0,'block'],['stall-3',2,0,'block'],
-  /* Sevarihk's Dead Swamp (CC BY 4.0): a sagging rope bridge (no effect on movement; lay it over bridge or water tiles) and a mossy dead tree (in the way) */
-  ['rope-bridge',2.8,0],['swamp-tree',2.6,0,'block'],
-  /* a hut on stilts, put together from Dead Swamp's wall, door, window, thatch and stilt-platform pieces */
-  ['stilt-hut',2.6,0,'block']];
+  ['well',1.4,0,'block'],['stall-1',2.3,0,'block',[2,2]],['stall-2',2.3,0,'block',[2,2]],['stall-3',2.3,0,'block',[2,2]],
+  /* Sevarihk's Dead Swamp (CC BY 4.0): a sagging rope bridge, painted along a line of tiles ('span': stretched from one end of the line to the other,
+     no effect on movement, so paint it over Bridge tiles), and a mossy dead tree (in the way) */
+  ['rope-bridge',1,1,'span'],['swamp-tree',2.6,0,'block'],
+  /* footprints: a fifth entry [w,h] makes the piece cover w×h tiles from the one it's painted on (that tile is its back corner, the lowest x and y);
+     a 'block' piece then blocks all of them. [1,2] draws the art mirrored, so the same piece can face the other way (the 1×1 cart stays as it was: Woodland uses it) */
+  ['desert-cart',1.9,0,'block',[2,1]],['desert-cart',1.9,0,'block',[1,2]]];
 function itemAt(x,y){const D=BATTLE&&BATTLE.d,c=D&&D[y]&&D[y][x];return c?ITEM_CODES.indexOf(c)+1:0}
 /* decorations marked 'block' (the sphinxes, ankh, throne, cart) stand in the way like the Great Tree: no unit moves onto them or starts there.
    D = a map's item rows, M = its terrain rows (a feature tile's item is its art, not a decoration) */
-function decorFlagIn(M,D,x,y){const c=D&&D[y]&&D[y][x];if(!c||c==='0')return'';const t=TER[M[y][x]];if(!t||PROPS[t.k]!==undefined)return'';const it=DECOR_ITEMS[ITEM_CODES.indexOf(c)];return(it&&it[3])||''}
+/* the decoration standing on (x,y): its own, or a bigger piece's painted up to two tiles behind it whose footprint reaches here */
+function decorOn(M,D,x,y){for(let dy=0;dy<3;dy++)for(let dx=0;dx<3;dx++){const X=x-dx,Y=y-dy,c=D&&D[Y]&&D[Y][X];if(!c||c==='0')continue;
+  const t=TER[M[Y][X]];if(!t||PROPS[t.k]!==undefined)continue;const it=DECOR_ITEMS[ITEM_CODES.indexOf(c)],f=it&&it[4]||[1,1];if(it&&dx<f[0]&&dy<f[1])return it}return null}
+function decorFlagIn(M,D,x,y){const it=decorOn(M,D,x,y);return(it&&it[3])||''}
 function decorBlocksIn(M,D,x,y){return decorFlagIn(M,D,x,y)==='block'}
 /* decorations marked 'cover' (the lotus pillar) give the tile the usual terrain Avoid (+10), like a tree would */
 const decorCover=(x,y)=>!!(typeof BATTLE!=='undefined'&&BATTLE&&decorFlagIn(MAP,BATTLE.d,x,y)==='cover');
 const decorBlocks=(x,y)=>!!(BATTLE&&decorBlocksIn(MAP,BATTLE.d,x,y));
-function placeDecor(x,y){const it=DECOR_ITEMS[itemAt(x,y)-1];if(it&&ter(x,y).k!=='lava')/* under the magma, out of sight */placeArt(x,y,it[3]==='chest'&&chestOpened(x,y)?it[0]+'-open':it[0],it[1],it[2])}
+function placeDecor(x,y){const it=DECOR_ITEMS[itemAt(x,y)-1];if(!it||ter(x,y).k==='lava')return;/* under the magma, out of sight */
+  if(it[3]==='span')return placeSpan(x,y);if(it[4])return placeBig(x,y,it);placeArt(x,y,it[3]==='chest'&&chestOpened(x,y)?it[0]+'-open':it[0],it[1],it[2])}
+/* a piece covering w×h tiles: centred on its footprint and drawn in front of all of it */
+function placeBig(x,y,[n,sz,,,f]){if(!ART_PNG.has('props/'+n))return;const[w,h]=f,a=scrC(x,y),b=scrC(x+w-1,y+h-1),W=Math.round(T*sz),im=document.createElement('img');
+  im.className='prop';im.alt='';im.dataset.k=key(x,y);im.dataset.p='decor';im.src='art/props/'+n+'.png';
+  Object.assign(im.style,{left:(a.x+b.x)/2-W/2+'px',top:(a.y+b.y)/2+6-W+'px',width:W+'px',height:W+'px',zIndex:(x+w-1+y+h-1)*4+2,transform:h>w?'scaleX(-1)':''});boardEl.appendChild(im)}
+/* a bridge painted along a line of tiles: drawn once, from the line's first tile, as one piece of art stretched end to end and laid flat on the
+   ground along the line, reaching SPAN_EXT of a tile onto the land at each end. Each tile shows its own slice, so it sits in that tile's draw order */
+const SPAN_EXT=.35;
+function placeSpan(x,y){const n=itemAt(x,y),it=DECOR_ITEMS[n-1],on=(a,b)=>itemAt(a,b)===n,open=(a,b)=>MAP[b]&&MAP[b][a]&&ter(a,b).c<99;
+  const[dx,dy]=on(x+1,y)||on(x-1,y)?[1,0]:on(x,y+1)||on(x,y-1)?[0,1]:open(x-1,y)&&open(x+1,y)?[1,0]:[0,1];
+  if(on(x-dx,y-dy)||!ART_PNG.has('props/'+it[0]))return;let L=1;while(on(x+dx*L,y+dy*L))L++;const E=SPAN_EXT,len=L+2*E;
+  for(let i=-1;i<=L;i++){const X=x+dx*i,Y=y+dy*i;if(!MAP[Y]||!MAP[Y][X]||ter(X,Y).v)continue;const s0=Math.max(0,i+E),s1=Math.min(len,i+1+E);if(s1<=s0)continue;
+    const p=tileTop(X,Y,vhOf(X,Y)),d=document.createElement('div');d.className='span';d.dataset.k=key(X,Y);
+    Object.assign(d.style,{left:p.x+'px',top:p.y+'px',width:(s1-s0)*T+'px',height:T+'px',zIndex:(X+Y)*4+2,backgroundImage:`url(art/props/${it[0]}.png)`,
+      backgroundSize:`${len*T}px ${T}px`,backgroundPosition:`${-s0*T}px 0`,
+      /* the tiles' own turn (x along the line); a line down the y axis swaps the two */
+      transform:(dx?`matrix(${TW/2/T},${TH/2/T},${-TW/2/T},${TH/2/T},0,0)`:`matrix(${-TW/2/T},${TH/2/T},${TW/2/T},${TH/2/T},0,0)`)+` translate(${(s0-i-E)*T}px,0)`});boardEl.appendChild(d)}}
 /* chests (Admurin's snowy chests, placed with the map editor's Items tool): a side objective. A unit of yours that ends its move on one
    opens it: 15 gold and an item, added to the spoils */
 const CHEST_LOOT=['salve','salve','salve','claymore','steelHatchet','steelSpear','yewGreatbow','javelin','throwingAxe','throwingKnives','leatherArmour','wardingCloak','travellersBoots'];

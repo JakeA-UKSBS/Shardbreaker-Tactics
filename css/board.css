@@ -703,3 +703,12 @@
     background-position: 109.0909% 0;
   }
 }
+
+/* a bridge laid along a line of tiles (placeSpan): one slice per tile */
+.board.iso .span {
+  position: absolute;
+  pointer-events: none;
+  transform-origin: 0 0;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
