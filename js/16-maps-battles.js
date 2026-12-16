@@ -377,7 +377,7 @@ function fallDir(x,y){let best=[0,1],bs=-1;for(const[dx,dy]of[[0,1],[1,0],[-1,0]
 function fellTree(x,y){const[dx,dy]=fallDir(x,y),H=HM,h0=H[y][x],gk=(MAP[y].replace(/[TL]/g,'')[0])||'.',cells=[];
   setTile(x,y,TER[gk]&&TER[gk].c<99?gk:'.');(BATTLE.stumps=BATTLE.stumps||[]).push(key(x,y));/* drawn as a stump (no effect on play) */
   for(let i=1;i<=FALL_LEN;i++){const cx=x+dx*i,cy=y+dy*i,t=TER[(MAP[cy]||'')[cx]];if(!t||t.v||(t.c>=99&&!['water','mud','lava'].includes(t.k)))break;
-    const wet=t.c>=99;setTile(cx,cy,'L');if(wet)(BATTLE.logWet=BATTLE.logWet||[]).push(key(cx,cy));/* over water: drawn flat, as a walkway (not a log pile) */if(wet)H[cy][cx]=Math.max(H[cy][cx],h0-(i>2?1:0));cells.push([cx,cy])}
+    const wet=t.c>=99;setTile(cx,cy,'L');if(wet)H[cy][cx]=Math.max(H[cy][cx],h0-(i>2?1:0));cells.push([cx,cy])}
   BATTLE.map=MAP;BATTLE.h=H.map(r=>r.join(''));
   for(const u of state.units)if(u.hp>0&&!u.wall&&cells.some(([a,b])=>a===u.x&&b===u.y)){const d=Math.min(8,u.hp-1);if(d>0){u.hp-=d;pop(u,'-'+d,'dmg')}}
   sfx('earth');toast('The Great Tree comes crashing down!');
