@@ -83,7 +83,7 @@
    Opened as a plain file it can't read them, so it says so. */
 const FILES=['../js/01-data.js','../js/15-regions-monsters.js','../js/16-maps-battles.js','../art/manifest.js','../js/08-render.js','../js/16b-terrain3d.js'];
 const SOLID_K=['wall','cliff','boulder','sandstone','lava','water','cavewall'];
-const KCOL={void:'#0b0b10',cactus:'#5a9a3a',plain:'#7a8060',forest:'#3a5234',curse:'#6e3c82',boulder:'#6e6860',water:'#1e283c',bridge:'#8c643c',fort:'#aa966e',throne:'#c8aa3c',
+const KCOL={void:'#0b0b10',lever:'#6e6860',leverdown:'#6e6860',malachite:'#2f7a5a',amcrystal:'#6a4a8a',wardcrystal:'#8a3a3a',barricade:'#7a5a3a',cactus:'#5a9a3a',plain:'#7a8060',forest:'#3a5234',curse:'#6e3c82',boulder:'#6e6860',water:'#1e283c',bridge:'#8c643c',fort:'#aa966e',throne:'#c8aa3c',
   sand:'#c8a868',quicksand:'#8a6a3a',sandstone:'#9a6a40',snow:'#d8e0e8',agate:'#5a8ac8',ice:'#8ac8e8',
   cave:'#5a5068',emerald:'#3aa868',ruby:'#c83a4a',sapphire:'#3a5ac8',cavewall:'#2a2236',chest:'#c89a3a',
   grave:'#4a4656',tent:'#b89a6a',tomb:'#8a8494',floor:'#8a8478',light:'#fff2b0',carpet:'#8a2a3a',wall:'#8a8478',crackwall:'#6a6058',vase:'#b0683a',ruin:'#d8b060',flagstone:'#8a6a4a',stonebridge:'#9a9490',greattree:'#2a3a1c',log:'#7a4a2a',path:'#8a6a44',
@@ -134,7 +134,12 @@ const blank=map=>map.map(r=>'0'.repeat(r.length));
 function autoV(map){return map.map((r,y)=>[...r].map((c,x)=>{const k=(TER[c]||{}).k,all=TILE_VARS[k]||[],vs=all.filter(v=>have.has(v));if(!vs.length)return'0';
   const h=(Math.imul(x+1,73856093)^Math.imul(y+1,19349663))>>>0,i=h%(vs.length*2);return i<vs.length?String(all.indexOf(vs[i])+1):'0'}).join(''))}
 function pickMap(){const id=$('map').value;let d=null;try{d=JSON.parse(localStorage.getItem('sbmap:'+id))}catch(e){}
-  if(d&&!d.boss)d.boss=MAPS[id].boss;if(d&&!d.v)d.v=VSET[id]||autoV(d.map);if(d&&!d.d)d.d=DSET[id]||blank(d.map);cur=d||gameVersion(id);undo=[];buildPalette();dbtns();draw()}
+  if(d&&!d.boss)d.boss=MAPS[id].boss;if(d&&!d.v)d.v=VSET[id]||autoV(d.map);if(d&&!d.d)d.d=DSET[id]||blank(d.map);cur=d||gameVersion(id);
+  /* a saved draft can hold terrain the game no longer has (it draws pink with a cross, and the live view goes black): put back the
+     game's own tile there, or the map's usual ground */
+  if(d){const g=gameVersion(id),bad=new Set();cur.map=cur.map.map((r,y)=>[...r].map((c,x)=>{if(TER[c])return c;bad.add(c);const gc=(g.map[y]||'')[x];return TER[gc]?gc:'.'}).join(''));
+    if(bad.size){save();setTimeout(()=>alert(`This map's saved edits used terrain the game doesn't have (${[...bad].join(' ')}); those tiles are back to the game's own.`),50)}}
+  undo=[];buildPalette();dbtns();draw()}
 function save(){try{localStorage.setItem('sbmap:'+cur.id,JSON.stringify(cur))}catch(e){}}
 function snap(){undo.push(JSON.stringify(cur));if(undo.length>100)undo.shift()}
 
