@@ -8,7 +8,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-seed]');if
   /* the clipboard API needs https or localhost; opened from a file, fall back to a hidden text box */
   const old=()=>{const t=document.createElement('textarea');t.value=s;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(_){}t.remove();done()};
   if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(s).then(done,old);else old()},true);
-function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;vp.appendChild(d);setTimeout(()=>d.remove(),1900)}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;d.style.top=10+vp.querySelectorAll('.toast').length*38+'px';/* stack under any still showing */vp.appendChild(d);setTimeout(()=>d.remove(),1900)}
 /* a notification card in the corner of the board: stays a few seconds, stacks if several arrive at once */
 function notify(title,sub,img,ms=4000){let box=vp.querySelector('.notes');if(!box){box=document.createElement('div');box.className='notes';vp.appendChild(box)}
   const d=document.createElement('div');d.className='note';d.innerHTML=`${img?`<img src="${img}" alt="">`:''}<div><b>${title}</b>${sub?`<span>${sub}</span>`:''}</div>`;d.style.setProperty('--t',ms+'ms');box.appendChild(d);setTimeout(()=>d.remove(),ms)}

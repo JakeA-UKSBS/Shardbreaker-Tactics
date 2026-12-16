@@ -102,7 +102,6 @@ function render(){breakWalls();
     if(!el){el=document.createElement('div');el.innerHTML='<img alt=""><div class="hpb"><i></i></div>';boardEl.appendChild(el);uEls[u.id]=el}
     el.className='unit '+u.team+(u.summon?' sum':'')+(u.stone?' stone':'')+(u.psn?' psn':'')+(u.boss?' boss':'')+(u.acted&&!u.canto&&!(busy&&u.id===lastActor)&&u.team==='p'?' done':'')+(thr.has(u.id)?' threat':'');
     {let s=el.querySelector('.elder-mark');if(u.elder&&u.hp>0&&!s){s=document.createElement('img');s.className='elder-mark';s.alt='Elite';s.src=art('nodes/elite');el.appendChild(s)}else if(!(u.elder&&u.hp>0)&&s)s.remove()}/* an elite fight's Elder: the map's red skull by its health bar */
-    {let s=el.querySelector('.bonus-mark');const on=u.mark&&u.hp>0&&state.bonus&&!state.bonus.done&&!state.bonus.failed;if(on&&!s){s=document.createElement('div');s.className='bonus-mark';s.textContent='★';s.title='Bonus: defeat this one in time';el.appendChild(s)}else if(!on&&s)s.remove()}/* the bonus objective's marked foe */
     {let h=el.querySelector('.halo');const on=u.hp>0&&hasSt(u,'halo');if(on&&!h){h=document.createElement('div');h.className='halo';el.appendChild(h)}else if(!on&&h)h.remove()}/* Revivify's halo floats over their head */
     const ub=uBox(u);
     /* units with a move frame (horses: Kaya) show it while they slide to a new tile */
@@ -119,7 +118,8 @@ function render(){breakWalls();
   for(const id in uEls)if(!live.has(id)){uEls[id].remove();delete uEls[id]}
   propsRender();aimFade();darkFade();beamFade();{const H=hazardTiles();boardEl.querySelectorAll('.tile[data-k]').forEach(e=>e.classList.toggle('warn',H.has(e.dataset.k)))}
   $('#turn').textContent=`Floor ${run?run.n:1} · Turn ${state.turn}`+(phase==='enemy'?' · Enemy':'');
-  {const bo=bonusShort(),hz=hazardText();$('#obj').innerHTML=`<div><b>Goal</b>${goalShort()}</div>${bo?`<div><b>Bonus</b>${bo}</div>`:''}${hz?`<div class="hz"><b>Hazard</b>${hz}</div>`:''}<div><b>Lose</b>${loseText()}</div>`}
+  $('#obj').innerHTML=`<div><b>Goal</b>${goalShort()}</div><div><b>Lose</b>${loseText()}</div>`;
+  {const bo=bonusShort(),hz=hazardText(),o2=$('#obj2');o2.hidden=!(bo||hz);o2.innerHTML=(bo?`<div><b>Bonus</b>${bo}</div>`:'')+(hz?`<div class="hz"><b>Hazard</b>${hz}</div>`:'')}/* the bonus and hazard: their own box to the right */
   const idle=phase==='player'&&!busy&&!over;
 
   $('#btnEnd').disabled=!idle;

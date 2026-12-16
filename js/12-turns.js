@@ -188,20 +188,19 @@ function goalShort(){const c=BATTLE,g=c.goal||'boss',b=state.units.find(u=>u.bos
   if(g==='defend')return`Hold · turn ${Math.min(state.turn,c.turns)}/${c.turns}`;
   return`Defeat ${b?b.name.replace(/^(The|Captain|Matron) /,'').replace(/ the .*/,''):'boss'}`}
 /* ---- bonus objectives: one in each normal battle; doing it pays BONUS_GOLD after the win ----
-   break: break every crystal and vase on the map (maps that have them). elite: defeat the marked foe (the strongest) by the end of turn BONUS_TURN.
+   elite: in an Elite fight, defeat its Elder by the end of turn BONUS_TURN. break: on maps with crystals or vases, break every one.
    Kept in state, so restarting the fight resets it. */
 const BONUS_GOLD=20,BONUS_TURN=4,BREAKABLE=['AmethystCrystal','Vase'];
 function bonusSetup(){if(!BATTLE||BATTLE.goal!=='rout')return;
-  if(state.units.some(u=>BREAKABLE.includes(u.cls))){state.bonus={k:'break'};return}
-  const es=state.units.filter(u=>u.team==='e'&&!u.wall&&!u.boss);if(!es.length)return;
-  const pow=u=>u.maxhp+u.str+u.mag+u.def+u.res+u.spd,e=es.reduce((a,b)=>pow(b)>pow(a)?b:a);e.mark=1;state.bonus={k:'elite',id:e.id,name:e.name,by:BONUS_TURN}}
+  const e=state.units.find(u=>u.elder);if(e){state.bonus={k:'elite',id:e.id,name:e.name,by:BONUS_TURN};return}
+  if(state.units.some(u=>BREAKABLE.includes(u.cls)))state.bonus={k:'break'}}
 const bonusLeft=()=>state.units.filter(u=>BREAKABLE.includes(u.cls)&&u.hp>0).length;
 function bonusState(){const b=state&&state.bonus;if(!b)return null;if(b.done)return'done';if(b.failed)return'failed';
   if(b.k==='break'){if(bonusLeft())return'open'}
   else{if(state.units.some(u=>u.id===b.id&&u.hp>0))return state.turn>b.by?(b.failed=1,'failed'):'open';if(state.turn>b.by)return(b.failed=1,'failed')}
   b.done=1;toast(`Bonus done: +${BONUS_GOLD} gold after the fight`);return'done'}
 function bonusShort(){const s=bonusState();if(!s)return'';const b=state.bonus;
-  const what=b.k==='break'?`Break every crystal and vase${s==='open'?` <span class="on">${bonusLeft()} left</span>`:''}`:`Defeat the marked ${b.name} by turn ${b.by}`;
+  const what=b.k==='break'?`Break every crystal and vase${s==='open'?` <span class="on">${bonusLeft()} left</span>`:''}`:`Defeat ${b.name} by turn ${b.by}`;
   return s==='done'?`${what} <span class="ok">✓ +${BONUS_GOLD} gold</span>`:s==='failed'?`<s>${what}</s> <span class="on">missed</span>`:what}
 /* ---- what the magma or avalanche does next turn: its tiles are marked on the map (hazardTiles) and named in the goal box ---- */
 function hazardTiles(){const s=new Set();if(!BATTLE||!state)return s;const t=state.turn;
