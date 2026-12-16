@@ -130,7 +130,7 @@ const MAPS={
   heart:{n:"The Hollow Heart",map:["___...yy......^^w...","_...............wwww",".................T..","....T.............._","..................._","............T......_","..................._","y..P...........P..._","y..................y","yy....T............y",".y.................y","...................y",".^...........T.....y",".^..P.............yy","....................","y...................","yy..T...........T...",".yy.................","..y..___........y.._","..yy_____...yyyyy.__"],start:[[6,17],[7,17],[8,17],[8,18],[9,18],[10,18]],boss:[9,2]},
   /* Volcanic Isle */
   fields:{n:'Magma Fields',map:["bbbbblllbbbbbbR","bbbbblllbbbbbbR","mmbbbblllbbbbbb","bbbbbbbblllbmmb","bbbbbbbblllbmmb","bbbbbbbbbllbbbb","bbmbbbbbbbbbbbb","bbmbbbbbbbbbbbb","bbblllbbbbbmbbb","bbbbbllllbbbbbb","bbbbbllllbbbbbb","mmbbbbbbbbbbbbm","bbbbbbbbbbbbbbb","bbbbbbbbbbbbbbb","bbbbbbbbbbbbbbb"],start:[[6,14],[7,14],[5,14],[8,14],[6,13],[7,13]]},
-  caldera:{n:"Caldera Pass",map:["bbbbbbbbbbbbbbb","bbbbbbbbbbbbbbb","bbbbbbbbbbbbbbb","bbbbbllllbbbbbb","bbbbllllllbbbbb","bbbllllllllbbbb","bbbllllllllbbbb","bbbllllllllbbbb","bbbblllllllbbbb","bbbblllllllbbbb","bbbbbllllllbbbb","bbbbbblllbbbbbb","bbbbbbbbbbbbbbb","bbbbbbbbbbbbbbb","bbbbbbbbbbbbbbb"],start:[[6,14],[7,14],[5,14],[8,14],[5,13],[7,13]]},
+  caldera:{n:"Caldera Pass",map:["___mmbbbbbbbbm__","mmbbbbbbbbbbbbbb","mbbbbmmbbbbbbbbb","bbbbbllllbbbbbbb","bbbbllllllmmbbbb","bbbllllllllmbbbb","bbbllllllllbbbbb","bbmllllllllbbbbb","bbbmlllllllbbbbb","bbbblllllllmbbbb","bbbbbllllllmbbbm","bbbbbblllbmmbbbm","bbbbbbbbbbbbbbbm","mbbbbbbbbbbbbbbm","mmbbbbbbbbbbbbmm","_mmbbbbbbbbbbbm_"],start:[[2,13],[3,13],[4,13],[3,14],[4,14],[5,14]]},
   ridge:{n:'Rockslide Ridge',map:["bbbbbbRRbbbbbbl","bbbbbbRRbbbbbbl","mmRbbbbbbbbbbbl","bbbRRbbbbbbllll","bbbRRbbbbbbllll","bbbRRRbbbRRlbbb","bbbbbbbbbbbblll","bbbbbbbbbbbblll","lllbbbmmbbbbbbl","bblbbbbbbbbmbbb","bblbbbbbbbbmbbb","lllbbRbbbbbbbbb","llbbbbbbbbbbbbb","llbbbbbbbbbbbbb","llbbbbbbbbbbbbb"],start:[[6,14],[7,14],[5,14],[8,14],[6,13],[7,13]]},
   crater:{n:"Dragon’s Crater",map:["lllbbbbbbbbbbbb^llb_","bblllbbbbbbbbb^^lbb_","bbbblbbbbbbbbbllbb__","^bbblbbbbbbbbblbbb__","^bbbblbbbbbbbblbbb^_","^bbllbbbbbbbbblllb^^","^^bllbbbbbbbbblllbb^","^bblbbbbbbbbbbbblbb^","^bblbmmbbbbbbmbblbb_","^bllbmmbbbbbbmbblb__","^blbbbbblllbbbbllb__","^blbbbbllllllbblbbb_","^blbbbbllllllbbllbb_","_bllbbbblllbbbbblbb_","_blbmbbbbbbbbbmmlbb_","_blbmbbbbbbbbbmmlbb_","bblbbbbbbbbbbbbblbb_","bbllbbbbbbbbbbbblbb_","bbblbbbbbbbbbbbblbb_","bblbbbbbbbbbbbbblbb^","bbbbblbbbbbbblbbbbb^","bbbbblbbbbbbblbbbbb^","bbbbblbbbbbbblbbbbb^","_bbblbbbbbbbbllbbbb^","_bbllbbbbbbbbbllllll"],start:[[8,23],[9,23],[10,23],[8,24],[9,24],[10,24]],boss:[8,5]},
 };
@@ -201,8 +201,8 @@ MAPS.lair.v=["000000000000000", "000000000000000", "000003333333000", "000033333
 MAPS.lair.d=["000000006600000", "000066000600000", "000h0000000h000", "000lb00000bl060", "000000000000000", "110000000002000", "000055000000201", "000000000000001", "040hh00000hh000", "040000000000200", "050000000005500", "500000000000000", "50010000001006e", "005000000400060", "055000000000000", "000hh00000hh000", "300000000000055", "030110000000000", "003014000000000", "000000006600000"];
 /* Volcanic Isle */
 MAPS.fields.h=["222220002223333", "222220002223333", "222221000222223", "111111110002222", "111111110002222", "111111111001111", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000"];
-MAPS.caldera.h=["445555555544445", "555555555555555", "555553333354555", "555332222255555", "555322222235555", "553222222223555", "543222222223555", "543222222223555", "554322222223555", "555322222223555", "455532222223555", "555553222335555", "555553333555554", "555555555554454", "555555555544454"];
-MAPS.caldera.v=["101000000010101", "010000000000010", "101000000000100", "000000000000010", "001000000000100", "010000000000010", "100000000000100", "010000000000010", "001000000000100", "010000000000010", "101000000000100", "010100000001000", "101010000010100", "010101010101010", "101010101010101"];
+MAPS.caldera.h=["4455554455444454", "5454444545555554", "5455533333544554", "4453322222554554", "4553222222354454", "4532222222235444", "5432222222235544", "5432222222235544", "5543222222235444", "5553222222235454", "4555322222235554", "5455532223355554", "5445533335555543", "5545555555544543", "5545555555444533", "5444444555555534"];
+MAPS.caldera.v=["0000001111101000", "0000001110000100", "0010000000001001", "0101000000000100", "1110000000001000", "1100000000000101", "1000000000001001", "0100000000000111", "0010000000001011", "0100000000000110", "1010000000001010", "0101000000000010", "1010100000101010", "0101010101010100", "0010101010101000", "0000111010001000"];
 /* Volcano Edge: the magma starts at its highest, sinks to show a relic chest, then rises again (magmaTurn) */
 MAPS.caldera.rising=1;
 MAPS.ridge.h=["111111111111111", "111111111111111", "111111111111111", "000220000000000", "000220000000000", "000222000000111", "000000000000001", "000000000000001", "001111111111221", "111222222222111", "111222222222111", "222333333333222", "333334444443333", "333334444443333", "333444444444333"];
@@ -314,12 +314,12 @@ function wallUnits(map){const out=[];map.forEach((r,y)=>[...r].forEach((c,x)=>{i
 /* a broken Cracked Wall turns its tile to Rubble (called by render) */
 /* ---- the Volcano Edge (maps with rising:1) ----
    The fight starts with the magma at its highest: it fills the crater and laps over the low rim (every tile joined to the pool
-   that is no higher than MAGMA_MAX). From turn 2 it sinks a level a turn until the crater is empty on turn MAGMA_MAX+2, showing a
+   that is no higher than MAGMA_MAX). From turn 2 it sinks a level a turn until the crater is empty on turn MAGMA_MAX+1 (turn 5), showing a
    gold chest on the crater floor with a relic inside (the ramp down is on the deploy side). MAGMA_WINDOW turns later the magma rises
    again, a level a turn, back to the top, burying the chest. Anyone the rising magma reaches is thrown clear to the nearest safe
    tile and takes 4 damage (magma-walkers don't mind). */
 const MAGMA_MAX=4,MAGMA_WINDOW=3;
-const MAGMA_LOW=MAGMA_MAX+2;/* the turn the crater empties */
+const MAGMA_LOW=MAGMA_MAX+1;/* the turn the crater empties (5); MAGMA_WINDOW turns later (8) it starts to refill */
 function magmaLevel(t){if(t<MAGMA_LOW)return MAGMA_MAX-(t-1);if(t<MAGMA_LOW+MAGMA_WINDOW)return -1;return Math.min(MAGMA_MAX,t-MAGMA_LOW-MAGMA_WINDOW)}
 /* the map with the magma at level L: the original pool plus every tile joined to it no higher than L (none at all below 0) */
 function magmaMap(orig,h,L){const lava=new Set(),q=[];

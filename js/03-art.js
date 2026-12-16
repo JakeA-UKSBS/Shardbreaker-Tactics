@@ -123,7 +123,7 @@ const icon=k=>iconArt(k);
 /* ==================================================================
    BASE TERRAIN TILES (16px)
    ================================================================== */
-const OVER_T=['forest','hill','cliff','crag'];
+const OVER_T=['forest','hill','cliff'];
 const texStyle=document.createElement('style');
 texStyle.textContent=`.t-plain{background:url(${tileArt('plain')}) 0 0/100% 100%}.t-forest{background:url(${tileArt('forest')}) 0 0/100% 100%}.t-hill{background:url(${tileArt('hill')}) 0 0/100% 100%}`;
 /* features drawn over the region's own ground (see buildBoard) */

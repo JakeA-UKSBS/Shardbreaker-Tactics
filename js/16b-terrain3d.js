@@ -3,7 +3,7 @@
 /* ---- standing props ----
    tile kind -> size of its upright sprite (× a tile). The feature stands on the tile's ground like a unit does,
    instead of being painted flat onto the diamond. Solid ones (boulders, rocks, spires) no longer raise a block. */
-const PROPS={forest:1.3,hill:1,cliff:1.1,crag:1.1,boulder:1.15,
+const PROPS={forest:1.3,hill:1,cliff:1.1,boulder:1.15,
   mangrove:1.25,curse:1.15,sandstone:1,agate:1,emerald:1,ruby:1,sapphire:1,malachite:.9,
   'bgem-g':1,'bgem-r':1,'bgem-b':1,'bgem-v':1,spire:1.45,cactus:1.35,greattree:2.6,vase:1,amcrystal:1,wardcrystal:1,lever:1,leverdown:1,barricade:1.15};
 /* the feature alone (transparent round it), and the ground under it */
