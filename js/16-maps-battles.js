@@ -85,7 +85,7 @@ Object.assign(BIOMES,{
     maps:['geode','mineshaft','glitter','cavern2'],bossMap:'amethystHollow',pool:[['CaveBat',4],['AmethystGolem',3,2]],elitePool:[['AmethystGolem',3],['CaveBat',2]],
     boss:{name:'The Amethyst Turtle',cls:'AmethystTurtle',s:[46,11,8,5,2,3,14,11],items:['slam','crystalShards'],skill:'steadfast'}}
 });
-Object.assign(BIOMES.swamp,{town:['n','v'],townN:'Bog Maze',townMaps:['swampDef2']});Object.assign(BIOMES.forest,{town:['.','f'],townN:'The Breach',townMaps:['forestDef2']});Object.assign(BIOMES.mountain,{town:['b','m'],townN:'Smelters’ Camp',townMaps:['mountainDef2']});
+Object.assign(BIOMES.swamp,{town:['n','v'],townN:'Bog Maze',townMaps:['swampDef2']});Object.assign(BIOMES.forest,{town:['.','f'],townN:'The Breach',townMaps:['forestDef2']});Object.assign(BIOMES.mountain,{town:['b','m'],townN:'Defence',townMaps:['mountainDef2']});
 for(const k in BIOMES)BIOMES[k].id=k;
 /* region name with its article: 'the Frostveil Reaches', 'The Labyrinth', 'Amberwood' */
 const theN=B=>B.noThe||/^The /.test(B.n)?B.n:'the '+B.n,TheN=B=>{const t=theN(B);return t[0].toUpperCase()+t.slice(1)};
