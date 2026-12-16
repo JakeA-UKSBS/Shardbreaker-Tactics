@@ -20,7 +20,7 @@ function buildBoard(){
   boardEl.classList.add('iso');boardEl.style.gridTemplateColumns='';boardEl.style.width=BW+'px';boardEl.style.height=BH+'px';
   /* features (trees, rocks, gems...) stand up as props (16b-terrain3d.js) on the map's usual ground */const gc={};for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const t=ter(x,y);if(t.c<99&&!OVER_T.includes(t.k)&&!PROPS[t.k]&&!['flagstone','bridge','stonebridge','path','log'].includes(t.k))/* a fort floor or a bridge isn't the ground trees grow on */gc[t.k]=(gc[t.k]||0)+1}const gk=Object.keys(gc).sort((a,b)=>gc[b]-gc[a])[0]||'plain';
   const firstOf={};
-  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){if(ter(x,y).v)continue;/* void: no tile */const t=document.createElement('div'),k0=ter(x,y).k;const vol=BATTLE&&BATTLE.biome==='mountain',tk=k0==='hill'&&!vol?'stonebridge':k0/* Rubble shows as Stone Bridge for now */,ov=k0==='hill'&&vol?'crag':tk;
+  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){if(ter(x,y).v||hiddenAt(x,y))continue;/* void, or a side room not found yet *//* void: no tile */const t=document.createElement('div'),k0=ter(x,y).k;const vol=BATTLE&&BATTLE.biome==='mountain',tk=k0==='hill'&&!vol?'stonebridge':k0/* Rubble shows as Stone Bridge for now */,ov=k0==='hill'&&vol?'crag':tk;
     const fg=PROPS[ov]&&featGround(ov,x,y);t.className=fg?'tile t-'+fg.k:PROPS[ov]?'tile '+propGround(ov,gk):'tile t-'+tk;if(fg&&fg.v)t.style.backgroundImage=`url(${fg.v})`;t.dataset.k=key(x,y);{const th=TER[MAP[y][x]]&&TER[MAP[y][x]].thin;if(th)t.classList.add(th>1?'cracked':'thin')}/* Thin / Cracked Ice */
     if(!PROPS[ov]){const v=tileVariant(tk,x,y);if(v)t.style.backgroundImage=`url(${v})`}
     const vh=vhOf(x,y),p=tileTop(x,y,vh),z=(x+y)*4;
@@ -56,7 +56,7 @@ function tileVariant(k,x,y){const V=BATTLE&&BATTLE.v;if(V&&V[y]){const n=+V[y][x
    the tiles painted round it. Cacti keep their sand and mangroves their own roots; a feature with no plain ground beside it keeps the old pick */
 function featGround(k,x,y){if(['cactus','mangrove'].includes(k))return null;const n={};
   for(const[dx,dy]of[[0,-1],[1,0],[0,1],[-1,0],[-1,-1],[1,-1],[1,1],[-1,1]]){const a=x+dx,b=y+dy;if(!MAP[b]||!MAP[b][a])continue;const t=ter(a,b);
-    if(t.v||t.c>=99||PROPS[t.k]||OVER_T.includes(t.k)||['flagstone','bridge','stonebridge','path','log'].includes(t.k))continue;
+    if(t.v||t.c>=99||PROPS[t.k]||OVER_T.includes(t.k)||hiddenAt(a,b))continue;
     const v=tileVariant(t.k,a,b),id=t.k+'|'+(v||'');(n[id]=n[id]||{k:t.k,v,c:0}).c++}
   const best=Object.values(n).sort((p,q)=>q.c-p.c)[0];return best||null}
 const SIDEC={};
@@ -89,7 +89,7 @@ function syncIce(){const want={};for(const k in state.ice||{})want['w'+k]='ice-w
     Object.assign(d.style,{left:p.x-48+'px',top:p.y+TH/2-(id[0]==='w'?78:76)+'px',zIndex:(x+y)*4+(id[0]==='w'?3:1)});boardEl.appendChild(d);ICE_OV[id]=d}}
 /* a generated class key (G.role.move.weapon.tier) */
 const isHi=(cls,sz)=>!sz&&typeof cls==='string'&&cls.startsWith('G.');
-function render(){breakWalls();thinIce();
+function render(){breakWalls();thinIce();revealCheck();
   const dg=danger&&phase==='player'?threatMap():new Map();
   const tk=danger&&phase==='player'?(ui==='terrain'?threatTile:(sel&&(ui==='menu'||ui==='target'||ui==='confirm'||ui==='items'))?key(byId(sel).x,byId(sel).y):null):null,thr=new Set(tk&&dg.get(tk)||[]);
   const tset=new Set(targets.flatMap(u=>cellsOf(u.x,u.y,u.sz||1).map(c=>key(...c)))),su=sel&&byId(sel),healer=su&&staffIdx(su)>=0&&!atkTargets(su).length&&eqIdx(su)<0;
@@ -124,7 +124,7 @@ function render(){breakWalls();thinIce();
       const was=+el.dataset.bars||u.bars;el.dataset.bars=bb.n;if(bb.n<was&&u.hp>0){pop(u,'The shell shatters!','dmg');sfx('broke');{const sm=MON_SHEET[u.cls]&&MON_SHEET[u.cls].smash;if(sm!=null){shake();sheetPlay(u,[sm,sm,sm,sm,sm])}}/* the Heart bursts apart, then pulls back together */if(u.cls==='CrystalHeart')sfx('heartbeat-crystalheart-fast');toast(`${u.name} cracks: ${bb.n} bar${bb.n===1?'':'s'} left`)}}}
   }
   for(const id in uEls)if(!live.has(id)){uEls[id].remove();delete uEls[id]}
-  propsRender();aimFade();darkFade();beamFade();intentLines();{const H=hazardTiles();boardEl.querySelectorAll('.tile[data-k]').forEach(e=>e.classList.toggle('warn',H.has(e.dataset.k)))}
+  propsRender();aimFade();darkFade();hiddenFade();beamFade();intentLines();{const H=hazardTiles();boardEl.querySelectorAll('.tile[data-k]').forEach(e=>e.classList.toggle('warn',H.has(e.dataset.k)))}
   $('#turn').textContent=`Floor ${run?run.n:1} · Turn ${state.turn}`+(phase==='enemy'?' · Enemy':'');
   $('#obj').innerHTML=`<div><b>Goal</b>${goalShort()}</div><div><b>Lose</b>${loseText()}</div>`;
   {const bo=bonusShort(),hz=hazardText(),o2=$('#obj2');o2.hidden=!(bo||hz);o2.innerHTML=(bo?`<div><b>Bonus</b>${bo}</div>`:'')+(hz?`<div class="hz"><b>Hazard</b>${hz}</div>`:'')}/* the bonus and hazard: their own box to the right */

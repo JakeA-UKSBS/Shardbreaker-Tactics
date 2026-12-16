@@ -103,6 +103,8 @@ function openChest(u){const it=DECOR_ITEMS[itemAt(u.x,u.y)-1];if(u.team!=='p'||!
   const im0=[...boardEl.querySelectorAll('img.prop[data-p="decor"]')].find(e=>e.dataset.k===key(u.x,u.y));if(im0)im0.src='art/props/'+chestProp(it,1)+'.png';
   /* the Volcano Edge's chest holds a relic */
   if(BATTLE.chest&&key(...BATTLE.chest)===key(u.x,u.y)){const ok=k=>k!=='anvil'/* no mid-battle forge pick */,r=pick(relicPool(['u']).filter(ok))||pick(relicPool(['c']).filter(ok));if(r){run.relics.push(r);sfx('item');notify('Chest opened',`${RELICS[r].n}: ${RELICS[r].d}`,relicArt(r))}return}
+  /* relic chests (BATTLE.relicChests, e.g. The Breach's side room): a common relic and a salve */
+  if(BATTLE.relicChests){const ok=k=>k!=='anvil',r=pick(relicPool(['c']).filter(ok));(state.loot=state.loot||[]).push('salve');if(r){run.relics.push(r);sfx('item');notify('Chest opened',`${RELICS[r].n}: ${RELICS[r].d} And a salve, added to the spoils.`,relicArt(r))}else{sfx('item');notify('Chest opened','A salve, added to the spoils.',icon('salve'))}return}
   const k=pick(CHEST_LOOT);(state.loot=state.loot||[]).push(k);state.gold=(state.gold||0)+15;
   const im=[...boardEl.querySelectorAll('img.prop[data-p="decor"]')].find(e=>e.dataset.k===key(u.x,u.y));if(im)im.src='art/props/'+chestProp(it,1)+'.png';
   sfx('item');notify('Chest opened',`${IT[k].n} and 15 gold, added to the spoils.`,icon(k))}
@@ -217,7 +219,12 @@ const LIGHT_UNIT=3,LIGHT_GEM=2;let LIT=null;
 function litSet(){const s=new Set(),add=(cx,cy,r)=>{for(let y=Math.max(0,cy-r);y<=Math.min(MH-1,cy+r);y++)for(let x=Math.max(0,cx-r);x<=Math.min(MW-1,cx+r);x++)if(Math.abs(x-cx)+Math.abs(y-cy)<=r)s.add(key(x,y))};
   for(const u of state.units)if(u.team==='p'&&u.hp>0&&!u.wall)add(u.x,u.y,LIGHT_UNIT);
   for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(GEM_ART[ter(x,y).k])add(x,y,LIGHT_GEM);return s}
-const unseen=u=>!!(BATTLE&&BATTLE.dark&&u.team==='e'&&!(LIT||litSet()).has(key(u.x,u.y)));
+/* a hidden side room (BATTLE.hide {area:[x0,y0,x1,y1],door:[[x,y]...]}): not drawn and not walkable until one of yours steps on a door tile */
+const hiddenAt=(x,y)=>{const h=typeof BATTLE!=='undefined'&&BATTLE&&BATTLE.hide;if(!h||BATTLE.revealed)return false;const a=h.area;return x>=a[0]&&y>=a[1]&&x<=a[2]&&y<=a[3]};
+function revealCheck(){const h=BATTLE&&BATTLE.hide;if(!h||BATTLE.revealed||!state)return;
+  if(!state.units.some(u=>u.team==='p'&&u.hp>0&&h.door.some(([x,y])=>u.x===x&&u.y===y)))return;BATTLE.revealed=1;sfx('item');toast('A hidden room! Chests lie beyond the wall.');buildBoard()}
+function hiddenFade(){if(!BATTLE||!BATTLE.hide)return;for(const u of state.units)if(uEls[u.id])uEls[u.id].classList.toggle('hid',hiddenAt(u.x,u.y))}
+const unseen=u=>hiddenAt(u.x,u.y)||!!(BATTLE&&BATTLE.dark&&u.team==='e'&&!(LIT||litSet()).has(key(u.x,u.y)));
 function darkFade(){if(!BATTLE||!BATTLE.dark){LIT=null;return}LIT=litSet();
   boardEl.querySelectorAll('.tile[data-k],.blk[data-k],img.prop[data-k]').forEach(e=>e.classList.toggle('unlit',!LIT.has(e.dataset.k)));
   for(const u of state.units)if(u.team==='e'&&uEls[u.id])uEls[u.id].classList.toggle('hid',!LIT.has(key(u.x,u.y)))}

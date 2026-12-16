@@ -227,9 +227,9 @@ function hazardText(){if(!BATTLE)return'';const t=state.turn;
     if(L<now)return now<=0?'Magma drains next turn <span class="on">chest revealed</span>':`Magma sinks <span class="on">next turn</span>`;
     let n=1;while(magmaLevel(t+n)===now&&n<20)n++;return now<0?`Crater clear <span class="on">magma back in ${n} turns</span>`:''}
   return''}
-function loseText(){return BATTLE.villager?'Every unit falls, or the villager does':'Every unit falls'}
+function loseText(){return BATTLE.villager?'Every unit falls, or the villager does':BATTLE.guards?'Every unit falls, or a Keep Crystal is destroyed':'Every unit falls'}
 function checkEnd(){if(over)return;
-  if(!state.units.some(u=>u.team==='p'&&!u.summon)||BATTLE.villager&&!state.units.some(u=>u.villager&&u.hp>0)){over='lose';render();loseScreen();return}
+  if(!state.units.some(u=>u.team==='p'&&!u.summon)||BATTLE.villager&&!state.units.some(u=>u.villager&&u.hp>0)||BATTLE.guards&&state.units.filter(u=>u.guard&&u.hp>0).length<BATTLE.guards){over='lose';render();loseScreen();return}
   if(goalWon()){over='win';render();winScreen()}}
 
 /* ==================================================================
@@ -283,14 +283,14 @@ function field(ts,u,shut){/* shut: Cracked Walls stay shut (no way through them)
 }
 const WALL_SHORTCUT=4;
 function aiPlan(e){
-  const tiles=[...reach(e)].map(k=>k.split(',').map(Number));let ps=state.units.filter(u=>u.hp>0&&!u.wall&&hostile(u,e)),best=null;
+  const tiles=[...reach(e)].map(k=>k.split(',').map(Number));let ps=state.units.filter(u=>u.hp>0&&(!u.wall||u.guard)&&hostile(u,e)),best=null;/* Keep Crystals are fair game */
   /* Challenged: only the challenger counts as a target, if it can be reached this turn */
   if(hasSt(e,'challenged')){const ch=byId(e.st.challenged.by);if(ch&&ch.hp>0&&tiles.some(([x,y])=>wpnsAt({...e,x,y},man({x,y,sz:e.sz},ch),ch).length))ps=[ch]}
   /* a siege map (BATTLE.siege): while the barricades still shut the keep, enemies ignore everyone and go for the barricades (below) */
   const siege=BATTLE.siege&&e.team==='e'&&!e.hold&&e.mov>0&&state.units.some(w=>w.cls==='Barricade'&&w.hp>0)&&field(ps,e,true)[key(e.x,e.y)]===undefined;
   if(!siege)for(const[x,y]of tiles)for(const p of ps){const d=man({x,y,sz:e.sz},p);
     for(const wi of wpnsAt({...e,x,y},d,p)){const f=forecast({...e,x,y},wi,p),A=f.A,D=f.D;
-      const s=A.dmg*A.n*A.hit/100+(A.dmg*A.n>=p.hp?40:0)-(D?D.dmg*D.n*D.hit/200:0)+ter(x,y).av/10+(has(p,'taunt')?25:0);
+      const s=A.dmg*A.n*A.hit/100+(A.dmg*A.n>=p.hp?40:0)-(D?D.dmg*D.n*D.hit/200:0)+ter(x,y).av/10+(has(p,'taunt')?25:0)+(p.guard?15:0)/* Keep Crystals: what they came for */;
       if(!best||s>best.s)best={s,tile:{x,y},target:p,wi}}}
   const ab=!siege&&aiAbil(e,tiles,ps,!!best);if(ab&&(!best||ab.s>=best.s))return ab;
   if(best||e.hold||e.mov===0)return best||{};
