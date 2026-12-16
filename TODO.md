@@ -24,6 +24,8 @@ A snapshot of what's outstanding, as of 24 November 2026. Tick things off or del
 - [ ] Day and Night Cats relic icons (moonCat, sunCat: recoloured Lucky Cat placeholders)
 - [ ] Spare frames not used yet: Kaya's 7th (bow drawn again), Celestine's 7th
 
+- [ ] **Buff and debuff icons and visuals** (Jake): every status needs an icon on the unit and in its stat sheet, plus a clear on-map look, so it's obvious who is buffed or debuffed. That covers statuses (Weakened, Stun, Poison, Silence, Challenged, Cover, Halo and the rest), the Ward Crystal ward (only a red glow for now), Injured, sleepers' Waiting, Prism light and the bonus-objective Elder.
+
 ## Waiting on sound (Jake)
 
 - [ ] Rest site (campfire): its own music track. It currently keeps playing the region's music. Add it to MUSIC (js/16-maps-battles.js) and call music() for it in restNode (js/18-node-map.js).
