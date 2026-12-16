@@ -129,6 +129,7 @@ async function act(a){
   if(a==='equip'){sfx('equip');const it=u.items.splice(itemSel,1)[0];u.items.unshift(it);itemSel=0;render();return}
   if(a==='wprev'||a==='wnext'){const l=wpnsAt(u,man(u,pending),pending),i=l.indexOf(pendW);pendW=l[(i+(a==='wnext'?1:l.length-1))%l.length];render();return}
   if(a==='wait'){commit();finishAction();return}
+  if(a==='lever'){if(!leverNear(u))return;commit();pullLever(u);finishAction();return}
   if(a==='summon'){if(!canSummon(u))return;const still=stillAt(u);commit();doSummon(u);afterAct(u,still);return}
   if(a==='use'){const still=stillAt(u);commit();const it=u.items[itemSel],amt=Math.min(salveAmt(it.k),u.maxhp-u.hp);u.hp+=amt;it.u--;if(it.u<=0)u.items.splice(itemSel,1);pop(u,'+'+amt,'heal');if(u.psn){u.psn=0;pop(u,'Cured','heal')}afterAct(u,still);return}
   if(a==='doheal'){const still=stillAt(u);commit();const t=pending,si=spiritFor(u,t),w=IT[u.items[si].k],amt=Math.min(w.amt,t.maxhp-t.hp);if(u.cast){mapPose(u,'swing',t);await sleep(D(280))}/* raise the staff, then heal */t.hp+=amt;if(w.regen)addSt(t,'regen',3);if(!endless(u.items[si].k)){u.items[si].u--;if(u.items[si].u<=0){toast(w.n+' shattered');u.items.splice(si,1)}}pop(t,'+'+amt,'heal');healFx(t);sfx('heal');clearSel();ui='idle';busy=true;render();if(u.cast){mapPose(u,'swing',t);setTimeout(()=>mapPose(u,'idle'),D(600))}

@@ -630,6 +630,9 @@
   }
 }
 
+/* a pulled lever: the same art, flipped */
+.board.iso img.prop[data-p="leverdown"] {
+  transform: scaleX(-1);
 /* an enemy warded by a Ward Crystal */
 .unit.warded img {
   filter: drop-shadow(0 0 2px #ff3b3b) drop-shadow(0 0 5px rgba(255, 40, 60, 0.7));

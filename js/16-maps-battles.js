@@ -343,6 +343,15 @@ function breakVase(x,y){const n={};MAP.forEach(r=>[...r].forEach(c=>{const t=TER
   setTile(x,y,g);const D=BATTLE.d=BATTLE.d||MAP.map(r=>'0'.repeat(r.length));D[y]=D[y].slice(0,x)+ITEM_CODES[DECOR_ITEMS.findIndex(i=>i[0]==='vase-shards')]+D[y].slice(x+1);
   state.gold=(state.gold||0)+10;const salve=rand()<.5;if(salve)(state.loot=state.loot||[]).push('salve');
   BATTLE.map=MAP;sfx('broke');buildBoard();notify('Vase broken',salve?'A salve and 10 gold, added to the spoils.':'10 gold, added to the spoils.',art('props/vase-shards'))}
+/* Levers (N): a unit next to one can Pull Lever (its action). Every bridge on the map (wooden = and stone B) collapses into water;
+   anyone standing on one is thrown to the nearest dry tile and takes BRIDGE_DMG (never lethal). The lever stays down (O). Enemies don't pull. */
+const BRIDGE_DMG=5;
+const leverNear=u=>u&&u.team==='p'&&DIRS.some(([dx,dy])=>(MAP[u.y+dy]||'')[u.x+dx]==='N');
+function pullLever(u){const[dx,dy]=DIRS.find(([dx,dy])=>(MAP[u.y+dy]||'')[u.x+dx]==='N');setTile(u.x+dx,u.y+dy,'O');
+  const fell=new Set();for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(MAP[y][x]==='='||MAP[y][x]==='B'){setTile(x,y,'w');fell.add(key(x,y))}BATTLE.map=MAP;
+  const taken=new Set(state.units.filter(o=>o.hp>0).map(o=>key(o.x,o.y)));
+  for(const o of state.units)if(o.hp>0&&!o.wall&&fell.has(key(o.x,o.y))&&!CLS[o.cls].fly){taken.delete(key(o.x,o.y));const p=freeNear(o.x,o.y,taken,o);o.x=p.x;o.y=p.y;taken.add(key(p.x,p.y));const dd=Math.min(BRIDGE_DMG,o.hp-1);if(dd>0){o.hp-=dd;pop(o,'-'+dd,'dmg')}}
+  sfx('earth');shake();buildBoard();toast(fell.size?'The lever drops the bridge into the water!':'The lever clanks, but nothing happens')}
 /* Ward Crystals (M): breakable walls (14 HP) that ward every enemy within WARD_RANGE tiles of a standing one: +WARD_POW Str/Mag and
    +WARD_DEF Def/Res, shown as 'Ward Crystal' in the forecast and a red glow on warded enemies. Breaking a crystal lifts its ward. */
 const WARD_POW=2,WARD_DEF=2,WARD_RANGE=5;
