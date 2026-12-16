@@ -182,7 +182,7 @@ Learned skills cost capacity (base 20, +5 when promoted). Personal skills are fr
 | Frostveil Reaches | Frost Wolf 4, Frost Worm 2 (fl 4+), Ice Golem 2 (fl 5+) | Frost Worm, Ice Golem, Frost Wolf | The Yeti |
 | Gemstone Caverns | Cave Bat 4, Amethyst Golem 3 (fl 2+) | Amethyst Golem, Cave Bat | Amethyra, the Amethyst Turtle |
 
-**Defence fights:** hold out for 5–6 turns while waves arrive from the map edges furthest from your deploy tiles. Each region has one Defence map. The Sandstone Desert's (the Fallen Colossus) starts you in the middle of a ring of ruins, so waves come from every side.
+**Defence fights:** hold out for 5–6 turns while waves arrive from the map edges furthest from your deploy tiles. Each region has one Defence map. The Sandstone Desert's (the Ancient Town) starts you in the middle of a ring of ruins, so waves come from every side. The Amberwood's (the Ruined Fort) starts you in the courtyard with a **villager** in the inner hall: the villager can't move or fight back, and the fight is lost if they fall.
 
 **The Breach** (Amberwood's main Defence map, picked at random with Defence 2): a great wall 4 levels up across the map, broken in the middle. Stairs on your side lead up to the walkway; monsters come from the north and pour through the rubble of the breach.
 
@@ -191,7 +191,7 @@ Learned skills cost capacity (base 20, +5 when promoted). Personal skills are fr
 **Volcano Edge (rising magma):** the Volcanic Isle's crater map starts with a small magma pool. At the start of turns 2–5 the magma spreads a tile further onto ground next to it that's no higher than the turn number − 1 (filling the crater floor, then lapping over the low rim); anyone it reaches is thrown to the nearest safe tile and takes 4 damage. From turn 6 the volcano erupts: every unit, yours and theirs, takes 10 damage at the start of each turn.
 **Great Trees (T):** a huge tree with 25 HP that anyone can attack (a Plant, so fire does double). When it's felled it falls the way with the most water ahead, preferring a way that reaches the far bank, and turns up to 4 tiles into a **Fallen Log** (L): a bridge over water, +10 Avoid cover on land. Anyone where it lands takes 8 damage (never fatal). Black Brook has one by the waterfall.
 
-**New maps (Dec 2026):** Oasis (redone: a stream falls into a pool that spills into two rivers), Great Bridge (Amberwood) and Frozen Span (Frostveil Reaches): a wide bridge over deep water with two islets only fliers reach, and the Lily Pool (Sobek's Mire, 20x20).
+**New maps (Dec 2026):** Oasis (redone: a stream falls into a pool that spills into two rivers), Great Bridge (Amberwood) and Frost Bridge (Frostveil Reaches): a wide bridge over deep water with two islets only fliers reach, and the Bog Bridge (Sobek's Mire, 20x20).
 
 ## Monster moves
 
