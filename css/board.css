@@ -599,6 +599,10 @@
   }
 }
 
+/* Prisms: a tile in a beam of crystal light */
+.board.iso .tile.beam {
+  filter: brightness(1.45) saturate(1.3);
+  box-shadow: inset 0 0 10px #f3e6ff;
 /* the Glowing Grotto: tiles out of the light are dark, and enemies there are hidden */
 .board.iso .tile.unlit,
 .board.iso .blk.unlit,
