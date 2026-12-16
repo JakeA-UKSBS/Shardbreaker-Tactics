@@ -130,7 +130,7 @@ const MAPS={
   heart:{n:"The Hollow Heart",map:["___...yy......^^w...","_...............wwww",".................T..","....T.............._","..................._","............T......_","..................._","y..P...........P..._","y..................y","yy....T............y",".y.................y","...................y",".^...........T.....y",".^..P.............yy","....................","y...................","yy..T...........T...",".yy.................","..y..___........y.._","..yy_____...yyyyy.__"],start:[[6,17],[7,17],[8,17],[8,18],[9,18],[10,18]],boss:[9,2]},
   /* Volcanic Isle */
   fields:{n:'Magma Fields',map:["bbbbblllbbbbbbR","bbbbblllbbbbbbR","mmbbbblllbbbbbb","bbbbbbbblllbmmb","bbbbbbbblllbmmb","bbbbbbbbbllbbbb","bbmbbbbbbbbbbbb","bbmbbbbbbbbbbbb","bbblllbbbbbmbbb","bbbbbllllbbbbbb","bbbbbllllbbbbbb","mmbbbbbbbbbbbbm","bbbbbbbbbbbbbbb","bbbbbbbbbbbbbbb","bbbbbbbbbbbbbbb"],start:[[6,14],[7,14],[5,14],[8,14],[6,13],[7,13]]},
-  caldera:{n:"Caldera Pass",map:["___mmbbbbbbbbm__","mmbbbbbbbbbbbbbb","mbbbbmmbbbbbbbbb","bbbbbllllbbbbbbb","bbbbllllllmmbbbb","bbbllllllllmbbbb","bbbllllllllbbbbb","bbmllllllllbbbbb","bbbmlllllllbbbbb","bbbblllllllmbbbb","bbbbbllllllmbbbm","bbbbbblllbmmbbbm","bbbbbbbbbbbbbbbm","mbbbbbbbbbbbbbbm","mmbbbbbbbbbbbbmm","_mmbbbbbbbbbbbm_"],start:[[2,13],[3,13],[4,13],[3,14],[4,14],[5,14]]},
+  caldera:{n:"Caldera Pass",map:["___mmbbbbbbbbm__","mmbbbbbbbbbbbbbb","mbbbbmmbbbbbbbbb","bbbbbllllbbbbbbb","bbbbllllllmmbbll","bbbllllllllmbblb","bbbllllllllbbbbb","bbmllllllllbbbbb","bbbmlllllllbbbbb","blbblllllllmbbbb","llbbbllllllmbbbm","bbbbbblllbmmbbbm","bbbbbbbbbbbbbbbm","mbbbbbbbbbbbbbbm","mmbbbbbbbbbbbbmm","_mmbbbbbbbbbbbm_"],start:[[2,13],[3,13],[4,13],[3,14],[4,14],[5,14]]},
   ridge:{n:'Rockslide Ridge',map:["bbbbbbRRbbbbbbl","bbbbbbRRbbbbbbl","mmRbbbbbbbbbbbl","bbbRRbbbbbbllll","bbbRRbbbbbbllll","bbbRRRbbbRRlbbb","bbbbbbbbbbbblll","bbbbbbbbbbbblll","lllbbbmmbbbbbbl","bblbbbbbbbbmbbb","bblbbbbbbbbmbbb","lllbbRbbbbbbbbb","llbbbbbbbbbbbbb","llbbbbbbbbbbbbb","llbbbbbbbbbbbbb"],start:[[6,14],[7,14],[5,14],[8,14],[6,13],[7,13]]},
   crater:{n:"Dragon’s Crater",map:["lllbbbbbbbbbbbb^llb_","bblllbbbbbbbbb^^lbb_","bbbblbbbbbbbbbllbb__","^bbblbbbbbbbbblbbb__","^bbbblbbbbbbbblbbb^_","^bbllbbbbbbbbblllb^^","^^bllbbbbbbbbblllbb^","^bblbbbbbbbbbbbblbb^","^bblbmmbbbbbbmbblbb_","^bllbmmbbbbbbmbblb__","^blbbbbblllbbbbllb__","^blbbbbllllllbblbbb_","^blbbbbllllllbbllbb_","_bllbbbblllbbbbblbb_","_blbmbbbbbbbbbmmlbb_","_blbmbbbbbbbbbmmlbb_","bblbbbbbbbbbbbbblbb_","bbllbbbbbbbbbbbblbb_","bbblbbbbbbbbbbbblbb_","bblbbbbbbbbbbbbblbb^","bbbbblbbbbbbblbbbbb^","bbbbblbbbbbbblbbbbb^","bbbbblbbbbbbblbbbbb^","_bbblbbbbbbbbllbbbb^","_bbllbbbbbbbbbllllll"],start:[[8,23],[9,23],[10,23],[8,24],[9,24],[10,24]],boss:[8,5]},
 };
@@ -202,7 +202,7 @@ MAPS.lair.d=["000000006600000", "000066000600000", "000h0000000h000", "000lb0000
 /* Volcanic Isle */
 MAPS.fields.h=["222220002223333", "222220002223333", "222221000222223", "111111110002222", "111111110002222", "111111111001111", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000"];
 MAPS.caldera.h=["4455554455444454", "5454444545555554", "5455533333544554", "4453322222554554", "4553222222354454", "4532222222235444", "5432222222235544", "5432222222235544", "5543222222235444", "5553222222235454", "4555322222235554", "5455532223355554", "5445533335555543", "5545555555544543", "5545555555444533", "5444444555555534"];
-MAPS.caldera.v=["0000001111101000", "0000001110000100", "0010000000001001", "0101000000000100", "1110000000001000", "1100000000000101", "1000000000001001", "0100000000000111", "0010000000001011", "0100000000000110", "1010000000001010", "0101000000000010", "1010100000101010", "0101010101010100", "0010101010101000", "0000111010001000"];
+MAPS.caldera.v=["0000001111101000", "0000001110000100", "0010000000001001", "0101000000000100", "1110000000001000", "1100000000000101", "1000000000001001", "0100000000000111", "0010000000001011", "0000000000000110", "0010000000001010", "0101000000000010", "1010100000101010", "0101010101010100", "0010101010101000", "0000111010001000"];
 /* Volcano Edge: the magma starts at its highest, sinks to show a relic chest, then rises again (magmaTurn) */
 MAPS.caldera.rising=1;
 MAPS.ridge.h=["111111111111111", "111111111111111", "111111111111111", "000220000000000", "000220000000000", "000222000000111", "000000000000001", "000000000000001", "001111111111221", "111222222222111", "111222222222111", "222333333333222", "333334444443333", "333334444443333", "333444444444333"];
@@ -321,16 +321,17 @@ function wallUnits(map){const out=[];map.forEach((r,y)=>[...r].forEach((c,x)=>{i
 const MAGMA_MAX=4,MAGMA_WINDOW=3;
 const MAGMA_LOW=MAGMA_MAX+1;/* the turn the crater empties (5); MAGMA_WINDOW turns later (8) it starts to refill */
 function magmaLevel(t){if(t<MAGMA_LOW)return MAGMA_MAX-(t-1);if(t<MAGMA_LOW+MAGMA_WINDOW)return -1;return Math.min(MAGMA_MAX,t-MAGMA_LOW-MAGMA_WINDOW)}
-/* the map with the magma at level L: the original pool plus every tile joined to it no higher than L (none at all below 0) */
-function magmaMap(orig,h,L){const lava=new Set(),q=[];
+/* the map with the magma at level L: the original pool plus every tile joined to it no higher than L (none at all below 0). It never
+   reaches the deploy tiles (safe: [[x,y]...]) */
+function magmaMap(orig,h,L,safe){const lava=new Set(),q=[],sf=new Set((safe||[]).map(([x,y])=>key(x,y)));
   if(L>=0)orig.forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='l'){lava.add(key(x,y));q.push([x,y])}}));
-  while(q.length){const[x,y]=q.pop();for(const[dx,dy]of DIRS){const X=x+dx,Y=y+dy,c=(orig[Y]||'')[X],t=c&&TER[c];if(!t||t.v||t.c>=99&&c!=='l'||lava.has(key(X,Y))||+h[Y][X]>L)continue;lava.add(key(X,Y));q.push([X,Y])}}
+  while(q.length){const[x,y]=q.pop();for(const[dx,dy]of DIRS){const X=x+dx,Y=y+dy,c=(orig[Y]||'')[X],t=c&&TER[c];if(!t||t.v||t.c>=99&&c!=='l'||lava.has(key(X,Y))||sf.has(key(X,Y))||+h[Y][X]>L)continue;lava.add(key(X,Y));q.push([X,Y])}}
   return orig.map((r,y)=>[...r].map((c,x)=>lava.has(key(x,y))?'l':c==='l'?'b':c).join(''))}
 /* the relic chest: on the pool tile nearest the pool's middle */
 function magmaChest(orig){const ls=[];orig.forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='l')ls.push([x,y])}));if(!ls.length)return null;
   const cx=ls.reduce((a,p)=>a+p[0],0)/ls.length,cy=ls.reduce((a,p)=>a+p[1],0)/ls.length;return ls.reduce((a,p)=>Math.hypot(p[0]-cx,p[1]-cy)<Math.hypot(a[0]-cx,a[1]-cy)?p:a)}
 function magmaTurn(){if(!BATTLE.rising)return;const t=state.turn;if(t<2)return;const L=magmaLevel(t),was=magmaLevel(t-1);if(L===was)return;
-  MAP=magmaMap(BATTLE.orig,BATTLE.h,L);BATTLE.map=MAP;
+  MAP=magmaMap(BATTLE.orig,BATTLE.h,L,BATTLE.magmaSafe);BATTLE.map=MAP;
   const taken=new Set(state.units.filter(u=>u.hp>0).map(u=>key(u.x,u.y)));
   for(const u of state.units)if(u.hp>0&&!u.wall&&ter(u.x,u.y).k==='lava'&&!CLS[u.cls].lava){taken.delete(key(u.x,u.y));const p=freeNear(u.x,u.y,taken,u);u.x=p.x;u.y=p.y;taken.add(key(p.x,p.y));const d=Math.min(4,u.hp-1);if(d>0){u.hp-=d;pop(u,'-'+d,'dmg')}}
   const c=BATTLE.chest,got=c&&chestOpened(...c);
@@ -435,8 +436,8 @@ function genBattle(n,kind){
   const bossName=B.boss.name,turns=town?ri(5,6):0;
   const goal=bossFight?'boss':town?'defend':'rout';
     if(m.rising){const ch=magmaChest(m.map),d=(m.d||m.map.map(r=>'0'.repeat(r.length))).slice();if(ch)d[ch[1]]=d[ch[1]].slice(0,ch[0])+ITEM_CODES[DECOR_ITEMS.findIndex(i=>i[0]==='chest-gold')]+d[ch[1]].slice(ch[0]+1);
-      m={...m,orig:m.map,map:magmaMap(m.map,m.h,MAGMA_MAX),d,chest:ch}}/* starts at its highest, with the relic chest under it */
-  const def={siege:!!m.siege,guards:m.guard?m.map.join('').split(m.guard).length-1:0,hide:m.hide,relicChests:!!m.relicChests,biome:B.id,rising:!!m.rising,avalanche:!!m.avalanche,dark:!!m.dark,prisms:!!m.prisms,sleepers:!!m.sleepers,orig:m.orig,chest:m.chest,villager:town&&!!m.villager,walls:m.map.some(r=>r.includes('X')||r.includes('T')||r.includes('V')||r.includes('J')||r.includes('M')||r.includes('Z')),title:bossFight?(B.boss&&B.boss.name||'Boss Battle'):town?'Defence':elite?'Elite Battle':'Battle',/* no map names in titles; bosses go by their own name */goal,turns,map:m.map,h:m.h,v:m.v,d:m.d,start:m.start,gifts:{},
+      m={...m,orig:m.map,map:magmaMap(m.map,m.h,MAGMA_MAX,m.start),d,chest:ch}}/* starts at its highest, with the relic chest under it */
+  const def={siege:!!m.siege,magmaSafe:m.rising?m.start:undefined,guards:m.guard?m.map.join('').split(m.guard).length-1:0,hide:m.hide,relicChests:!!m.relicChests,biome:B.id,rising:!!m.rising,avalanche:!!m.avalanche,dark:!!m.dark,prisms:!!m.prisms,sleepers:!!m.sleepers,orig:m.orig,chest:m.chest,villager:town&&!!m.villager,walls:m.map.some(r=>r.includes('X')||r.includes('T')||r.includes('V')||r.includes('J')||r.includes('M')||r.includes('Z')),title:bossFight?(B.boss&&B.boss.name||'Boss Battle'):town?'Defence':elite?'Elite Battle':'Battle',/* no map names in titles; bosses go by their own name */goal,turns,map:m.map,h:m.h,v:m.v,d:m.d,start:m.start,gifts:{},
     intro:bossFight&&B.boss.intro?B.boss.intro:bossFight?`${bossName} waits for you in the ${m.n}. Defeat it to clear ${theN(B)}.`:town?`Crystallised beasts are closing on the ${m.n.toLowerCase()}. Hold them off for ${turns} turns`+(m.villager?', and keep the villager alive.':'.'):elite?`A pack led by something old and strong holds the ${m.n.toLowerCase()}. Rout them all.`:''};/* ordinary fights: no intro line, the goal says it */
   /* drops: 12% of enemies carry gear (at most one weapon a battle, and never a weapon the squad already has); of the rest, 10% carry a salve */
   def.foes=()=>{const H=m.map.length,Wd=m.map[0].length,edge=t=>t.x<=1||t.x>=Wd-2||t.y<=1||t.y>=H-2;/* a Defence fight's first foes come in from the edges, not from inside the fort */

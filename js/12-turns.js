@@ -218,7 +218,7 @@ function bonusShort(){const s=bonusState();if(!s)return'';const b=state.bonus;
 /* ---- what the magma or avalanche does next turn: its tiles are marked on the map (hazardTiles) and named in the goal box ---- */
 function hazardTiles(){const s=new Set();if(!BATTLE||!state)return s;const t=state.turn;
   if(BATTLE.avalanche){const y=avRow()+1;if(y>=0&&y<=MH-1-AV_LEFT)for(let x=0;x<MW;x++){const tt=TER[MAP[y][x]];if(tt&&!tt.v)s.add(key(x,y))}}
-  if(BATTLE.rising){const L=magmaLevel(t+1),now=magmaLevel(t);if(L>now){const m=magmaMap(BATTLE.orig,BATTLE.h,L);m.forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='l'&&MAP[y][x]!=='l')s.add(key(x,y))}))}}
+  if(BATTLE.rising){const L=magmaLevel(t+1),now=magmaLevel(t);if(L>now){const m=magmaMap(BATTLE.orig,BATTLE.h,L,BATTLE.magmaSafe);m.forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='l'&&MAP[y][x]!=='l')s.add(key(x,y))}))}}
   return s}
 function hazardText(){if(!BATTLE)return'';const t=state.turn;
   if(BATTLE.avalanche){const y=avRow()+1;if(y<0)return`Avalanche from the top <span class="on">in ${-y+1} turns</span>`;if(y<=MH-1-AV_LEFT)return`Avalanche buries row ${y+1} <span class="on">next turn (marked)</span>`;return'Avalanche over'}
