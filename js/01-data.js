@@ -34,6 +34,7 @@ const T=48;
 const TER={
   '.':{n:'Ashgrass',k:'plain',c:1,av:0,df:0},'f':{n:'Dead Wood',k:'forest',c:2,av:10,df:1},'m':{n:'Rubble',k:'hill',c:3,av:10,df:2},
   'w':{n:'Black Water',k:'water',c:99,av:0,df:0},'=':{n:'Bridge',k:'bridge',c:1,av:0,df:0},'N':{n:'Lever',k:'lever',c:99,av:0,df:0},'O':{n:'Lever (pulled)',k:'leverdown',c:99,av:0,df:0},
+  'w':{n:'Black Water',k:'water',c:99,av:0,df:0},'I':{n:'Thin Ice',k:'ice',c:1,av:0,df:0,thin:1},'E':{n:'Cracked Ice',k:'ice',c:1,av:0,df:0,thin:2},'=':{n:'Bridge',k:'bridge',c:1,av:0,df:0},
   'R':{n:'Crag',k:'cliff',c:99,av:0,df:0},
   '_':{n:'Void',k:'void',c:99,av:0,df:0,v:1}
 };

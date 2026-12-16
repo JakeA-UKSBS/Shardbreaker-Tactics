@@ -21,7 +21,7 @@ function buildBoard(){
   /* features (trees, rocks, gems...) stand up as props (16b-terrain3d.js) on the map's usual ground */const gc={};for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const t=ter(x,y);if(t.c<99&&!OVER_T.includes(t.k)&&!PROPS[t.k]&&!['flagstone','bridge','stonebridge','path','log'].includes(t.k))/* a fort floor or a bridge isn't the ground trees grow on */gc[t.k]=(gc[t.k]||0)+1}const gk=Object.keys(gc).sort((a,b)=>gc[b]-gc[a])[0]||'plain';
   const firstOf={};
   for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){if(ter(x,y).v)continue;/* void: no tile */const t=document.createElement('div'),k0=ter(x,y).k;const vol=BATTLE&&BATTLE.biome==='mountain',tk=k0==='hill'&&!vol?'stonebridge':k0/* Rubble shows as Stone Bridge for now */,ov=k0==='hill'&&vol?'crag':tk;
-    t.className=PROPS[ov]?'tile '+propGround(ov,gk):'tile t-'+tk;t.dataset.k=key(x,y);
+    t.className=PROPS[ov]?'tile '+propGround(ov,gk):'tile t-'+tk;t.dataset.k=key(x,y);{const th=TER[MAP[y][x]]&&TER[MAP[y][x]].thin;if(th)t.classList.add(th>1?'cracked':'thin')}/* Thin / Cracked Ice */
     if(!PROPS[ov]){const v=tileVariant(tk,x,y);if(v)t.style.backgroundImage=`url(${v})`}
     const vh=vhOf(x,y),p=tileTop(x,y,vh),z=(x+y)*4;
     Object.assign(t.style,{left:p.x+'px',top:p.y+'px',zIndex:z+1,transform:`matrix(${TW/2/T},${TH/2/T},${-TW/2/T},${TH/2/T},0,0)`});
@@ -82,7 +82,7 @@ function syncIce(){const want={};for(const k in state.ice||{})want['w'+k]='ice-w
     Object.assign(d.style,{left:p.x-48+'px',top:p.y+TH/2-(id[0]==='w'?78:76)+'px',zIndex:(x+y)*4+(id[0]==='w'?3:1)});boardEl.appendChild(d);ICE_OV[id]=d}}
 /* a generated class key (G.role.move.weapon.tier) */
 const isHi=(cls,sz)=>!sz&&typeof cls==='string'&&cls.startsWith('G.');
-function render(){breakWalls();
+function render(){breakWalls();thinIce();
   const dg=danger&&phase==='player'?threatMap():new Map();
   const tk=danger&&phase==='player'?(ui==='terrain'?threatTile:(sel&&(ui==='menu'||ui==='target'||ui==='confirm'||ui==='items'))?key(byId(sel).x,byId(sel).y):null):null,thr=new Set(tk&&dg.get(tk)||[]);
   const tset=new Set(targets.flatMap(u=>cellsOf(u.x,u.y,u.sz||1).map(c=>key(...c)))),su=sel&&byId(sel),healer=su&&staffIdx(su)>=0&&!atkTargets(su).length&&eqIdx(su)<0;
@@ -102,6 +102,7 @@ function render(){breakWalls();
     if(!el){el=document.createElement('div');el.innerHTML='<img alt=""><div class="hpb"><i></i></div>';boardEl.appendChild(el);uEls[u.id]=el}
     el.className='unit '+u.team+(u.summon?' sum':'')+(u.stone?' stone':'')+(u.psn?' psn':'')+(u.boss?' boss':'')+(u.acted&&!u.canto&&!(busy&&u.id===lastActor)&&u.team==='p'?' done':'')+(thr.has(u.id)?' threat':'');
     {let s=el.querySelector('.elder-mark');if(u.elder&&u.hp>0&&!s){s=document.createElement('img');s.className='elder-mark';s.alt='Elite';s.src=art('nodes/elite');el.appendChild(s)}else if(!(u.elder&&u.hp>0)&&s)s.remove()}/* an elite fight's Elder: the map's red skull by its health bar */
+    el.classList.toggle('warded',warded(u));/* a Ward Crystal's red glow */
     {let h=el.querySelector('.halo');const on=u.hp>0&&hasSt(u,'halo');if(on&&!h){h=document.createElement('div');h.className='halo';el.appendChild(h)}else if(!on&&h)h.remove()}/* Revivify's halo floats over their head */
     const ub=uBox(u);
     /* units with a move frame (horses: Kaya) show it while they slide to a new tile */
@@ -116,7 +117,7 @@ function render(){breakWalls();
       const was=+el.dataset.bars||u.bars;el.dataset.bars=bb.n;if(bb.n<was&&u.hp>0){pop(u,'The shell shatters!','dmg');sfx('broke');{const sm=MON_SHEET[u.cls]&&MON_SHEET[u.cls].smash;if(sm!=null){shake();sheetPlay(u,[sm,sm,sm,sm,sm])}}/* the Heart bursts apart, then pulls back together */if(u.cls==='CrystalHeart')sfx('heartbeat-crystalheart-fast');toast(`${u.name} cracks: ${bb.n} bar${bb.n===1?'':'s'} left`)}}}
   }
   for(const id in uEls)if(!live.has(id)){uEls[id].remove();delete uEls[id]}
-  propsRender();aimFade();darkFade();beamFade();{const H=hazardTiles();boardEl.querySelectorAll('.tile[data-k]').forEach(e=>e.classList.toggle('warn',H.has(e.dataset.k)))}
+  propsRender();aimFade();darkFade();beamFade();intentLines();{const H=hazardTiles();boardEl.querySelectorAll('.tile[data-k]').forEach(e=>e.classList.toggle('warn',H.has(e.dataset.k)))}
   $('#turn').textContent=`Floor ${run?run.n:1} · Turn ${state.turn}`+(phase==='enemy'?' · Enemy':'');
   $('#obj').innerHTML=`<div><b>Goal</b>${goalShort()}</div><div><b>Lose</b>${loseText()}</div>`;
   {const bo=bonusShort(),hz=hazardText(),o2=$('#obj2');o2.hidden=!(bo||hz);o2.innerHTML=(bo?`<div><b>Bonus</b>${bo}</div>`:'')+(hz?`<div class="hz"><b>Hazard</b>${hz}</div>`:'')}/* the bonus and hazard: their own box to the right */
@@ -314,3 +315,11 @@ document.addEventListener('load',e=>{const i=e.target;if(i.tagName!=='IMG'||!i.c
   if(h>64){i.style.setProperty('height',h+'px','important');i.style.marginTop=(-15-(h-64))+'px'}else{i.style.removeProperty('height');i.style.marginTop=''}
   /* wider ones (Arthur's horse, 69px) keep their width too, anchored on the left like the pose frames */
   const w=i.naturalWidth;if(w>64)i.style.setProperty('width',w+'px','important');else if(!i.onload)i.style.removeProperty('width')},true);
+
+/* Danger on: a red line from each awake enemy to the unit it means to attack next turn (its aiPlan as things stand; earlier enemies moving can change it) */
+function intentLines(){let svg=boardEl.querySelector('svg.intent');const on=danger&&phase==='player'&&!over;if(!on){if(svg)svg.remove();return}
+  if(!svg){svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','intent');svg.innerHTML='<defs><marker id="ia" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff4a3d"/></marker></defs>';boardEl.appendChild(svg)}
+  let h='';for(const e of state.units){if(e.team!=='e'||e.hp<=0||e.wall||e.sleep||e.crystal||e.fresh||(typeof unseen==='function'&&unseen(e)))continue;
+    const p=aiPlan(e),to=p.target||(p.abil&&p.aim&&unitAt(p.aim.x,p.aim.y));if(!to||to.team!=='p')continue;
+    const a=scrC(e.x,e.y,e.sz),b=scrC(to.x,to.y,to.sz),off=-T*.35;h+=`<line x1="${a.x}" y1="${a.y+off}" x2="${b.x}" y2="${b.y+off}" marker-end="url(#ia)"/>`}
+  svg.querySelectorAll('line').forEach(l=>l.remove());svg.insertAdjacentHTML('beforeend',h)}
