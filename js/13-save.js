@@ -35,7 +35,7 @@ function setupBattle(roster){
   const taken=new Set(fs.flatMap(u=>cellsOf(u.x,u.y,u.sz).map(c=>key(...c))));
   heroes.forEach((h,i)=>{const st=c.start[i]||c.start.at(-1),p=freeNear(st[0],st[1],taken,h);h.x=p.x;h.y=p.y;taken.add(key(p.x,p.y))});
   abReset(heroes);
-  state={turn:1,units:[...heroes,...fs]};bonusSetup();
+  state={turn:1,units:[...heroes,...fs]};sleepSetup();bonusSetup();
   chStart=clone(state);enterMap();
 }
 /* heights: a map's own h rows (one digit per tile), else hills and rubble sit 1 level up */
