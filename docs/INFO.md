@@ -184,7 +184,7 @@ Learned skills cost capacity (base 20, +5 when promoted). Personal skills are fr
 
 **Defence fights:** hold out for 5–6 turns while waves arrive from the map edges furthest from your deploy tiles. Each region has one Defence map. The Sandstone Desert's (the Ancient Town) starts you in the middle of a ring of ruins, so waves come from every side. The Amberwood's (the Ruined Fort) starts you in the courtyard with a **villager** in the inner hall: the villager can't move or fight back, and the fight is lost if they fall.
 
-**The Breach** (Amberwood's second Defence map, picked at random with the Ruined Fort): a great wall 4 levels up across the map, broken in the middle. Stairs on your side lead up to the walkway; monsters come from the north and pour through the rubble of the breach.
+**The Breach** (Amberwood's main Defence map, picked at random with Defence 2): a great wall 4 levels up across the map, broken in the middle. Stairs on your side lead up to the walkway; monsters come from the north and pour through the rubble of the breach.
 
 **Cracked Walls (X):** a stone wall with 20 HP and Def 3. Your units and monsters can both attack it (no counter, no EXP, immune to statuses). Monsters only batter a Cracked Wall when it's the only way to reach you; with an open way round they walk it, and their moves never target walls. When it breaks, the tile becomes Rubble.
 
