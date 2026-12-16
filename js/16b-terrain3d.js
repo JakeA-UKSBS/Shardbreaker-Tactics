@@ -49,7 +49,9 @@ const DECOR_ITEMS=[['bone-skull',1.8,1]/* the horned skull: big, about 2×2 */,[
   ['crystal-purple',.4,0,'shard']/* what's left of a broken Amethyst Crystal */,
   /* rubberduck's CC0 camp props: stake barricades and log piles, both in the way */
   ['barricade-1',1.15,0,'block'],['barricade-2',1.15,0,'block'],['barricade-3',1.15,0,'block'],['barricade-4',1.15,0,'block'],
-  ['logs-1',.95,0,'block'],['logs-2',.95,0,'block'],['logs-3',.95,0,'block'],['logs-4',.95,0,'block']];
+  ['logs-1',.95,0,'block'],['logs-2',.95,0,'block'],['logs-3',.95,0,'block'],['logs-4',.95,0,'block'],
+  /* rubberduck's CC0 medieval props: a well and market stalls (about 2 tiles wide) */
+  ['well',1.2,0,'block'],['stall-1',2,0,'block'],['stall-2',2,0,'block'],['stall-3',2,0,'block']];
 function itemAt(x,y){const D=BATTLE&&BATTLE.d,c=D&&D[y]&&D[y][x];return c?ITEM_CODES.indexOf(c)+1:0}
 /* decorations marked 'block' (the sphinxes, ankh, throne, cart) stand in the way like the Great Tree: no unit moves onto them or starts there.
    D = a map's item rows, M = its terrain rows (a feature tile's item is its art, not a decoration) */
