@@ -85,8 +85,7 @@ Object.assign(BIOMES,{
     maps:['geode','mineshaft','glitter','cavern2'],bossMap:'amethystHollow',pool:[['CaveBat',4],['AmethystGolem',3,2]],elitePool:[['AmethystGolem',3],['CaveBat',2]],
     boss:{name:'The Amethyst Turtle',cls:'AmethystTurtle',s:[46,11,8,5,2,3,14,11],items:['slam','crystalShards'],skill:'steadfast'}}
 });
-Object.assign(BIOMES.swamp,{town:['n','v'],townN:'Stilt Village',townMaps:['swampDef2']});Object.assign(BIOMES.forest,{town:['.','f'],townN:'Ruined Fort',townMaps:['greatWall','forestDef2']});Object.assign(BIOMES.mountain,{town:['b','m'],townN:'Defence',townMaps:['mountainDef2']});
-Object.assign(BIOMES.swamp,{town:['n','v'],townN:'Bog Maze',townMaps:['swampDef2']});Object.assign(BIOMES.forest,{town:['.','f'],townN:'Ruined Fort',townMaps:['greatWall','forestDef2']});Object.assign(BIOMES.mountain,{town:['b','m'],townN:'Smelters’ Camp',townMaps:['mountainDef2']});
+Object.assign(BIOMES.swamp,{town:['n','v'],townN:'Bog Maze',townMaps:['swampDef2']});Object.assign(BIOMES.forest,{town:['.','f'],townN:'The Breach',townMaps:['forestDef2']});Object.assign(BIOMES.mountain,{town:['b','m'],townN:'Smelters’ Camp',townMaps:['mountainDef2']});
 for(const k in BIOMES)BIOMES[k].id=k;
 /* region name with its article: 'the Frostveil Reaches', 'The Labyrinth', 'Amberwood' */
 const theN=B=>B.noThe||/^The /.test(B.n)?B.n:'the '+B.n,TheN=B=>{const t=theN(B);return t[0].toUpperCase()+t.slice(1)};
@@ -144,7 +143,6 @@ Object.assign(MAPS,{
   geode:{n:"Geode Chamber",map:["__cccccccccccc_","__cccxxxxxcccc_","__cxxeccucxccc_","__cxcccccccccc_","__cxxxxxxceccc_","ccccccccxcccccc","xxxxccccccxxccc","xccuccccccpcccc","xcecccxxccccccc","xceeccxccccuccx","xcecccccccccxxx","xccccccccccx___","xcccccccccxx___","_xcxxcccccx____","_xxxccccccx____"],start:[[13,7],[13,6],[13,5],[5,11],[6,11],[7,11]]},
   mineshaft:{n:"Amethyst Geode",map:["xxxxxxcccxxxxxx","xxxxcccccccxxxx","xxcccccccJcccxx","xxccJJccccJccxx","xcccccccccccccx","xccccccJccccccx","cccccccccccJccc","cccJcccccccJccc","cccJccccccccccc","xcccccJcJcccccx","xcccccccccJcccx","xxccJccccccccxx","xxcccccccccccxx","xxxxcccccccxxxx","xxxxxcccccxxxxx"],start:[[6,14],[7,14],[8,14],[6,13],[7,13],[8,13]]},
   glitter:{n:"Glittering Hall",map:["ccceeccccuuceee","ccceeccccuuceee","ccccccccccccccc","ccucccppccceccp","ccucccppccceccp","cccccccccccccc^","eeccccccccccccc","eeccccccccccccc","^^cccp^^cccuccc","^^ccccccc^^ccce","^^ccccccc^^ccce","ccucccccccccccc","ccccccccccccccc","ccccccccccccccc","ccccccccccccccc"],start:[[6,14],[7,14],[5,14],[8,14],[6,13],[7,13]]},
-  mineshaft:{n:"Old Mineshaft",map:["cccxxccccxxcccc","cccxxccccxxcccc","cccxxceecxxccce","ccccccccccccccc","ccccccccccccccc","xxxccxxxxxxcxxx","ccccccuuccccccc","ccccccuuccccccc","cceccccccccpccc","xxcccxxxxxxcccx","xxcccxxxxxxcccx","ccccccccccccccu","ccccccccccccccc","ccccccccccccccc","ccccccccccccccc"],start:[[6,14],[7,14],[5,14],[8,14],[6,13],[7,13]]},
   glitter:{n:"Prisms",map:["ccceeccccuuceee","ccceeccccuuceee","ccccccccccccccc","ccucccppccceccp","ccucccppccceccp","cccccccccccccc^","eeccccccccccccc","eeccccccccccccc","^^cccp^^cccuccc","^^ccccccc^^ccce","^^ccccccc^^ccce","ccucccccccccccc","ccccccccccccccc","ccccccccccccccc","ccccccccccccccc"],start:[[6,14],[7,14],[5,14],[8,14],[6,13],[7,13]]},
   amethystHollow:{n:"Amethyst Hollow",map:["xxxcccccccccccx","xxxcccccccccccx","xxcccccccccuuuc","ppccccccccccuue","ppccccccccccuue","pppcccxxxccceee","ccccccccccccccc","ccccccccccccccc","xxucccccccccccx","xxuuucccccccppp","xxuuucccccccppp","ccccccccccccccc","ccccccccccccccx","ccccccccccccccx","xxxcccccccccxxx"],start:[[6,14],[7,14],[5,14],[8,14],[6,13],[7,13]],boss:[6,0]}
 });
@@ -214,7 +212,7 @@ const TOWNS={
 const TOWN_AT={
   swamp:{start:[[0,4],[1,4],[1,5],[0,5],[0,6],[1,6]]},/* Sobek's Mire: deploy on the west bank */
   desert:{start:[[7,7],[6,7],[8,7],[7,6],[7,8],[6,8]]},/* the Ancient Town: in the middle of the ring of ruins */
-  forest:{start:[[7,8],[6,8],[8,8],[7,9],[6,9],[8,9]],villager:[7,4]}/* the Ruined Fort: in the courtyard, the villager in the inner hall */
+  forest:{start:[[5,17],[6,17],[7,17],[7,18],[8,18],[9,18]]},/* The Breach: you hold the near side of the broken wall */
 };
 for(const k in TOWNS)if(BIOMES[k])MAPS['town_'+k]={n:BIOMES[k].townN,map:TOWNS[k],start:TOWN_START,...TOWN_AT[k]};
 /* Defence map height maps (made from the old generated ones, so they look the same; edit them with tools/map-editor.html) */
@@ -384,9 +382,7 @@ function genBattle(n,kind){
   const goal=bossFight?'boss':town?'defend':'rout';
     if(m.rising){const ch=magmaChest(m.map),d=(m.d||m.map.map(r=>'0'.repeat(r.length))).slice();if(ch)d[ch[1]]=d[ch[1]].slice(0,ch[0])+ITEM_CODES[DECOR_ITEMS.findIndex(i=>i[0]==='chest-gold')]+d[ch[1]].slice(ch[0]+1);
       m={...m,orig:m.map,map:magmaMap(m.map,m.h,MAGMA_MAX),d,chest:ch}}/* starts at its highest, with the relic chest under it */
-  const def={biome:B.id,rising:!!m.rising,avalanche:!!m.avalanche,orig:m.orig,chest:m.chest,villager:town&&!!m.villager,walls:m.map.some(r=>r.includes('X')||r.includes('T')||r.includes('V')||r.includes('J')),title:bossFight?(B.boss&&B.boss.name||'Boss Battle'):town?'Defence':elite?'Elite Battle':'Battle',/* no map names in titles; bosses go by their own name */goal,turns,map:m.map,h:m.h,v:m.v,d:m.d,start:m.start,gifts:{},
-  const def={biome:B.id,rising:!!m.rising,avalanche:!!m.avalanche,prisms:!!m.prisms,orig:m.orig,chest:m.chest,villager:town&&!!m.villager,walls:m.map.some(r=>r.includes('X')||r.includes('T')||r.includes('V')),title:bossFight?(B.boss&&B.boss.name||'Boss Battle'):town?'Defence':elite?'Elite Battle':'Battle',/* no map names in titles; bosses go by their own name */goal,turns,map:m.map,h:m.h,v:m.v,d:m.d,start:m.start,gifts:{},
-  const def={biome:B.id,rising:!!m.rising,avalanche:!!m.avalanche,dark:!!m.dark,orig:m.orig,chest:m.chest,villager:town&&!!m.villager,walls:m.map.some(r=>r.includes('X')||r.includes('T')||r.includes('V')),title:bossFight?(B.boss&&B.boss.name||'Boss Battle'):town?'Defence':elite?'Elite Battle':'Battle',/* no map names in titles; bosses go by their own name */goal,turns,map:m.map,h:m.h,v:m.v,d:m.d,start:m.start,gifts:{},
+  const def={biome:B.id,rising:!!m.rising,avalanche:!!m.avalanche,dark:!!m.dark,prisms:!!m.prisms,orig:m.orig,chest:m.chest,villager:town&&!!m.villager,walls:m.map.some(r=>r.includes('X')||r.includes('T')||r.includes('V')||r.includes('J')),title:bossFight?(B.boss&&B.boss.name||'Boss Battle'):town?'Defence':elite?'Elite Battle':'Battle',/* no map names in titles; bosses go by their own name */goal,turns,map:m.map,h:m.h,v:m.v,d:m.d,start:m.start,gifts:{},
     intro:bossFight&&B.boss.intro?B.boss.intro:bossFight?`${bossName} waits for you in the ${m.n}. Defeat it to clear ${theN(B)}.`:town?`Crystallised beasts are closing on the ${m.n.toLowerCase()}. Hold them off for ${turns} turns`+(m.villager?', and keep the villager alive.':'.'):elite?`A pack led by something old and strong holds the ${m.n.toLowerCase()}. Rout them all.`:''};/* ordinary fights: no intro line, the goal says it */
   /* drops: 12% of enemies carry gear (at most one weapon a battle, and never a weapon the squad already has); of the rest, 10% carry a salve */
   def.foes=()=>{const H=m.map.length,Wd=m.map[0].length,edge=t=>t.x<=1||t.x>=Wd-2||t.y<=1||t.y>=H-2;/* a Defence fight's first foes come in from the edges, not from inside the fort */
