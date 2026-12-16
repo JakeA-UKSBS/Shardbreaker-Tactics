@@ -21,6 +21,8 @@ Object.assign(CLS,{
   WardCrystal:{n:'Ward Crystal',w:[],body:'wall',mov:0},
   /* a Great Tree (T tile): the same kind of object, 25 HP, a Plant (fire burns it at double damage) */
   GreatTree:{n:'Great Tree',w:[],body:'wall',mov:0},
+  /* a Barricade (Z tile): a wooden barricade, 15 HP; broken, the tile becomes the ground beside it */
+  Barricade:{n:'Barricade',w:[],body:'wall',mov:0},
   /* the villager you protect in some Defence fights (team 'g'): stays put, can't fight back; lose the fight if they fall */
   Villager:{n:'Villager',w:[],body:'robe',mov:0}
 });
@@ -36,6 +38,7 @@ Object.assign(FOE,{
   AmethystCrystal:{b:[10,0,0,0,0,0,3,3],g:[0,0,0,0,0,0,0,0],items:[]},/* breaks into shards (the Amethyst Geode) */
   WardCrystal:{b:[14,0,0,0,0,0,3,3],g:[0,0,0,0,0,0,0,0],items:[]},/* while one stands, every enemy is warded (WARD_POW, WARD_DEF) */
   GreatTree:{b:[25,0,0,0,0,0,2,0],g:[0,0,0,0,0,0,0,0],items:[]},
+  Barricade:{b:[15,0,0,0,0,0,2,0],g:[0,0,0,0,0,0,0,0],items:[]},
   Villager:{b:[24,0,0,0,3,0,4,4],g:[0,0,0,0,0,0,0,0],items:[]},
   SandWorm:{b:[20,6,0,4,4,1,4,1],g:[.35,.5,0,.35,.35,.35,.35,.35],items:['bite']},
   /* the desert's beasts (Rhi): a tough armadillo that rolls into foes, and a fast scorpion with a poison sting */
@@ -61,7 +64,7 @@ Object.assign(TER,{
   'P':{n:'Blighted Sapphire',k:'bgem-b',c:2,av:10,df:2},'Y':{n:'Blighted Amethyst',k:'bgem-v',c:2,av:10,df:2},'K':{n:'Crystal Spire',k:'spire',c:99,av:0,df:0},
   /* forts and ruins: stone walls (W) and sandstone ruins (Q) stand 2 levels up and block everything, fliers too; a Cracked Wall (X)
      is the same but can be broken (it holds a CrackedWall object with HP: break it and the tile becomes Rubble); Flagstones (F) are a fort's floor */
-  'W':{n:'Stone Wall',k:'wall',c:99,av:0,df:0},'X':{n:'Cracked Wall',k:'crackwall',c:99,av:0,df:0},'V':{n:'Vase',k:'vase',c:99,av:0,df:0},'J':{n:'Amethyst Crystal',k:'amcrystal',c:99,av:0,df:0},'M':{n:'Ward Crystal',k:'wardcrystal',c:99,av:0,df:0},'H':{n:'Amethyst Shards',k:'cave',c:1,av:0,df:0,shards:1},'Q':{n:'Sandstone Ruin',k:'ruin',c:99,av:0,df:0},
+  'W':{n:'Stone Wall',k:'wall',c:99,av:0,df:0},'X':{n:'Cracked Wall',k:'crackwall',c:99,av:0,df:0},'V':{n:'Vase',k:'vase',c:99,av:0,df:0},'J':{n:'Amethyst Crystal',k:'amcrystal',c:99,av:0,df:0},'M':{n:'Ward Crystal',k:'wardcrystal',c:99,av:0,df:0},'Z':{n:'Barricade',k:'barricade',c:99,av:0,df:0},'H':{n:'Amethyst Shards',k:'cave',c:1,av:0,df:0,shards:1},'Q':{n:'Sandstone Ruin',k:'ruin',c:99,av:0,df:0},
   'F':{n:'Flagstones',k:'flagstone',c:1,av:0,df:0},
   /* a cobbled Stone Bridge (B) and a Dirt Path (P): plain ground, just drawn differently */
   'B':{n:'Stone Bridge',k:'stonebridge',c:1,av:0,df:0},'A':{n:'Dirt Path',k:'path',c:1,av:0,df:0},
@@ -207,7 +210,7 @@ const TOWN_START=[[6,14],[7,14],[5,14],[8,14],[6,13],[7,13]];
 const TOWNS={
   swamp:["_www_wwwwwwwww_","wwnwwwvnnnnnnww","wvnnnnnnnnnnnnw","wnnwwwwwwwwwnnw","nnnwnnnnnnvwnnw","nnnwnnwwnnnwnnw","nnnwnnwnnnnwnnw","nnnwnnwwwwwwnnw","wwnwvnnnnnnnnnw","nwnwwvnnnnnnnvw","nwnnwwwwwwwwwww","_wnnnnnnnnnnnnn","_wwwvnnnnnnnnnn","__wwvnnnnnnn___","_______________"],
   desert:["knnnnnnnnnnnnnk","nnnnnnnQQnnnnnn","nnnQQnnnnnnnQnn","nnnQQnnnnnnnnQn","nQnnnnnnnnnnnQn","nnnnnnnnnnnnnQn","nnnnnnnnnnnnnQn","nQnnnnnnnnnnnnn","nQnnnnnnnnnnnnn","nnnnnnnnnnnnnQn","nnQnnnnnnnnnnnn","nnnQnnnnnnnQnnn","nnnnnQnQnnQnnnn","nnnnnnnnnnnnnnn","knnnnnnnnnnnnnk"],
-  forest:["...............","...............","...............","...............","...............","...............",".f.....y.f....y","....f.......f..","y.....f......f.","WWf.......y..WW","WWWWWWWXXWWWWWW","WWFFFFBBBFFFFWW","WWFFFFBBBFFFFWW","WWBFBBBBBBBFBWW","WWBFBBBBBBBFBWW","WWBFBBBBBBBFBWW","WWBBBBBBBBBBBWW","WWBBBBBBBBBBBWW","WWBBBBBBBBBBBWW","WWBBBBBBBBBBBWW","WWBBBBBBBBBBBWW","WWBBBBBBBBBBBW_","WWWWWWWWWWWWWW_","_______________"],
+  forest:["...............","...............","...............","...............","...............","...............",".f.....y.f....y","....f.......f..","y.....f......f.","WWf.......y..WW","WWWWWWZZZWWWWWW","WWFFFFBBBFFFFWW","WWFFFFBBBFFFFWW","WWBFBBBBBBBFBWW","WWBFFBBBBBFFBWW","WWBFBBBBBBBFBWW","WWBBBBBBBBBBBWW","WWBBBBBBBBBBBWW","WWBBBBBBBBBBBWW","WWBBBBBBBBBBBWW","WWBBBBBBBBBBBWW","WWBBBBBBBBBBBW_","WWWWWWWWWWWWWW_","_______________"],
   mountain:["bbbbbbbbbbbbbbb","bbbbbbbbbbbbbbb","bbmbbbbbbbbbmmb","bbbbbRbbbRRbbbb","bbbbbRbbbRRbbbb","llbbbbbbbbbbbbl","bbbbbbmmmbbbbbb","bbbbbbmmmbbbbbb","bbbbbbbbbbbbbbb","RRbbbbbbbbbbbbR","RRbbbbbbbbbbbbR","bbbmmbbbbbbmbbb","bbbbbbbbbbbbbbb","bbbbbbbbbbbbbbb","bbbbbbbbbbbbbbb"],
   snow:["ooooooooooooooo","ooooooooooooooo","ooaoooooooooaao","ooooo^ooo^^oooo","ooooo^ooo^^oooo","ooooooooooooooo","ooooooiiioooooo","ooooooiiioooooo","ooooooooooooooo","^^oooooooooooo^","^^oooooooooooo^","oooaaooooooaooo","ooooooooooooooo","ooooooooooooooo","ooooooooooooooo"],
   cavern:["ccccccccccccccc","ccccccccccccccc","ccecccccccccccu","cccccxcccxxcccc","cccccxcccxxcccc","ppccccccccccccp","cccccceeccccccc","cccccceeccccccc","ccccccccccccccc","xxccccccccccccx","xxccccccccccccx","cccuucccccceccc","ccccccccccccccc","ccccccccccccccc","ccccccccccccccc"]
@@ -224,8 +227,9 @@ MAPS.town_swamp.h=["000000000000000", "000000000000000", "000000000000000", "000
 MAPS.town_swamp.v=["000000000000000", "003000033333300", "003333333033330", "033000000000330", "003033333300330", "000033003330330", "033033033330330", "033033000000330", "003003333333300", "303000333333300", "303000000000000", "003333333333333", "000003333333333", "000003333333000", "000000000000000"];
 MAPS.town_swamp.d=["000000000000000", "00a000100000a00", "0100000000000a0", "000000000000000", "000000000010000", "000000000000000", "000000700000000", "aa0000700044000", "000010000000004", "a00001000000014", "a00000000660000", "000000000000000", "000010000000000", "000010000000000", "000000000000000"];
 MAPS.town_desert.h=["221111111111122", "211111111111112", "111111111111111", "111111111111111", "111111111111111", "111111111111111", "111111111111111", "111111111111111", "111111111111111", "111111111111111", "111111111111111", "111111111111111", "111111111111111", "211111111111112", "221111111111122"];
-MAPS.town_forest.h=["000000000000000", "000000000000000", "000000000000000", "000000000000000", "111111111111111", "111111111111111", "111111111111111", "111111111111111", "111111111111111", "441111111111144", "444444222233344", "444444222444444", "444444111444444", "400300000003000", "400200000002000", "400100000001000", "400000000000000", "400000000000000", "400000000000000", "400000000000000", "400000000000000", "400000000000000", "400000000000000", "000000000000000"];
+MAPS.town_forest.h=["000000000000000", "000000000000000", "000000000000000", "000000000000000", "111111111111111", "111111111111111", "111111111111111", "111111111111111", "111111111111111", "441111111111144", "444444111233344", "444444222444444", "444444111444444", "400300000003000", "400210000012000", "400100000001000", "400000000000000", "400000000000000", "400000000000000", "400000000000000", "400000000000000", "400000000000000", "400000000000000", "000000000000000"];
 MAPS.town_forest.v=["000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "101002303002000", "210301000303000", "001010023010000", "000101002301000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000"];
+MAPS.town_forest.d=["000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000222000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000"];
 MAPS.town_mountain.h=["334443223444443", "334443223444443", "223333333334332", "112333332333221", "112333332333221", "001222222222110", "112111111222221", "112111111222221", "222221111222222", "222221111222222", "222221111222222", "111111111111111", "000000000000000", "000000000000000", "000000000000000"];
 MAPS.town_snow.h=["444444444444333", "444444444444333", "333334333443333", "333334222443333", "333334222443333", "222332111223333", "222221000112332", "222221000112332", "111222111222332", "111111111222222", "111111111222222", "000111111111111", "000000000000000", "000000000000000", "000000000000000"];
 MAPS.town_cavern.h=["222222222222222", "222222222222222", "222222222222222", "111112222221112", "111112222221112", "111112222221111", "111111222221111", "111111222221111", "111111111111111", "111111111111111", "111111111111111", "111111111000000", "000000000000000", "000000000000000", "000000000000000"];
@@ -289,7 +293,7 @@ function spawnTiles(m){
   return shuffle(out);
 }
 /* a Cracked Wall object on every X tile: 20 HP, Def 3, anyone can attack it. Team 'o': it never acts or counters, gives no EXP */
-function wallUnits(map){const out=[];map.forEach((r,y)=>[...r].forEach((c,x)=>{if(c!=='X'&&c!=='T'&&c!=='V'&&c!=='J'&&c!=='M')return;const u=foe(c==='T'?'GreatTree':c==='V'?'Vase':c==='J'?'AmethystCrystal':c==='M'?'WardCrystal':'CrackedWall',1,x,y);u.id='wall'+x+'_'+y;u.team='o';u.wall=1;u.mov=0;out.push(u)}));return out}
+function wallUnits(map){const out=[];map.forEach((r,y)=>[...r].forEach((c,x)=>{if(c!=='X'&&c!=='T'&&c!=='V'&&c!=='J'&&c!=='M'&&c!=='Z')return;const u=foe(c==='T'?'GreatTree':c==='V'?'Vase':c==='J'?'AmethystCrystal':c==='M'?'WardCrystal':c==='Z'?'Barricade':'CrackedWall',1,x,y);u.id='wall'+x+'_'+y;u.team='o';u.wall=1;u.mov=0;out.push(u)}));return out}
 /* a broken Cracked Wall turns its tile to Rubble (called by render) */
 /* ---- the Volcano Edge (maps with rising:1) ----
    The fight starts with the magma at its highest: it fills the crater and laps over the low rim (every tile joined to the pool
@@ -339,9 +343,12 @@ function thinIce(){if(!state||!MAP||!MAP.some(r=>/[IE]/.test(r)))return;let ch=0
     if(c==='I'&&on){setTile(x,y,'E');ch=1;msg='The ice cracks under them!'}else if(c==='E'&&!on){setTile(x,y,'w');ch=1;msg='The cracked ice gives way'}}
   if(ch){BATTLE.map=MAP;sfx('broke');toast(msg);buildBoard()}}
 function breakWalls(){if(!state||!BATTLE||!BATTLE.walls)return;let hit=0;
-  MAP.forEach((r,y)=>[...r].forEach((c,x)=>{if((c==='X'||c==='T'||c==='V'||c==='J'||c==='M')&&!state.units.some(u=>u.wall&&u.hp>0&&u.x===x&&u.y===y)){if(c==='T')fellTree(x,y);else if(c==='V')breakVase(x,y);else if(c==='J')shatterCrystal(x,y);else if(c==='M')breakWard(x,y);else{setTile(x,y,'m');hit=1}}}));
+  MAP.forEach((r,y)=>[...r].forEach((c,x)=>{if((c==='X'||c==='T'||c==='V'||c==='J'||c==='M'||c==='Z')&&!state.units.some(u=>u.wall&&u.hp>0&&u.x===x&&u.y===y)){if(c==='T')fellTree(x,y);else if(c==='Z'){setTile(x,y,besideGround(x,y));hit=1}else if(c==='V')breakVase(x,y);else if(c==='J')shatterCrystal(x,y);else if(c==='M')breakWard(x,y);else{setTile(x,y,'m');hit=1}}}));
   if(hit){BATTLE.map=MAP;sfx('broke');buildBoard()}}
 /* a broken vase (V): its tile becomes the map's usual ground with the shards on it, and it drops 10 gold and, half the time, a salve */
+/* the ground a broken barricade leaves: the commonest walkable tile beside it (ties: below, above, right, left), else the map's commonest ground */
+function besideGround(x,y){const n={};let best=null;for(const[dx,dy]of[[0,1],[0,-1],[1,0],[-1,0]]){const c=(MAP[y+dy]||'')[x+dx],t=TER[c];if(!t||t.c>=99||t.v||c==='L')continue;n[c]=(n[c]||0)+1;if(!best||n[c]>n[best])best=c}
+  if(best)return best;const m={};MAP.forEach(r=>[...r].forEach(c=>{const t=TER[c];if(t&&t.c===1&&!t.v)m[c]=(m[c]||0)+1}));return Object.keys(m).sort((a,b)=>m[b]-m[a])[0]||'.'}
 function breakVase(x,y){const n={};MAP.forEach(r=>[...r].forEach(c=>{const t=TER[c];if(t&&t.c===1&&!t.v)n[c]=(n[c]||0)+1}));const g=Object.keys(n).sort((a,b)=>n[b]-n[a])[0]||'.';
   setTile(x,y,g);const D=BATTLE.d=BATTLE.d||MAP.map(r=>'0'.repeat(r.length));D[y]=D[y].slice(0,x)+ITEM_CODES[DECOR_ITEMS.findIndex(i=>i[0]==='vase-shards')]+D[y].slice(x+1);
   state.gold=(state.gold||0)+10;const salve=rand()<.5;if(salve)(state.loot=state.loot||[]).push('salve');
@@ -412,7 +419,7 @@ function genBattle(n,kind){
   const goal=bossFight?'boss':town?'defend':'rout';
     if(m.rising){const ch=magmaChest(m.map),d=(m.d||m.map.map(r=>'0'.repeat(r.length))).slice();if(ch)d[ch[1]]=d[ch[1]].slice(0,ch[0])+ITEM_CODES[DECOR_ITEMS.findIndex(i=>i[0]==='chest-gold')]+d[ch[1]].slice(ch[0]+1);
       m={...m,orig:m.map,map:magmaMap(m.map,m.h,MAGMA_MAX),d,chest:ch}}/* starts at its highest, with the relic chest under it */
-  const def={biome:B.id,rising:!!m.rising,avalanche:!!m.avalanche,dark:!!m.dark,prisms:!!m.prisms,sleepers:!!m.sleepers,orig:m.orig,chest:m.chest,villager:town&&!!m.villager,walls:m.map.some(r=>r.includes('X')||r.includes('T')||r.includes('V')||r.includes('J')||r.includes('M')),title:bossFight?(B.boss&&B.boss.name||'Boss Battle'):town?'Defence':elite?'Elite Battle':'Battle',/* no map names in titles; bosses go by their own name */goal,turns,map:m.map,h:m.h,v:m.v,d:m.d,start:m.start,gifts:{},
+  const def={biome:B.id,rising:!!m.rising,avalanche:!!m.avalanche,dark:!!m.dark,prisms:!!m.prisms,sleepers:!!m.sleepers,orig:m.orig,chest:m.chest,villager:town&&!!m.villager,walls:m.map.some(r=>r.includes('X')||r.includes('T')||r.includes('V')||r.includes('J')||r.includes('M')||r.includes('Z')),title:bossFight?(B.boss&&B.boss.name||'Boss Battle'):town?'Defence':elite?'Elite Battle':'Battle',/* no map names in titles; bosses go by their own name */goal,turns,map:m.map,h:m.h,v:m.v,d:m.d,start:m.start,gifts:{},
     intro:bossFight&&B.boss.intro?B.boss.intro:bossFight?`${bossName} waits for you in the ${m.n}. Defeat it to clear ${theN(B)}.`:town?`Crystallised beasts are closing on the ${m.n.toLowerCase()}. Hold them off for ${turns} turns`+(m.villager?', and keep the villager alive.':'.'):elite?`A pack led by something old and strong holds the ${m.n.toLowerCase()}. Rout them all.`:''};/* ordinary fights: no intro line, the goal says it */
   /* drops: 12% of enemies carry gear (at most one weapon a battle, and never a weapon the squad already has); of the rest, 10% carry a salve */
   def.foes=()=>{const H=m.map.length,Wd=m.map[0].length,edge=t=>t.x<=1||t.x>=Wd-2||t.y<=1||t.y>=H-2;/* a Defence fight's first foes come in from the edges, not from inside the fort */
