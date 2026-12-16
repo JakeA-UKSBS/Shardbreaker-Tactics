@@ -182,7 +182,7 @@ Learned skills cost capacity (base 20, +5 when promoted). Personal skills are fr
 | Frostveil Reaches | Frost Wolf 4, Frost Worm 2 (fl 4+), Ice Golem 2 (fl 5+) | Frost Worm, Ice Golem, Frost Wolf | The Yeti |
 | Gemstone Caverns | Cave Bat 4, Amethyst Golem 3 (fl 2+) | Amethyst Golem, Cave Bat | Amethyra, the Amethyst Turtle |
 
-**Defence fights:** hold out for 5–6 turns while waves arrive from the map edges furthest from your deploy tiles. Each region has one Defence map. The Sandstone Desert's (the Ancient Town) starts you in the middle of a ring of ruins, so waves come from every side. The Amberwood's (the Ruined Fort) starts you in the courtyard with a **villager** in the inner hall: the villager can't move or fight back, and the fight is lost if they fall.
+**Defence fights:** hold out for 5–6 turns while waves arrive from the map edges furthest from your deploy tiles. Each region has one Defence map. The Sandstone Desert's (the Ancient Town) starts you in the middle of a ring of ruins, so waves come from every side.
 
 **The Breach** (Amberwood's main Defence map, picked at random with Defence 2): a great wall 4 levels up across the map, broken in the middle. Stairs on your side lead up to the walkway; monsters come from the north and pour through the rubble of the breach.
 
