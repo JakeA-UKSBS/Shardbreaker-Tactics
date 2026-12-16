@@ -51,7 +51,9 @@ const DECOR_ITEMS=[['bone-skull',1.8,1]/* the horned skull: big, about 2×2 */,[
   ['barricade-1',1.15,0,'block'],['barricade-2',1.15,0,'block'],['barricade-3',1.15,0,'block'],['barricade-4',1.15,0,'block'],
   ['logs-1',.95,0,'block'],['logs-2',.95,0,'block'],['logs-3',.95,0,'block'],['logs-4',.95,0,'block'],
   /* rubberduck's CC0 medieval props: a well and market stalls (about 2 tiles wide) */
-  ['well',1.2,0,'block'],['stall-1',2,0,'block'],['stall-2',2,0,'block'],['stall-3',2,0,'block']];
+  ['well',1.4,0,'block'],['stall-1',2,0,'block'],['stall-2',2,0,'block'],['stall-3',2,0,'block'],
+  /* Sevarihk's Dead Swamp (CC BY 4.0): a sagging rope bridge (no effect on movement; lay it over bridge or water tiles) and a mossy dead tree (in the way) */
+  ['rope-bridge',2.8,0],['swamp-tree',2.6,0,'block']];
 function itemAt(x,y){const D=BATTLE&&BATTLE.d,c=D&&D[y]&&D[y][x];return c?ITEM_CODES.indexOf(c)+1:0}
 /* decorations marked 'block' (the sphinxes, ankh, throne, cart) stand in the way like the Great Tree: no unit moves onto them or starts there.
    D = a map's item rows, M = its terrain rows (a feature tile's item is its art, not a decoration) */
@@ -186,3 +188,9 @@ const unseen=u=>!!(BATTLE&&BATTLE.dark&&u.team==='e'&&!(LIT||litSet()).has(key(u
 function darkFade(){if(!BATTLE||!BATTLE.dark){LIT=null;return}LIT=litSet();
   boardEl.querySelectorAll('.tile[data-k],.blk[data-k],img.prop[data-k]').forEach(e=>e.classList.toggle('unlit',!LIT.has(e.dataset.k)));
   for(const u of state.units)if(u.team==='e'&&uEls[u.id])uEls[u.id].classList.toggle('hid',!LIT.has(key(u.x,u.y)))}
+
+/* Sobek's Mire: about one water tile in four (Deep Mud, Ankle-deep Water, Black Water) bubbles now and then (Sevarihk's swamp bubbles,
+   a 12-frame strip; each tile starts at its own point) */
+function bubbleAt(x,y){if(!BATTLE||BATTLE.biome!=='swamp'||!['mud','shallow','water'].includes(ter(x,y).k)||(x*7+y*11)%4)return;
+  const d=document.createElement('div'),c=scrC(x,y),w=Math.round(T*.7);d.className='bubbles';
+  Object.assign(d.style,{left:c.x-w/2+'px',top:c.y-w/2+'px',width:w+'px',height:w+'px',zIndex:(x+y)*4+1,animationDelay:-((x*13+y*7)%24)/10+'s'});boardEl.appendChild(d)}

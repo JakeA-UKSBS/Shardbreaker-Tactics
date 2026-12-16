@@ -689,3 +689,17 @@
     linear-gradient(80deg, transparent 30%, var(--crack) 31%, transparent 33.5%),
     linear-gradient(150deg, transparent 62%, var(--crack) 63%, transparent 65%);
 }
+
+/* swamp bubbles on Sobek's Mire water (bubbleAt): 12 frames of 32px, stepped */
+.board.iso .bubbles {
+  position: absolute;
+  pointer-events: none;
+  background: url("../art/props/swamp-bubbles.png") 0 0 / 1200% 100% no-repeat;
+  image-rendering: pixelated;
+  animation: bubbles 2.4s steps(12) infinite;
+}
+@keyframes bubbles {
+  to {
+    background-position: 109.0909% 0;
+  }
+}
