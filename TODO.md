@@ -27,6 +27,7 @@ A snapshot of what's outstanding, as of 24 November 2026. Tick things off or del
 - [ ] **Buff and debuff icons and visuals** (Jake): every status needs an icon on the unit and in its stat sheet, plus a clear on-map look, so it's obvious who is buffed or debuffed. That covers statuses (Weakened, Stun, Poison, Silence, Challenged, Cover, Halo and the rest), the Ward Crystal ward (only a red glow for now), Injured, sleepers' Waiting, Prism light and the bonus-objective Elder.
 
 ## Waiting on sound (Jake)
+- [ ] **Objective complete:** its own short sound for when a bonus objective is done (bonusState in js/12-turns.js, where the 'Bonus done' toast fires). It has no sound yet.
 
 - [ ] Rest site (campfire): its own music track. It currently keeps playing the region's music. Add it to MUSIC (js/16-maps-battles.js) and call music() for it in restNode (js/18-node-map.js).
 - [ ] Player phase and enemy phase stings: short tracks (about 1 to 2 s, so they finish while the banner is up) to replace the generated ones. They go in as `phase` and `ephase` in SFX_FILE (js/05-sound.js); the banner in js/09-fx.js already plays them.
