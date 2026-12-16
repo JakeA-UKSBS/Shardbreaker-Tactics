@@ -365,8 +365,8 @@ function besideGround(x,y){const n={};let best=null;for(const[dx,dy]of[[0,1],[0,
   if(best)return best;const m={};MAP.forEach(r=>[...r].forEach(c=>{const t=TER[c];if(t&&t.c===1&&!t.v)m[c]=(m[c]||0)+1}));return Object.keys(m).sort((a,b)=>m[b]-m[a])[0]||'.'}
 function breakVase(x,y){const g=besideGround(x,y);
   setTile(x,y,g);const D=BATTLE.d=BATTLE.d||MAP.map(r=>'0'.repeat(r.length));D[y]=D[y].slice(0,x)+ITEM_CODES[DECOR_ITEMS.findIndex(i=>i[0]==='vase-shards')]+D[y].slice(x+1);
-  state.gold=(state.gold||0)+10;const salve=rand()<.5;if(salve)(state.loot=state.loot||[]).push('salve');
-  BATTLE.map=MAP;sfx('broke');buildBoard();notify('Vase broken',salve?'A salve and 10 gold, added to the spoils.':'10 gold, added to the spoils.',art('props/vase-shards'))}
+  state.gold=(state.gold||0)+10;
+  BATTLE.map=MAP;sfx('broke');buildBoard();notify('Vase broken','10 gold, added to the spoils.',art('props/vase-shards'))}
 /* Levers (N): a unit next to one can Pull Lever (its action). Every bridge on the map (wooden = and stone B) collapses into water;
    anyone standing on one is thrown to the nearest dry tile and takes BRIDGE_DMG (never lethal). The lever stays down (O). Enemies don't pull. */
 const BRIDGE_DMG=5;
