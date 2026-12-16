@@ -17,6 +17,7 @@ Object.assign(CLS,{
   /* a Cracked Wall (X tile): an object anyone can attack (team 'o', see wallUnits); when it breaks the tile turns to rubble */
   CrackedWall:{n:'Cracked Wall',w:[],body:'wall',mov:0},
   Vase:{n:'Vase',w:[],body:'wall',mov:0},
+  AmethystCrystal:{n:'Amethyst Crystal',w:[],body:'wall',mov:0},
   /* a Great Tree (T tile): the same kind of object, 25 HP, a Plant (fire burns it at double damage) */
   GreatTree:{n:'Great Tree',w:[],body:'wall',mov:0},
   /* the villager you protect in some Defence fights (team 'g'): stays put, can't fight back; lose the fight if they fall */
@@ -31,6 +32,7 @@ IT.crystalShards={n:'Crystal Shards',t:'art',kind:'talisman',el:'earth',mt:7,hit
 Object.assign(FOE,{
   CrackedWall:{b:[20,0,0,0,0,0,3,0],g:[0,0,0,0,0,0,0,0],items:[]},
   Vase:{b:[1,0,0,0,0,0,0,0],g:[0,0,0,0,0,0,0,0],items:[]},/* one hit breaks it */
+  AmethystCrystal:{b:[10,0,0,0,0,0,3,3],g:[0,0,0,0,0,0,0,0],items:[]},/* breaks into shards (the Amethyst Geode) */
   GreatTree:{b:[25,0,0,0,0,0,2,0],g:[0,0,0,0,0,0,0,0],items:[]},
   Villager:{b:[24,0,0,0,3,0,4,4],g:[0,0,0,0,0,0,0,0],items:[]},
   SandWorm:{b:[20,6,0,4,4,1,4,1],g:[.35,.5,0,.35,.35,.35,.35,.35],items:['bite']},
@@ -57,7 +59,7 @@ Object.assign(TER,{
   'P':{n:'Blighted Sapphire',k:'bgem-b',c:2,av:10,df:2},'Y':{n:'Blighted Amethyst',k:'bgem-v',c:2,av:10,df:2},'K':{n:'Crystal Spire',k:'spire',c:99,av:0,df:0},
   /* forts and ruins: stone walls (W) and sandstone ruins (Q) stand 2 levels up and block everything, fliers too; a Cracked Wall (X)
      is the same but can be broken (it holds a CrackedWall object with HP: break it and the tile becomes Rubble); Flagstones (F) are a fort's floor */
-  'W':{n:'Stone Wall',k:'wall',c:99,av:0,df:0},'X':{n:'Cracked Wall',k:'crackwall',c:99,av:0,df:0},'V':{n:'Vase',k:'vase',c:99,av:0,df:0},'Q':{n:'Sandstone Ruin',k:'ruin',c:99,av:0,df:0},
+  'W':{n:'Stone Wall',k:'wall',c:99,av:0,df:0},'X':{n:'Cracked Wall',k:'crackwall',c:99,av:0,df:0},'V':{n:'Vase',k:'vase',c:99,av:0,df:0},'J':{n:'Amethyst Crystal',k:'amcrystal',c:99,av:0,df:0},'H':{n:'Amethyst Shards',k:'cave',c:1,av:0,df:0,shards:1},'Q':{n:'Sandstone Ruin',k:'ruin',c:99,av:0,df:0},
   'F':{n:'Flagstones',k:'flagstone',c:1,av:0,df:0},
   /* a cobbled Stone Bridge (B) and a Dirt Path (P): plain ground, just drawn differently */
   'B':{n:'Stone Bridge',k:'stonebridge',c:1,av:0,df:0},'A':{n:'Dirt Path',k:'path',c:1,av:0,df:0},
@@ -139,7 +141,7 @@ Object.assign(MAPS,{
   agateField:{n:"Agate Field",map:["ooooooooooooooo","ooooooooooooooo","ooaaaooo^^^oaaa","oo^oooaaaoooooo","oo^oooaaaoooooo","oo^ooo^^ooooooo","oooaao^^ooooaao","oooaao^^ooooaao","ooooooooooooooo","aao^^oooooooaao","aao^^oooooooaao","ooooooooooooooo","ooooooooooooooo","ooooooooooooooo","ooooooooooooooo"],start:[[6,14],[7,14],[5,14],[8,14],[6,13],[7,13]]},
   agateSpire:{n:"Agate Spire",map:["aaooooooooooooa","aaooooooooooooa","oooooo^^ooooooo","^^ooooooooooooo","^^ooooooooooooo","ooooooaaaooo^^o","ooooooooooooooo","ooooooooooooooo","ooaooooooooaooo","ooooooooooooooo","ooooooooooooooo","ooooooooooooooo","ooooooooooooooo","ooooooooooooooo","ooooooooooooooo"],start:[[6,14],[7,14],[5,14],[8,14],[6,13],[7,13]],boss:[6,0]},
   geode:{n:"Geode Chamber",map:["__cccccccccccc_","__cccxxxxxcccc_","__cxxeccucxccc_","__cxcccccccccc_","__cxxxxxxceccc_","ccccccccxcccccc","xxxxccccccxxccc","xccuccccccpcccc","xcecccxxccccccc","xceeccxccccuccx","xcecccccccccxxx","xccccccccccx___","xcccccccccxx___","_xcxxcccccx____","_xxxccccccx____"],start:[[13,7],[13,6],[13,5],[5,11],[6,11],[7,11]]},
-  mineshaft:{n:"Old Mineshaft",map:["cccxxccccxxcccc","cccxxccccxxcccc","cccxxceecxxccce","ccccccccccccccc","ccccccccccccccc","xxxccxxxxxxcxxx","ccccccuuccccccc","ccccccuuccccccc","cceccccccccpccc","xxcccxxxxxxcccx","xxcccxxxxxxcccx","ccccccccccccccu","ccccccccccccccc","ccccccccccccccc","ccccccccccccccc"],start:[[6,14],[7,14],[5,14],[8,14],[6,13],[7,13]]},
+  mineshaft:{n:"Amethyst Geode",map:["xxxxxxcccxxxxxx","xxxxcccccccxxxx","xxcccccccJcccxx","xxccJJccccJccxx","xcccccccccccccx","xccccccJccccccx","cccccccccccJccc","cccJcccccccJccc","cccJccccccccccc","xcccccJcJcccccx","xcccccccccJcccx","xxccJccccccccxx","xxcccccccccccxx","xxxxcccccccxxxx","xxxxxcccccxxxxx"],start:[[6,14],[7,14],[8,14],[6,13],[7,13],[8,13]]},
   glitter:{n:"Glittering Hall",map:["ccceeccccuuceee","ccceeccccuuceee","ccccccccccccccc","ccucccppccceccp","ccucccppccceccp","cccccccccccccc^","eeccccccccccccc","eeccccccccccccc","^^cccp^^cccuccc","^^ccccccc^^ccce","^^ccccccc^^ccce","ccucccccccccccc","ccccccccccccccc","ccccccccccccccc","ccccccccccccccc"],start:[[6,14],[7,14],[5,14],[8,14],[6,13],[7,13]]},
   amethystHollow:{n:"Amethyst Hollow",map:["xxxcccccccccccx","xxxcccccccccccx","xxcccccccccuuuc","ppccccccccccuue","ppccccccccccuue","pppcccxxxccceee","ccccccccccccccc","ccccccccccccccc","xxucccccccccccx","xxuuucccccccppp","xxuuucccccccppp","ccccccccccccccc","ccccccccccccccx","ccccccccccccccx","xxxcccccccccxxx"],start:[[6,14],[7,14],[5,14],[8,14],[6,13],[7,13]],boss:[6,0]}
 });
@@ -169,7 +171,8 @@ MAPS.agateSpire.h=["333444444444333", "333444444444333", "223333443333332", "222
 /* Gemstone Caverns */
 MAPS.geode.h=["000011001111111", "011101110000001", "013333333333001", "013222222223001", "013211111123001", "012100000012010", "012100000012010", "012100000012110", "012110000112100", "012221111222100", "012222112222100", "011222222222100", "001111100001100", "000000011110000", "000000000000000"];
 MAPS.geode.v=["000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000"];
-MAPS.mineshaft.h=["222222222222222", "222222222222222", "222222222222222", "222222222222222", "222222222222222", "222222222222222", "111111111111111", "111111111111111", "111111111111111", "111111111111111", "111111111111111", "000000000000000", "000000000000000", "000000000000000", "000000000000000"];
+/* the Amethyst Geode: a bowl inside a round geode; its amethyst crystals (J) can be broken, leaving shards (H) that cut */
+MAPS.mineshaft.h=["333333222333333", "333322222223333", "332221111122233", "332211111112233", "322111000111223", "321110000011123", "221100000001122", "221100000001122", "221100000001122", "321110000011123", "322111000111223", "332211111112233", "332222222222233", "333322222223333", "333332222233333"];
 MAPS.glitter.h=["111111111111111", "111111111111111", "111111111111111", "111112222221111", "111112222221111", "111222333222111", "111223333332111", "111223333332111", "111222333222111", "000111222111000", "000111222111000", "000000111000000", "000000000000000", "000000000000000", "000000000000000"];
 MAPS.amethystHollow.h=["333334444443335", "333334444443335", "223333222222334", "223333222222222", "223333222222222", "222112222222111", "000112221111000", "000112221111000", "000002222000000", "000111000000000", "000111000000000", "000110000000000", "000111000000001", "000111000000001", "000000000000001"];
 /* Sobek’s Mire */
@@ -282,7 +285,7 @@ function spawnTiles(m){
   return shuffle(out);
 }
 /* a Cracked Wall object on every X tile: 20 HP, Def 3, anyone can attack it. Team 'o': it never acts or counters, gives no EXP */
-function wallUnits(map){const out=[];map.forEach((r,y)=>[...r].forEach((c,x)=>{if(c!=='X'&&c!=='T'&&c!=='V')return;const u=foe(c==='T'?'GreatTree':c==='V'?'Vase':'CrackedWall',1,x,y);u.id='wall'+x+'_'+y;u.team='o';u.wall=1;u.mov=0;out.push(u)}));return out}
+function wallUnits(map){const out=[];map.forEach((r,y)=>[...r].forEach((c,x)=>{if(c!=='X'&&c!=='T'&&c!=='V'&&c!=='J')return;const u=foe(c==='T'?'GreatTree':c==='V'?'Vase':c==='J'?'AmethystCrystal':'CrackedWall',1,x,y);u.id='wall'+x+'_'+y;u.team='o';u.wall=1;u.mov=0;out.push(u)}));return out}
 /* a broken Cracked Wall turns its tile to Rubble (called by render) */
 /* ---- the Volcano Edge (maps with rising:1) ----
    The fight starts with the magma at its highest: it fills the crater and laps over the low rim (every tile joined to the pool
@@ -326,13 +329,18 @@ function avalancheTurn(){if(!BATTLE.avalanche)return;const y=avRow();
   toast(y<MH-1-AV_LEFT?`The avalanche buries row ${y+1} of ${MH}`:'The avalanche stops. It has buried all but the last rows')}
 const setTile=(x,y,c)=>{MAP[y]=MAP[y].slice(0,x)+c+MAP[y].slice(x+1);const D=BATTLE&&BATTLE.d;if(D&&D[y])D[y]=D[y].slice(0,x)+'0'+D[y].slice(x+1)};/* the tile's item goes with what was there */
 function breakWalls(){if(!state||!BATTLE||!BATTLE.walls)return;let hit=0;
-  MAP.forEach((r,y)=>[...r].forEach((c,x)=>{if((c==='X'||c==='T'||c==='V')&&!state.units.some(u=>u.wall&&u.hp>0&&u.x===x&&u.y===y)){if(c==='T')fellTree(x,y);else if(c==='V')breakVase(x,y);else{setTile(x,y,'m');hit=1}}}));
+  MAP.forEach((r,y)=>[...r].forEach((c,x)=>{if((c==='X'||c==='T'||c==='V'||c==='J')&&!state.units.some(u=>u.wall&&u.hp>0&&u.x===x&&u.y===y)){if(c==='T')fellTree(x,y);else if(c==='V')breakVase(x,y);else if(c==='J')shatterCrystal(x,y);else{setTile(x,y,'m');hit=1}}}));
   if(hit){BATTLE.map=MAP;sfx('broke');buildBoard()}}
 /* a broken vase (V): its tile becomes the map's usual ground with the shards on it, and it drops 10 gold and, half the time, a salve */
 function breakVase(x,y){const n={};MAP.forEach(r=>[...r].forEach(c=>{const t=TER[c];if(t&&t.c===1&&!t.v)n[c]=(n[c]||0)+1}));const g=Object.keys(n).sort((a,b)=>n[b]-n[a])[0]||'.';
   setTile(x,y,g);const D=BATTLE.d=BATTLE.d||MAP.map(r=>'0'.repeat(r.length));D[y]=D[y].slice(0,x)+ITEM_CODES[DECOR_ITEMS.findIndex(i=>i[0]==='vase-shards')]+D[y].slice(x+1);
   state.gold=(state.gold||0)+10;const salve=rand()<.5;if(salve)(state.loot=state.loot||[]).push('salve');
   BATTLE.map=MAP;sfx('broke');buildBoard();notify('Vase broken',salve?'A salve and 10 gold, added to the spoils.':'10 gold, added to the spoils.',art('props/vase-shards'))}
+/* an Amethyst Crystal (J) that breaks leaves Amethyst Shards (H): anyone standing on them at the start of their side's turn takes SHARD_DMG */
+const SHARD_DMG=3;
+function shatterCrystal(x,y){setTile(x,y,'H');const D=BATTLE.d=BATTLE.d||MAP.map(r=>'0'.repeat(r.length));D[y]=D[y].slice(0,x)+ITEM_CODES[DECOR_ITEMS.findIndex(i=>i[3]==='shard')]+D[y].slice(x+1);
+  BATTLE.map=MAP;sfx('broke');buildBoard();toast('The crystal shatters. Its shards cut anyone who stands on them')}
+function shardTick(team){for(const u of state.units)if(u.team===team&&u.hp>0&&!u.wall&&TER[MAP[u.y][u.x]]&&TER[MAP[u.y][u.x]].shards){const d=Math.min(SHARD_DMG,u.hp-1);if(d>0){u.hp-=d;pop(u,'-'+d+' shards','dmg')}}}
 /* which way a felled tree falls: the side with the most water (then mud, magma or void) in the next 4 tiles; ties go towards you (down the map) */
 const FALL_LEN=4;
 function fallDir(x,y){let best=[0,1],bs=-1;for(const[dx,dy]of[[0,1],[1,0],[-1,0],[0,-1]]){let s=0,wet=0;
@@ -375,7 +383,7 @@ function genBattle(n,kind){
   const goal=bossFight?'boss':town?'defend':'rout';
     if(m.rising){const ch=magmaChest(m.map),d=(m.d||m.map.map(r=>'0'.repeat(r.length))).slice();if(ch)d[ch[1]]=d[ch[1]].slice(0,ch[0])+ITEM_CODES[DECOR_ITEMS.findIndex(i=>i[0]==='chest-gold')]+d[ch[1]].slice(ch[0]+1);
       m={...m,orig:m.map,map:magmaMap(m.map,m.h,MAGMA_MAX),d,chest:ch}}/* starts at its highest, with the relic chest under it */
-  const def={biome:B.id,rising:!!m.rising,avalanche:!!m.avalanche,orig:m.orig,chest:m.chest,villager:town&&!!m.villager,walls:m.map.some(r=>r.includes('X')||r.includes('T')||r.includes('V')),title:bossFight?(B.boss&&B.boss.name||'Boss Battle'):town?'Defence':elite?'Elite Battle':'Battle',/* no map names in titles; bosses go by their own name */goal,turns,map:m.map,h:m.h,v:m.v,d:m.d,start:m.start,gifts:{},
+  const def={biome:B.id,rising:!!m.rising,avalanche:!!m.avalanche,orig:m.orig,chest:m.chest,villager:town&&!!m.villager,walls:m.map.some(r=>r.includes('X')||r.includes('T')||r.includes('V')||r.includes('J')),title:bossFight?(B.boss&&B.boss.name||'Boss Battle'):town?'Defence':elite?'Elite Battle':'Battle',/* no map names in titles; bosses go by their own name */goal,turns,map:m.map,h:m.h,v:m.v,d:m.d,start:m.start,gifts:{},
     intro:bossFight&&B.boss.intro?B.boss.intro:bossFight?`${bossName} waits for you in the ${m.n}. Defeat it to clear ${theN(B)}.`:town?`Crystallised beasts are closing on the ${m.n.toLowerCase()}. Hold them off for ${turns} turns`+(m.villager?', and keep the villager alive.':'.'):elite?`A pack led by something old and strong holds the ${m.n.toLowerCase()}. Rout them all.`:''};/* ordinary fights: no intro line, the goal says it */
   /* drops: 12% of enemies carry gear (at most one weapon a battle, and never a weapon the squad already has); of the rest, 10% carry a salve */
   def.foes=()=>{const H=m.map.length,Wd=m.map[0].length,edge=t=>t.x<=1||t.x>=Wd-2||t.y<=1||t.y>=H-2;/* a Defence fight's first foes come in from the edges, not from inside the fort */
