@@ -274,6 +274,7 @@ MAPS.snow2.h=["222222222222222", "222222222222222", "222222222222222", "22222222
 MAPS.snow2.avalanche=1;/* the Avalanche map: an avalanche buries it row by row (avalancheTurn) */
 MAPS.snowDef2.h=["000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000001111100000", "000001111100000", "000001111100000", "000001111100000", "000001111100000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000"];
 MAPS.cavern2.h=["222222222222222", "222222222222222", "222222222222222", "222222222222222", "111111111111111", "111111111111111", "111111111111111", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000"];
+for(const k of['clearing','bog','canyon','tundra','ridge','cavern2'])MAPS[k].sleepers=1;/* sleepers: one battle map per region has a sleeping cluster */
 MAPS.cavernDef2.h=["000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000001111100000", "000001111100000", "000001111100000", "000001111100000", "000001111100000", "000000000000000", "000000000000000", "000000000000000", "000000000000000", "000000000000000"];
 MAPS.lilyPool.h=["11111000000000111111", "11110000000000011111", "11122000000000011111", "11103000000000011111", "11103333000000000111", "11100003300000000111", "11110000330333000011", "11110000033333330011", "11100000033343330011", "11100000033333330011", "11100000000333000011", "11100000000003000011", "11100000000003300111", "11100000000000300011", "11100000000000330000", "11110000000000030000", "11110000000000032000", "11111111111111112111", "11111111111111102111", "11111111111111002111"];
 MAPS.lilyPool.v=["00000000000000000000", "00000000000000000000", "00100000000000000000", "03000000000000000000", "30000000000000000200", "00000000000000000001", "00300000000030000010", "00000000000101230000", "00100000023030300000", "00000000030000000003", "00300000000000000010", "03200000000000000000", "30000000000000000000", "00000000000000000000", "00000000000000000000", "01230000000000000000", "00000000000000000000", "00000066666666660000", "00300066666666600000", "00000666666666000000"];
@@ -328,6 +329,12 @@ function avalancheTurn(){if(!BATTLE.avalanche)return;const y=avRow();
   for(let x=1;x<MW;x+=4){const p=tileTop(x,y,vhOf(x,y));fxPlay(FX.avalanche,p.x,p.y+TH/2,{k:2})}
   toast(y<MH-1-AV_LEFT?`The avalanche buries row ${y+1} of ${MH}`:'The avalanche stops. It has buried all but the last rows')}
 const setTile=(x,y,c)=>{MAP[y]=MAP[y].slice(0,x)+c+MAP[y].slice(x+1);const D=BATTLE&&BATTLE.d;if(D&&D[y])D[y]=D[y].slice(0,x)+'0'+D[y].slice(x+1)};/* the tile's item goes with what was there */
+/* Thin Ice (I): when a unit stops on it, it cracks (E); once nobody stands on the cracked ice, it gives way to open water (w) for good.
+   Passing over it mid-move doesn't crack it. Checked on every render, like breakWalls. */
+function thinIce(){if(!state||!MAP||!MAP.some(r=>/[IE]/.test(r)))return;let ch=0,msg='';
+  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const c=MAP[y][x];if(c!=='I'&&c!=='E')continue;const on=state.units.some(u=>u.hp>0&&cellsOf(u.x,u.y,u.sz||1).some(([a,b])=>a===x&&b===y));
+    if(c==='I'&&on){setTile(x,y,'E');ch=1;msg='The ice cracks under them!'}else if(c==='E'&&!on){setTile(x,y,'w');ch=1;msg='The cracked ice gives way'}}
+  if(ch){BATTLE.map=MAP;sfx('broke');toast(msg);buildBoard()}}
 function breakWalls(){if(!state||!BATTLE||!BATTLE.walls)return;let hit=0;
   MAP.forEach((r,y)=>[...r].forEach((c,x)=>{if((c==='X'||c==='T'||c==='V'||c==='J'||c==='M')&&!state.units.some(u=>u.wall&&u.hp>0&&u.x===x&&u.y===y)){if(c==='T')fellTree(x,y);else if(c==='V')breakVase(x,y);else if(c==='J')shatterCrystal(x,y);else if(c==='M')breakWard(x,y);else{setTile(x,y,'m');hit=1}}}));
   if(hit){BATTLE.map=MAP;sfx('broke');buildBoard()}}
@@ -383,13 +390,14 @@ function genBattle(n,kind){
   const fl=flScale(run&&run.n),diff=(act-1)*10+fl,lvBase=1+Math.floor(diff*.6)+(A(1)?1:0)+(A(4)?1:0);
   const pool=(elite?B.elitePool:B.pool).filter(p=>act>=2||fl>=(p[2]||1)),tot=pool.reduce((a,p)=>a+p[1],0);
   const roll=()=>{let r=rand()*tot;for(const[c,w]of pool){if((r-=w)<0)return c}return pool[0][0]};
-  const count=bossFight?(B.id==='heart'?0:act>=2?5:4):town?Math.min(4,Math.max(3,1+Math.floor(fl/4)+(act-1))):Math.min(7,Math.max(3,2+Math.floor(fl/3)+(act-1)*2+(elite?1:0)+(A(4)?1:0)))/* at least 3 foes on the field from the first fight (a Defence fight's start at the map edges) */,list=elite?[B.elitePool[0][0]]:[];
+  const count=bossFight?(B.id==='heart'?0:act>=2?5:4):town?Math.min(4,Math.max(3,1+Math.floor(fl/4)+(act-1))):Math.min(7,Math.max(3,2+Math.floor(fl/3)+(act-1)*2+(elite?1:0)+(A(4)?1:0)+((run&&run.n||1)>=6&&act<=2?1:0)))/* one more foe from floor 6 of acts 1 and 2 *//* at least 3 foes on the field from the first fight (a Defence fight's start at the map edges) */,list=elite?[B.elitePool[0][0]]:[];
   while(list.length<count){const c=roll();list.push(c);if(c==='Wolf'&&list.length<count&&rand()<.6)list.push('Wolf')}
   const bossName=B.boss.name,turns=town?ri(5,6):0;
   const goal=bossFight?'boss':town?'defend':'rout';
     if(m.rising){const ch=magmaChest(m.map),d=(m.d||m.map.map(r=>'0'.repeat(r.length))).slice();if(ch)d[ch[1]]=d[ch[1]].slice(0,ch[0])+ITEM_CODES[DECOR_ITEMS.findIndex(i=>i[0]==='chest-gold')]+d[ch[1]].slice(ch[0]+1);
       m={...m,orig:m.map,map:magmaMap(m.map,m.h,MAGMA_MAX),d,chest:ch}}/* starts at its highest, with the relic chest under it */
   const def={biome:B.id,rising:!!m.rising,avalanche:!!m.avalanche,dark:!!m.dark,prisms:!!m.prisms,orig:m.orig,chest:m.chest,villager:town&&!!m.villager,walls:m.map.some(r=>r.includes('X')||r.includes('T')||r.includes('V')||r.includes('J')||r.includes('M')),title:bossFight?(B.boss&&B.boss.name||'Boss Battle'):town?'Defence':elite?'Elite Battle':'Battle',/* no map names in titles; bosses go by their own name */goal,turns,map:m.map,h:m.h,v:m.v,d:m.d,start:m.start,gifts:{},
+  const def={biome:B.id,rising:!!m.rising,avalanche:!!m.avalanche,dark:!!m.dark,prisms:!!m.prisms,sleepers:!!m.sleepers,orig:m.orig,chest:m.chest,villager:town&&!!m.villager,walls:m.map.some(r=>r.includes('X')||r.includes('T')||r.includes('V')||r.includes('J')),title:bossFight?(B.boss&&B.boss.name||'Boss Battle'):town?'Defence':elite?'Elite Battle':'Battle',/* no map names in titles; bosses go by their own name */goal,turns,map:m.map,h:m.h,v:m.v,d:m.d,start:m.start,gifts:{},
     intro:bossFight&&B.boss.intro?B.boss.intro:bossFight?`${bossName} waits for you in the ${m.n}. Defeat it to clear ${theN(B)}.`:town?`Crystallised beasts are closing on the ${m.n.toLowerCase()}. Hold them off for ${turns} turns`+(m.villager?', and keep the villager alive.':'.'):elite?`A pack led by something old and strong holds the ${m.n.toLowerCase()}. Rout them all.`:''};/* ordinary fights: no intro line, the goal says it */
   /* drops: 12% of enemies carry gear (at most one weapon a battle, and never a weapon the squad already has); of the rest, 10% carry a salve */
   def.foes=()=>{const H=m.map.length,Wd=m.map[0].length,edge=t=>t.x<=1||t.x>=Wd-2||t.y<=1||t.y>=H-2;/* a Defence fight's first foes come in from the edges, not from inside the fort */

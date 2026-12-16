@@ -93,7 +93,12 @@ addEventListener('resize',()=>applyCam());
 /* keyboard and mouse: Esc backs out; right-click backs out mid-action (after moving: undo the move), and inspects a unit when nothing is selected; E ends the turn */
 function backOut(){if(busy||!modalEl.hidden||phase!=='player'||over)return;const sh=document.querySelector('.sheet');if(sh&&!sh.hidden)return;
   if(ui==='move'&&!byId(sel).canto)act('menu');else if(ui==='move'||ui==='menu')act('cancel');else if(ui==='aim')act('abil');else if(ui==='abil')act('menu');else if(ui==='confirm')act('back');else if(ui==='target')act('menu');else if(ui==='items')act('menu');else{clearSel();ui='idle';render()}}
-document.addEventListener('keydown',e=>{if(e.key==='Escape')backOut();else if((e.key==='e'||e.key==='E')&&modalEl.hidden&&!busy)$('#btnEnd').click()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')backOut();else if((e.key==='e'||e.key==='E')&&modalEl.hidden&&!busy)$('#btnEnd').click();else if((e.key==='c'||e.key==='C')&&!e.ctrlKey&&!e.metaKey)cycleUnit(e.shiftKey?-1:1)});
+/* C: select the next of your units that hasn't acted (Shift+C goes back); if all have acted, any of them. Only between actions in your turn. */
+function cycleUnit(d){if(!state||!modalEl.hidden||busy||over||phase!=='player')return;const cur=sel&&byId(sel);
+  if(!(ui==='idle'||ui==='menu'&&cur&&origin&&cur.x===origin.x&&cur.y===origin.y))return;/* never mid-move: that would undo it */
+  const mine=state.units.filter(u=>u.team==='p'&&u.hp>0&&!u.wall),ready=mine.filter(u=>!u.acted),list=ready.length?ready:mine;if(!list.length)return;
+  const i=list.findIndex(u=>u.id===sel),u=list[((i<0?(d>0?-1:0):i)+d+list.length)%list.length];select(u);ensureVisible(u.x,u.y)}
 vp.addEventListener('contextmenu',e=>{e.preventDefault();const p=pickAt(e.clientX,e.clientY),o=p&&unitAt(...p);
   if(ui==='idle'&&o&&o.hp>0&&modalEl.hidden&&!busy)openSheet(o);else backOut()});
 
