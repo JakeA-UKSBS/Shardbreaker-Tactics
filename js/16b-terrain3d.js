@@ -15,7 +15,7 @@ const propGround=(k,gk)=>k==='cactus'?'t-sand'/* cacti always stand on sand */:O
 texStyle.textContent+=Object.keys(PROPS).filter(k=>!OVER_T.includes(k)&&!['boulder','cactus','greattree','barricade'].includes(k)).map(k=>`.t-g-${k}{background:url(${propGroundArt(k)}) 0 0/100% 100%}`).join('');
 /* stand a prop on tile x,y (called by buildBoard). Its base sits a little below the tile's centre */
 /* other regions' boulders: CraftPix rocks (art/props/<name>.png, padded square, scale × the boulder's size). Regions not listed keep the plain boulder */
-const REGION_ROCKS={desert:[['sand-rock',1.1]],snow:[['ice-block',.9],['snow-peaks',1.1]],forest:[['moss-rock',1.1]],swamp:[['moss-rock',1.1]],mountain:[['red-spire',1.1]],/* the Volcanic Isle: red spires */heart:[['red-spire',1.1]],/* the Gem Caverns: the same stalagmites */cavern:[['red-spire',1.1]]};
+const REGION_ROCKS={/* desert: sand-rock removed (Dec 2026), plain boulders there */snow:[['ice-block',.9],['snow-peaks',1.1]],forest:[['moss-rock',1.1]],swamp:[['moss-rock',1.1]],mountain:[['red-spire',1.1]],/* the Volcanic Isle: red spires */heart:[['red-spire',1.1]],/* the Gem Caverns: the same stalagmites */cavern:[['red-spire',1.1]]};
 /* tile kinds drawn with CraftPix rocks in every region: the desert's Sandstone Rocks (k) are six upright brown rocks (from the isometric tile sheet), mirrored on every other tile
    (the pale stone piles were drawn from above, so they looked like they were lying flat) */
 /* ROCK_W: widest a single rock prop is drawn, in px (a tile is 68 wide) */
@@ -28,7 +28,7 @@ const KIND_ROCKS={barricade:[['barricade-1',1],['barricade-2',1],['barricade-3',
   forest:[['fm-tree-orange',1.2],['fm-tree-teal',1.2],['fm-tree-birch',1.25],['fm-tree-pine',1.35],['fm-willow',1.9,1]],
   curse:[['fm-tree-teal',1.2],['fm-tree-pine',1.35],['fm-tree-orange',1.2]],
   /* the desert's Cactus (C): tall, branching and small (the art's own sizes), picked by tile */
-  cactus:[['cactus-1',1],['cactus-2',1],['cactus-3',1]],
+  cactus:[['cactus-2',1],['cactus-3',1]]/* cactus-1 removed (Dec 2026; maps' picks renumbered) */,
   /* the Great Tree: Forgotten Memories' big willow, about two tiles across (felled, it leaves great-tree-stump) */
   greattree:[['fm-willow',.85]],
   /* a breakable vase (V): a Vase object with 1 HP; broken, it leaves vase-shards (an Items decoration) */
@@ -115,7 +115,7 @@ function placeArt(x,y,n,sz,flat){if(!ART_PNG.has('props/'+n))return;
   const im=document.createElement('img'),c=scrC(x,y),w=Math.round(T*sz);im.className='prop';im.alt='';im.dataset.k=key(x,y);im.dataset.p='decor';im.src='art/props/'+n+'.png';
   Object.assign(im.style,{left:c.x-w/2+(flat?((x*5+y*3)%7-3)*2:0)+'px',top:c.y+(flat?w/2:ART_BASE[n]||6)-w+'px',width:w+'px',height:w+'px',zIndex:(x+y)*4+2});boardEl.appendChild(im)}
 /* two boulders side by side are drawn as one big rock across both tiles (REGION_BIG: the wide rock per region) */
-const REGION_BIG={desert:'sand-rock',forest:'moss-rock',swamp:'moss-rock'};
+const REGION_BIG={forest:'moss-rock',swamp:'moss-rock'};
 let bigRocks=null,bigFor=null;
 /* pairs adjacent boulders, scanning row by row: {anchor key: partner [x,y]}, and each partner key -> 'skip' */
 function boulderPairs(){if(bigFor===MAP)return bigRocks;bigFor=MAP;bigRocks={};const isB=(x,y)=>MAP[y]&&TER[MAP[y][x]]&&TER[MAP[y][x]].k==='boulder'&&!itemAt(x,y);/* a boulder with its art chosen stands alone */

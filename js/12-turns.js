@@ -239,7 +239,7 @@ function spawnWaves(t){const w=BATTLE.waves;if(!w||!w[t])return;const bo=state.u
   const fs=typeof w[t]==='function'?w[t]():w[t].filter(d=>!d.ifBoss||bo).map((d,i)=>{const u=act2Up(mkMon(d.c,d.lv));u.id=`w${t}_${i}`;u.x=d.ifBoss?bo.x:d.x;u.y=d.ifBoss?bo.y:d.y;return u});
   if(!fs.length)return;const taken=new Set(state.units.filter(u=>u.hp>0).flatMap(u=>cellsOf(u.x,u.y,u.sz).map(c=>key(...c))));
   for(const f of fs)f.fresh=1;/* reinforcements can't attack on the enemy phase after they arrive */
-  for(const f of fs){const p=freeNear(f.x,f.y,taken,f);f.x=p.x;f.y=p.y;taken.add(key(p.x,p.y));state.units.push(f)}render();toast(bo&&BATTLE.waves[t][0]?.ifBoss?BATTLE.summonTxt||`${bo.name} raises the dead!`:'Enemy reinforcements!')}
+  for(const f of fs){const p=freeNear(f.x,f.y,taken,f);f.x=p.x;f.y=p.y;taken.add(key(p.x,p.y));state.units.push(f)}render();toast(bo&&BATTLE.waves[t][0]?.ifBoss?BATTLE.summonTxt||`${bo.name} raises the dead!`:BATTLE.waveTxt||'Enemy reinforcements!')}
 /* Refreeze: Ice Golems regain 3 HP at the start of their turn, unless fire hit them since their last turn or they are burning */
 function refreeze(){for(const u of state.units){if(u.hp<=0||pasOf(u)!=='refreeze')continue;u.noRegen=!!(u.scorched||hasSt(u,'burn'));u.scorched=0;if(u.hp>=u.maxhp)continue;
   if(u.noRegen){pop(u,'No regen','miss');continue}const h=Math.min(3,u.maxhp-u.hp);u.hp+=h;pop(u,'+'+h,'heal')}}
