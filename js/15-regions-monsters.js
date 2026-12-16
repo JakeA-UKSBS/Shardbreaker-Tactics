@@ -67,7 +67,7 @@ const BIOMES={
     boss:{name:'The Hollow Bear',cls:'HollowBear',mov:4,s:[38,13,0,6,5,3,8,7],items:['slam'],skill:'wrath'}},
   mountain:{n:'Volcanic Isle',bg:'#3a2420',d:'Basalt slopes cut by rivers of magma. Hell hounds run the slopes, golems block the passes, and magma sprites float over the lava.',
     tip:['lava','Magma','Magma can’t be crossed on foot. Fliers and fire creatures move over it freely.'],
-    maps:['fields','caldera','ridge','mountain2'],bossMap:'crater',pool:[['HellHound',4],['MagmaSprite',2,2],['BoulderGolem',3,3]],elitePool:[['BoulderGolem',3],['HellHound',2],['MagmaSprite',2]],
+    maps:['fields','volcanoEdge','ridge','mountain2'],bossMap:'crater',pool:[['HellHound',4],['MagmaSprite',2,2],['BoulderGolem',3,3]],elitePool:[['BoulderGolem',3],['HellHound',2],['MagmaSprite',2]],
     boss:{name:'The Magma Dragon',cls:'MagmaDragon',sz:3,s:[42,12,10,6,4,2,10,9],items:['magmaBreath'],skill:'steadfast'}},
   /* Act 3, the end of every run: not in the region draw (biomeIds). Its monsters are the Heart's own crystal creatures */
   heart:{n:'The Heart of the Blight',noThe:1,bg:'#3a1018',d:'Scorched ground split by veins of glowing gem. Every crystal in these lands grew from what waits here.',
