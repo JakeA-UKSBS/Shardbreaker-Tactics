@@ -359,7 +359,7 @@ function thinIce(){if(!state||!MAP||!MAP.some(r=>/[IE]/.test(r)))return;let ch=0
 function breakWalls(){if(!state||!BATTLE||!BATTLE.walls)return;let hit=0;
   MAP.forEach((r,y)=>[...r].forEach((c,x)=>{if((c==='X'||c==='T'||c==='V'||c==='J'||c==='M'||c==='Z')&&!state.units.some(u=>u.wall&&u.hp>0&&u.x===x&&u.y===y)){if(c==='T')fellTree(x,y);else if(c==='Z'){setTile(x,y,besideGround(x,y));hit=1}else if(c==='V')breakVase(x,y);else if(c==='J')shatterCrystal(x,y);else if(c==='M')breakWard(x,y);else{setTile(x,y,'m');hit=1}}}));
   if(hit){BATTLE.map=MAP;sfx('broke');buildBoard()}}
-/* a broken vase (V): its tile becomes the map's usual ground with the shards on it, and it drops 10 gold and, half the time, a salve */
+/* a broken vase (V): its tile becomes the ground beside it with the shards on it, and it drops 10 gold */
 /* the ground a broken barricade leaves: the commonest walkable tile beside it (ties: below, above, right, left), else the map's commonest ground */
 function besideGround(x,y){const n={};let best=null;for(const[dx,dy]of[[0,1],[0,-1],[1,0],[-1,0]]){const c=(MAP[y+dy]||'')[x+dx],t=TER[c];if(!t||t.c>=99||t.v||c==='L')continue;n[c]=(n[c]||0)+1;if(!best||n[c]>n[best])best=c}
   if(best)return best;const m={};MAP.forEach(r=>[...r].forEach(c=>{const t=TER[c];if(t&&t.c===1&&!t.v)m[c]=(m[c]||0)+1}));return Object.keys(m).sort((a,b)=>m[b]-m[a])[0]||'.'}
