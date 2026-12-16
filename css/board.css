@@ -647,4 +647,23 @@
   stroke-dasharray: 7 4;
   opacity: 0.9;
   filter: drop-shadow(0 0 2px #000);
+/* Thin Ice: paler, with a few hairline cracks; Cracked Ice: deep cracks, about to give way (drawn on ::before, over the texture) */
+.board.iso .tile.thin {
+  filter: brightness(1.12) saturate(0.8);
+}
+.board.iso .tile.thin::before,
+.board.iso .tile.cracked::before {
+  inset: 0;
+  background:
+    linear-gradient(35deg, transparent 48%, var(--crack) 49%, transparent 51%),
+    linear-gradient(-20deg, transparent 60%, var(--crack) 61%, transparent 62.5%);
+  --crack: rgba(255, 255, 255, 0.75);
+}
+.board.iso .tile.cracked::before {
+  --crack: rgba(25, 45, 65, 0.9);
+  background:
+    linear-gradient(35deg, transparent 47%, var(--crack) 48%, transparent 51%),
+    linear-gradient(-25deg, transparent 55%, var(--crack) 56%, transparent 58%),
+    linear-gradient(80deg, transparent 30%, var(--crack) 31%, transparent 33.5%),
+    linear-gradient(150deg, transparent 62%, var(--crack) 63%, transparent 65%);
 }

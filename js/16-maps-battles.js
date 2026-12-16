@@ -327,6 +327,12 @@ function avalancheTurn(){if(!BATTLE.avalanche)return;const y=avRow();
   for(let x=1;x<MW;x+=4){const p=tileTop(x,y,vhOf(x,y));fxPlay(FX.avalanche,p.x,p.y+TH/2,{k:2})}
   toast(y<MH-1-AV_LEFT?`The avalanche buries row ${y+1} of ${MH}`:'The avalanche stops. It has buried all but the last rows')}
 const setTile=(x,y,c)=>{MAP[y]=MAP[y].slice(0,x)+c+MAP[y].slice(x+1);const D=BATTLE&&BATTLE.d;if(D&&D[y])D[y]=D[y].slice(0,x)+'0'+D[y].slice(x+1)};/* the tile's item goes with what was there */
+/* Thin Ice (I): when a unit stops on it, it cracks (E); once nobody stands on the cracked ice, it gives way to open water (w) for good.
+   Passing over it mid-move doesn't crack it. Checked on every render, like breakWalls. */
+function thinIce(){if(!state||!MAP||!MAP.some(r=>/[IE]/.test(r)))return;let ch=0,msg='';
+  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const c=MAP[y][x];if(c!=='I'&&c!=='E')continue;const on=state.units.some(u=>u.hp>0&&cellsOf(u.x,u.y,u.sz||1).some(([a,b])=>a===x&&b===y));
+    if(c==='I'&&on){setTile(x,y,'E');ch=1;msg='The ice cracks under them!'}else if(c==='E'&&!on){setTile(x,y,'w');ch=1;msg='The cracked ice gives way'}}
+  if(ch){BATTLE.map=MAP;sfx('broke');toast(msg);buildBoard()}}
 function breakWalls(){if(!state||!BATTLE||!BATTLE.walls)return;let hit=0;
   MAP.forEach((r,y)=>[...r].forEach((c,x)=>{if((c==='X'||c==='T'||c==='V'||c==='J')&&!state.units.some(u=>u.wall&&u.hp>0&&u.x===x&&u.y===y)){if(c==='T')fellTree(x,y);else if(c==='V')breakVase(x,y);else if(c==='J')shatterCrystal(x,y);else{setTile(x,y,'m');hit=1}}}));
   if(hit){BATTLE.map=MAP;sfx('broke');buildBoard()}}

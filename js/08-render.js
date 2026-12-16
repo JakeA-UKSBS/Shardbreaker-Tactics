@@ -21,7 +21,7 @@ function buildBoard(){
   /* features (trees, rocks, gems...) stand up as props (16b-terrain3d.js) on the map's usual ground */const gc={};for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const t=ter(x,y);if(t.c<99&&!OVER_T.includes(t.k)&&!PROPS[t.k]&&!['flagstone','bridge','stonebridge','path','log'].includes(t.k))/* a fort floor or a bridge isn't the ground trees grow on */gc[t.k]=(gc[t.k]||0)+1}const gk=Object.keys(gc).sort((a,b)=>gc[b]-gc[a])[0]||'plain';
   const firstOf={};
   for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){if(ter(x,y).v)continue;/* void: no tile */const t=document.createElement('div'),k0=ter(x,y).k;const vol=BATTLE&&BATTLE.biome==='mountain',tk=k0==='hill'&&!vol?'stonebridge':k0/* Rubble shows as Stone Bridge for now */,ov=k0==='hill'&&vol?'crag':tk;
-    t.className=PROPS[ov]?'tile '+propGround(ov,gk):'tile t-'+tk;t.dataset.k=key(x,y);
+    t.className=PROPS[ov]?'tile '+propGround(ov,gk):'tile t-'+tk;t.dataset.k=key(x,y);{const th=TER[MAP[y][x]]&&TER[MAP[y][x]].thin;if(th)t.classList.add(th>1?'cracked':'thin')}/* Thin / Cracked Ice */
     if(!PROPS[ov]){const v=tileVariant(tk,x,y);if(v)t.style.backgroundImage=`url(${v})`}
     const vh=vhOf(x,y),p=tileTop(x,y,vh),z=(x+y)*4;
     Object.assign(t.style,{left:p.x+'px',top:p.y+'px',zIndex:z+1,transform:`matrix(${TW/2/T},${TH/2/T},${-TW/2/T},${TH/2/T},0,0)`});
@@ -82,7 +82,7 @@ function syncIce(){const want={};for(const k in state.ice||{})want['w'+k]='ice-w
     Object.assign(d.style,{left:p.x-48+'px',top:p.y+TH/2-(id[0]==='w'?78:76)+'px',zIndex:(x+y)*4+(id[0]==='w'?3:1)});boardEl.appendChild(d);ICE_OV[id]=d}}
 /* a generated class key (G.role.move.weapon.tier) */
 const isHi=(cls,sz)=>!sz&&typeof cls==='string'&&cls.startsWith('G.');
-function render(){breakWalls();
+function render(){breakWalls();thinIce();
   const dg=danger&&phase==='player'?threatMap():new Map();
   const tk=danger&&phase==='player'?(ui==='terrain'?threatTile:(sel&&(ui==='menu'||ui==='target'||ui==='confirm'||ui==='items'))?key(byId(sel).x,byId(sel).y):null):null,thr=new Set(tk&&dg.get(tk)||[]);
   const tset=new Set(targets.flatMap(u=>cellsOf(u.x,u.y,u.sz||1).map(c=>key(...c)))),su=sel&&byId(sel),healer=su&&staffIdx(su)>=0&&!atkTargets(su).length&&eqIdx(su)<0;
