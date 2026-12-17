@@ -778,7 +778,6 @@ const EVENTS = {
           need: () => !R('gemcrown'),
           go: async () => {
             run.relics.push('gemcrown');
-            sfx('dark');
             return `The crown is lighter than it looks. Under the jewels, crystal has grown into the gold, and it pulses faintly in your hands. <b>${RELICS.gemcrown.n}</b>: ${RELICS.gemcrown.d}`;
           }
         },
@@ -1191,7 +1190,6 @@ Object.assign(EVENTS, {
         sub: 'Relic: crystal creatures deal 1 less damage to you',
         go: async () => {
           run.relics.push('onyx');
-          sfx('dark');
           return 'The shard is cold and heavy. The crystals nearby dim as you pass.';
         }
       },
