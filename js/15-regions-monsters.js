@@ -7,7 +7,7 @@ Object.assign(TER,{
   's':{n:'Ankle-deep Water',k:'shallow',c:1,av:0,df:0,slow:true},'n':{n:'Sand',k:'sand',c:1,av:0,df:0},'v':{n:'Mangrove Roots',k:'mangrove',c:2,av:10,df:1,slow:true},
   'y':{n:'Cursed Thicket',k:'curse',c:2,av:10,df:1},'b':{n:'Basalt',k:'basalt',c:1,av:0,df:0},'l':{n:'Magma',k:'lava',c:99,av:0,df:0}
 });
-texStyle.textContent+=['shallow','mangrove','sand','curse','basalt','lava'].map(k=>`.t-${k}{background:url(${bioTile(k)}) 0 0/100% 100%}`).join('');
+texStyle.textContent+=['shallow','sand','curse','basalt','lava'].map(k=>`.t-${k}{background:url(${bioTile(k)}) 0 0/100% 100%}`).join('');
 
 /* ---- monsters ---- */
 /* the Swamp Ooze's slap: magic (its mud is blight-soaked), so it hits Res */

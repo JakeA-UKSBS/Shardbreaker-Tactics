@@ -125,9 +125,9 @@ const icon=k=>iconArt(k);
    ================================================================== */
 const OVER_T=['forest','hill','cliff'];
 const texStyle=document.createElement('style');
-texStyle.textContent=`.t-plain{background:url(${tileArt('plain')}) 0 0/100% 100%}.t-forest{background:url(${tileArt('forest')}) 0 0/100% 100%}.t-hill{background:url(${tileArt('hill')}) 0 0/100% 100%}`;
+texStyle.textContent=`.t-plain{background:url(${tileArt('plain')}) 0 0/100% 100%}.t-forest{background:url(${tileArt('forest')}) 0 0/100% 100%}`;/* Rubble (hill) draws as Stone Bridge, so no hill art */
 /* features drawn over the region's own ground (see buildBoard) */
-texStyle.textContent+=OVER_T.map(k=>`.tile.ov-${k}::before{inset:0;background:url(${tileArt(k,0,true)}) 0 0/100% 100%}`).join('');
+texStyle.textContent+=OVER_T.filter(k=>k!=='hill').map(k=>`.tile.ov-${k}::before{inset:0;background:url(${tileArt(k,0,true)}) 0 0/100% 100%}`).join('');
 texStyle.textContent+=`.t-cliff{background:url(${tileArt('cliff')}) 0 0/100% 100%}`;
 document.body.appendChild(texStyle);
 

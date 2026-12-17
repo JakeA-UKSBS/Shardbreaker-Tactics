@@ -10,7 +10,9 @@ const REG_SKY={heart:['#0e0408','#2e0c16','#4e1424'],swamp:['#1a2a24','#2e4a3a',
   desert:['#c8783a','#e8a85a','#f3d08a'],snow:['#4a6a9a','#8aaad0','#c8daf0'],cavern:['#120e1a','#221a2e','#342a44']};
 const REG_GROUND={heart:'#1e1416',swamp:'#3f5a4a',forest:'#3e4436',mountain:'#3a3034',desert:'#c9a060',snow:'#e4ecf4',cavern:'#3a3444'};
 /* PROP_FIG: a scene prop's PNG laid over the scene (art/scenes/<png>.png). PROP_OWN: props whose PNG replaces the code-drawn one outright */
-const PROP_FIG={well:'well',smith:'anvil',shrine:'altar',bloodshrine:'blood-shrine',throne:'throne',library:'desk',study:'potions'},PROP_OWN=['well','smith','shrine','bloodshrine','throne'];
+const PROP_FIG={well:'well',bloodshrine:'blood-shrine',throne:'throne',library:'desk',study:'potions'},PROP_OWN=['well','bloodshrine','throne'];
+/* scenes shown as their backdrop alone, nothing drawn over it (the smith's anvil and the shrine's altar art removed, Dec 2026) */
+const BARE_EV=['smith','shrine'];
 const propFig=prop=>PROP_FIG[prop]&&ART_PNG.has('scenes/'+PROP_FIG[prop])?PROP_FIG[prop]:null;
 /* painted backdrops for outdoor event scenes, by region (art/scenes/<png>.png): the scene's props are drawn over it, its own sky and ground skipped */
 /* events Rhi drew as one whole picture: shown as is, no backdrop or props */
@@ -27,7 +29,7 @@ function eventScene(prop){
     for(const x of[0,52,104])p.rect(x,0,6,64,'#3a2a1a');p.rect(0,0,W,5,'#3a2a1a');p.rect(0,62,W,28,'#6a4a2a');for(let y=64;y<90;y+=5)p.rect(0,y,W,1,'#4a3218');for(let i=0;i<14;i++)p.rect((i*37)%W,64+((i*13)%5)*5,1,5,'#4a3218')}
   else if(!evBg(prop)){sky.forEach((col,i)=>p.rect(0,i*20,W,20,col));p.rect(0,60,W,30,gr);for(let i=0;i<40;i++)p.set((i*41)%W,62+(i*17)%26,shade(gr,i%2?1.15:.85));
   p.poly([[0,60],[20,48],[44,58],[70,46],[100,58],[126,44],[160,56],[160,60]],shade(sky[0],1.1));}
-  const own=PROP_OWN.includes(prop)&&propFig(prop);if(own)prop='_'+prop;/* the PNG draws this prop, so skip the code-drawn one */
+  const own=PROP_OWN.includes(prop)&&propFig(prop)||BARE_EV.includes(prop);if(own)prop='_'+prop;/* the PNG draws this prop, so skip the code-drawn one */
   const S=(x,y,w,h,col)=>p.rect(x,y,w,h,col),G=GOLD,M=METAL,M2=METAL2,WD='#7a5230',WD2='#4f331d';
   if(prop==='smith'){S(22,40,30,24,'#4a3a3a');S(26,44,22,12,'#2a1a14');p.ell(37,52,9,5,'#ff8a3c');p.ell(37,51,5,3,'#ffe14a');S(28,30,18,10,'#5a4a4a');S(32,8,10,22,'#4a3a3a');
     S(70,62,20,14,WD2);S(64,54,32,8,M2);S(60,52,40,4,M);S(96,54,8,3,M);S(108,36,30,3,WD2);for(const x of[112,120,128])p.line(x,39,x,52,M);p.rect(118,52,5,6,WD2);p.line(126,39,124,50,M2,2);
@@ -770,7 +772,6 @@ const EVENTS = {
     d: 'A throne room with no king. Dust lies thick on the red tiles, and a jewelled crown still rests on the seat.',
     o: null,
     make: () => {
-      EVENTS.throne.ov = '<div class="ev-floor"></div>';
       return [
         {
           l: 'Take the crown',

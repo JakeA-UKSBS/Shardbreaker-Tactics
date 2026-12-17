@@ -59,9 +59,8 @@ const DECOR_ITEMS=[['bone-skull',1.8,1]/* the horned skull: big, about 2×2 */,[
   /* footprints: a fifth entry [w,h] makes the piece cover w×h tiles from the one it's painted on (that tile is its back corner, the lowest x and y);
      a 'block' piece then blocks all of them. [1,2] draws the art mirrored, so the same piece can face the other way (the 1×1 cart stays as it was: Woodland uses it) */
   ['desert-cart',1.9,0,'block',[2,1]],['desert-cart',1.9,0,'block',[1,2]],
-  /* rubberduck's isometric props and tents (CC0): a tent and lean-to awnings (2×2, in the way), fire pits and cooking tripods (in the way) */
+  /* rubberduck's isometric props and tents (CC0): a tent (2×2, in the way), fire pits and cooking tripods (in the way) */
   ['tent-1',2.4,0,'block',[2,2]],
-  ['awning-1',2.5,0,'block',[2,2]],['awning-2',2.5,0,'block',[2,2]],['awning-3',2.5,0,'block',[2,2]],
   ['firepit-1',1.05,0,'block'],['firepit-2',1.05,0,'block'],['tripod-1',1.25,0,'block'],['tripod-2',1.25,0,'block']];
 function itemAt(x,y){const D=BATTLE&&BATTLE.d,c=D&&D[y]&&D[y][x];return c?ITEM_CODES.indexOf(c)+1:0}
 /* decorations marked 'block' (the sphinxes, ankh, throne, cart) stand in the way like the Great Tree: no unit moves onto them or starts there.
