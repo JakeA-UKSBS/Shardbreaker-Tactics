@@ -60,11 +60,12 @@ Object.assign(TER,{
   'D':{n:'Deep Mud',k:'mud',c:99,av:0,df:0},/* impassable mud: paint it where a map wants mud rather than water */
   'k':{n:'Sandstone Rocks',k:'sandstone',c:99,av:0,df:0},'^':{n:'Boulders',k:'boulder',c:99,av:0,df:0},'z':{n:'Quicksand',k:'quicksand',c:1,av:0,df:0,slow:true},'C':{n:'Cactus',k:'cactus',c:2,av:10,df:0},
   'o':{n:'Snow',k:'snow',c:1,av:0,df:0},'a':{n:'Blue Agate',k:'agate',c:2,av:10,df:2},'i':{n:'Frozen Lake',k:'ice',c:1,av:-10,df:0},
-  'c':{n:'Cave Floor',k:'cave',c:1,av:0,df:0},'x':{n:'Iridescent Rock',k:'cavewall',c:99,av:0,df:0},'g':{n:'Malachite',k:'malachite',c:2,av:10,df:2},
+  'c':{n:'Cave Floor',k:'cave',c:1,av:0,df:0},'x':{n:'Iridescent Rock',k:'cavewall',c:99,av:0,df:0},
   'e':{n:'Emerald Cluster',k:'emerald',c:2,av:10,df:2},'u':{n:'Ruby Cluster',k:'ruby',c:2,av:10,df:2},'p':{n:'Sapphire Cluster',k:'sapphire',c:2,av:10,df:2},
   /* the Heart of the Blight: scorched ground with glowing gem veins, blighted gem clusters and crystal spires */
   'S':{n:'Scorched Ground',k:'scorch',c:1,av:0,df:0},'G':{n:'Blighted Emerald',k:'bgem-g',c:2,av:10,df:2},'U':{n:'Blighted Ruby',k:'bgem-r',c:2,av:10,df:2},
-  'P':{n:'Blighted Sapphire',k:'bgem-b',c:2,av:10,df:2},'Y':{n:'Blighted Amethyst',k:'bgem-v',c:2,av:10,df:2},'K':{n:'Crystal Spire',k:'spire',c:99,av:0,df:0},
+  'P':{n:'Blighted Sapphire',k:'bgem-b',c:2,av:10,df:2},'Y':{n:'Blighted Amethyst',k:'bgem-v',c:2,av:10,df:2},
+  /* Tom's orange and yellow crystals as terrain too */'h':{n:'Blighted Amber',k:'bgem-o',c:2,av:10,df:2},'q':{n:'Blighted Citrine',k:'bgem-y',c:2,av:10,df:2},'K':{n:'Crystal Spire',k:'spire',c:99,av:0,df:0},
   /* forts and ruins: stone walls (W) and sandstone ruins (Q) stand 2 levels up and block everything, fliers too; a Cracked Wall (X)
      is the same but can be broken (it holds a CrackedWall object with HP: break it and the tile becomes Rubble); Flagstones (F) are a fort's floor */
   'W':{n:'Stone Wall',k:'wall',c:99,av:0,df:0},'X':{n:'Cracked Wall',k:'crackwall',c:99,av:0,df:0},'V':{n:'Vase',k:'vase',c:99,av:0,df:0},'J':{n:'Amethyst Crystal',k:'amcrystal',c:99,av:0,df:0},'M':{n:'Ward Crystal',k:'wardcrystal',c:99,av:0,df:0},'Z':{n:'Barricade',k:'barricade',c:99,av:0,df:0},'H':{n:'Amethyst Shards',k:'cave',c:1,av:0,df:0,shards:1},'Q':{n:'Sandstone Ruin',k:'ruin',c:99,av:0,df:0},
