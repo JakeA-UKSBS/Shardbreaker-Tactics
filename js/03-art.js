@@ -123,7 +123,7 @@ const icon=k=>iconArt(k);
 /* ==================================================================
    BASE TERRAIN TILES (16px)
    ================================================================== */
-const OVER_T=['forest','hill'];/* Crag (cliff) is a rock prop now (KIND_ROCKS), its tile art removed */
+const OVER_T=['forest','hill','cliff'];/* Crag (cliff) stands up as cliff-bare */
 const texStyle=document.createElement('style');
 texStyle.textContent=`.t-plain{background:url(${tileArt('plain')}) 0 0/100% 100%}`;/* Dead Wood (forest) stands on the ground around it, its trees from KIND_ROCKS *//* Rubble (hill) draws as Stone Bridge, so no hill art */
 /* features drawn over the region's own ground (see buildBoard) */
