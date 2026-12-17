@@ -22,7 +22,8 @@ const REGION_ROCKS={/* desert: sand-rock removed (Dec 2026), plain boulders ther
 const ROCK_W=54;
 /* the Barricade tile (Z): rubberduck's stake barricades, picked by tile (or chosen in the map editor) */
 /* the Crag tile (R, cliff): a big jagged rock, the volcano's stalagmites */
-const KIND_ROCKS={cliff:[['red-spire',1.1]],barricade:[['barricade-1',1],['barricade-2',1],['barricade-3',1],['barricade-4',1]],sandstone:[['desert-rock-1',1.2],['desert-rock-2',1.2],['desert-rock-3',1.2],['desert-rock-4',1.2],['desert-rock-5',1.2],['desert-rock-6',1.2]],
+/* volcano Rubble (m on the Volcanic Isle): the dark magma rubble rock */
+const KIND_ROCKS={magmarubble:[['magma-rubble',1]],cliff:[['red-spire',1.1]],barricade:[['barricade-1',1],['barricade-2',1],['barricade-3',1],['barricade-4',1]],sandstone:[['desert-rock-1',1.2],['desert-rock-2',1.2],['desert-rock-3',1.2],['desert-rock-4',1.2],['desert-rock-5',1.2],['desert-rock-6',1.2]],
   /* Amberwood: Dead Wood (f) is Forgotten Memories' trees, picked by tile; the big willow only where
      picked in the map editor's Items tool (third value 1: never the by-tile pick), spreading over its neighbours.
      The Cursed Thicket (y) uses the same trees for now (its bush and mushroom trees were removed) */
