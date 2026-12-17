@@ -5,14 +5,14 @@
    instead of being painted flat onto the diamond. Solid ones (boulders, rocks, spires) no longer raise a block. */
 const PROPS={forest:1.3,hill:1,cliff:1.1,boulder:1.15,
   mangrove:1.25,curse:1.15,sandstone:1,agate:1,emerald:1,ruby:1,sapphire:1,malachite:.9,
-  'bgem-g':1,'bgem-r':1,'bgem-b':1,'bgem-v':1,spire:1.45,cactus:1.35,greattree:2.6,vase:1,amcrystal:1,wardcrystal:1,lever:1,leverdown:1,barricade:1.15};
+  'bgem-g':1,'bgem-r':1,'bgem-b':1,'bgem-v':1,spire:1.45,cactus:1.35,greattree:2.6,vase:1,amcrystal:1,wardcrystal:1,lever:1,leverdown:1,barricade:1.15,magmarubble:1.1};
 /* the feature alone (transparent round it), and the ground under it */
 function propArt(k,used){if(OVER_T.includes(k))return tileArt(k,used,true);if(k==='boulder')return boulderArt();
   return art('tiles/'+k+'-bare')}
 function propGroundArt(k){return art('tiles/'+k+'-ground')}
 /* the ground class: the shared features (trees, boulders...) sit on the map's usual ground, region features on their own */
-const propGround=(k,gk)=>k==='cactus'?'t-sand'/* cacti always stand on sand */:OVER_T.includes(k)||['boulder','curse','greattree','vase','amcrystal','wardcrystal','lever','leverdown','barricade','bgem-g','bgem-r','bgem-b','bgem-v','emerald','sapphire','cliff'].includes(k)?'t-'+gk:'t-g-'+k;
-texStyle.textContent+=Object.keys(PROPS).filter(k=>!OVER_T.includes(k)&&!['boulder','cactus','greattree','barricade','bgem-g','bgem-r','bgem-b','bgem-v','emerald','sapphire','cliff'].includes(k)).map(k=>`.t-g-${k}{background:url(${propGroundArt(k)}) 0 0/100% 100%}`).join('');
+const propGround=(k,gk)=>k==='cactus'?'t-sand'/* cacti always stand on sand */:OVER_T.includes(k)||['boulder','curse','greattree','vase','amcrystal','wardcrystal','lever','leverdown','barricade','bgem-g','bgem-r','bgem-b','bgem-v','emerald','sapphire','cliff','magmarubble'].includes(k)?'t-'+gk:'t-g-'+k;
+texStyle.textContent+=Object.keys(PROPS).filter(k=>!OVER_T.includes(k)&&!['boulder','cactus','greattree','barricade','bgem-g','bgem-r','bgem-b','bgem-v','emerald','sapphire','cliff','magmarubble'].includes(k)).map(k=>`.t-g-${k}{background:url(${propGroundArt(k)}) 0 0/100% 100%}`).join('');
 /* stand a prop on tile x,y (called by buildBoard). Its base sits a little below the tile's centre */
 /* other regions' boulders: CraftPix rocks (art/props/<name>.png, padded square, scale × the boulder's size). Regions not listed keep the plain boulder */
 const REGION_ROCKS={/* desert: sand-rock removed (Dec 2026), plain boulders there */snow:[['ice-block',.9],['snow-peaks',1.1]],forest:[['moss-rock',1.1]],swamp:[['moss-rock',1.1]],mountain:[['red-spire',1.1]],/* the Volcanic Isle: red spires */heart:[['red-spire',1.1]],/* the Gem Caverns: the same stalagmites */cavern:[['red-spire',1.1]]};
@@ -22,7 +22,8 @@ const REGION_ROCKS={/* desert: sand-rock removed (Dec 2026), plain boulders ther
 const ROCK_W=54;
 /* the Barricade tile (Z): rubberduck's stake barricades, picked by tile (or chosen in the map editor) */
 /* the Crag tile (R, cliff): a big jagged rock, the volcano's stalagmites */
-const KIND_ROCKS={cliff:[['red-spire',1.1]],barricade:[['barricade-1',1],['barricade-2',1],['barricade-3',1],['barricade-4',1]],sandstone:[['desert-rock-1',1.2],['desert-rock-2',1.2],['desert-rock-3',1.2],['desert-rock-4',1.2],['desert-rock-5',1.2],['desert-rock-6',1.2]],
+/* volcano Rubble (m on the Volcanic Isle): the dark magma rubble rock */
+const KIND_ROCKS={magmarubble:[['magma-rubble',1]],cliff:[['red-spire',1.1]],barricade:[['barricade-1',1],['barricade-2',1],['barricade-3',1],['barricade-4',1]],sandstone:[['desert-rock-1',1.2],['desert-rock-2',1.2],['desert-rock-3',1.2],['desert-rock-4',1.2],['desert-rock-5',1.2],['desert-rock-6',1.2]],
   /* Amberwood: Dead Wood (f) is Forgotten Memories' trees, picked by tile; the big willow only where
      picked in the map editor's Items tool (third value 1: never the by-tile pick), spreading over its neighbours.
      The Cursed Thicket (y) uses the same trees for now (its bush and mushroom trees were removed) */
