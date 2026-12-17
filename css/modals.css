@@ -976,17 +976,6 @@
   bottom: 16%;
   transform: scaleX(-1);
 }
-.ev-floor {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 31%;
-  background: url(../art/scenes/red-floor.png) 0 0/6% auto repeat;
-  filter: brightness(0.75);
-  image-rendering: pixelated;
-  pointer-events: none;
-}
 .ev-cauldron {
   left: 36%;
   width: 22%;
