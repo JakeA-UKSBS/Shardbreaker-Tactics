@@ -57,7 +57,7 @@ Object.assign(FOE,{
 const GEMS=['#3aa86a','#c8323a','#3a5ac8','#c8a83a','#9a5ac8'];
 /* fields: see the TERRAIN key in 01-data.js */
 Object.assign(TER,{
-  'D':{n:'Deep Mud',k:'mud',c:99,av:0,df:0},/* the swamp's impassable ground: its maps' water (w) becomes this */
+  'D':{n:'Deep Mud',k:'mud',c:99,av:0,df:0},/* impassable mud: paint it where a map wants mud rather than water */
   'k':{n:'Sandstone Rocks',k:'sandstone',c:99,av:0,df:0},'^':{n:'Boulders',k:'boulder',c:99,av:0,df:0},'z':{n:'Quicksand',k:'quicksand',c:1,av:0,df:0,slow:true},'C':{n:'Cactus',k:'cactus',c:2,av:10,df:0},
   'o':{n:'Snow',k:'snow',c:1,av:0,df:0},'a':{n:'Blue Agate',k:'agate',c:2,av:10,df:2},'i':{n:'Frozen Lake',k:'ice',c:1,av:-10,df:0},
   'c':{n:'Cave Floor',k:'cave',c:1,av:0,df:0},'x':{n:'Iridescent Rock',k:'cavewall',c:99,av:0,df:0},'g':{n:'Malachite',k:'malachite',c:2,av:10,df:2},
@@ -436,7 +436,7 @@ function genBattle(n,kind){
   const opts=bossFight?[B.bossMap]:town?['town_'+B.id,...(B.townMaps||[])]:B.maps,fresh=opts.filter(k=>!run||k!==run.lastMap);/* townMaps: more Defence maps for the region */
   const mk=pick(fresh.length?fresh:opts);if(run)run.lastMap=mk;/* never the same map as the fight before */let m=MAPS[mk];
   /* every rock and item stays where the map put it; the swamp's water is deep mud instead. d is copied: items are cleared from it as tiles change in battle */
-  {const mud=B.id==='swamp';m={...m,map:mud?m.map.map(r=>r.replace(/w/g,'D')):m.map,d:m.d&&m.d.slice()}}
+  m={...m,d:m.d&&m.d.slice()};/* Black Water stays water on swamp maps too (it used to become Deep Mud there); paint Deep Mud (D) for mud */
   /* difficulty climbs with the floor and the act: act 1 floor 1 is Lv 1, act 1 floor 9 is Lv 6, act 2 starts at Lv 7 */
   const fl=flScale(run&&run.n),diff=(act-1)*10+fl,lvBase=1+Math.floor(diff*.6)+(A(1)?1:0)+(A(4)?1:0);
   const pool=(elite?B.elitePool:B.pool).filter(p=>act>=2||fl>=(p[2]||1)),tot=pool.reduce((a,p)=>a+p[1],0);
