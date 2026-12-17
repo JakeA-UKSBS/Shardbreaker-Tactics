@@ -4,15 +4,15 @@
    tile kind -> size of its upright sprite (× a tile). The feature stands on the tile's ground like a unit does,
    instead of being painted flat onto the diamond. Solid ones (boulders, rocks, spires) no longer raise a block. */
 const PROPS={forest:1.3,hill:1,cliff:1.1,boulder:1.15,
-  mangrove:1.25,curse:1.15,sandstone:1,agate:1,emerald:1,ruby:1,sapphire:1,malachite:.9,
-  'bgem-g':1,'bgem-r':1,'bgem-b':1,'bgem-v':1,spire:1.45,cactus:1.35,greattree:2.6,vase:1,amcrystal:1,wardcrystal:1,lever:1,leverdown:1,barricade:1.15};
+  mangrove:1.25,curse:1.15,sandstone:1,agate:1,emerald:1,ruby:1,sapphire:1,
+  'bgem-g':1,'bgem-r':1,'bgem-b':1,'bgem-v':1,'bgem-o':1,'bgem-y':1,spire:1.45,cactus:1.35,greattree:2.6,vase:1,amcrystal:1,wardcrystal:1,lever:1,leverdown:1,barricade:1.15};
 /* the feature alone (transparent round it), and the ground under it */
 function propArt(k,used){if(OVER_T.includes(k))return tileArt(k,used,true);if(k==='boulder')return boulderArt();
   return art('tiles/'+k+'-bare')}
 function propGroundArt(k){return art('tiles/'+k+'-ground')}
 /* the ground class: the shared features (trees, boulders...) sit on the map's usual ground, region features on their own */
-const propGround=(k,gk)=>k==='cactus'?'t-sand'/* cacti always stand on sand */:OVER_T.includes(k)||['boulder','curse','greattree','vase','amcrystal','wardcrystal','lever','leverdown','barricade','bgem-g','bgem-r','bgem-b','bgem-v','emerald','sapphire','cliff'].includes(k)?'t-'+gk:'t-g-'+k;
-texStyle.textContent+=Object.keys(PROPS).filter(k=>!OVER_T.includes(k)&&!['boulder','cactus','greattree','barricade','bgem-g','bgem-r','bgem-b','bgem-v','emerald','sapphire','cliff'].includes(k)).map(k=>`.t-g-${k}{background:url(${propGroundArt(k)}) 0 0/100% 100%}`).join('');
+const propGround=(k,gk)=>k==='cactus'?'t-sand'/* cacti always stand on sand */:OVER_T.includes(k)||['boulder','curse','greattree','vase','amcrystal','wardcrystal','lever','leverdown','barricade','bgem-g','bgem-r','bgem-b','bgem-v','bgem-o','bgem-y','emerald','sapphire','cliff'].includes(k)?'t-'+gk:'t-g-'+k;
+texStyle.textContent+=Object.keys(PROPS).filter(k=>!OVER_T.includes(k)&&!['boulder','cactus','greattree','barricade','bgem-g','bgem-r','bgem-b','bgem-v','bgem-o','bgem-y','emerald','sapphire','cliff'].includes(k)).map(k=>`.t-g-${k}{background:url(${propGroundArt(k)}) 0 0/100% 100%}`).join('');
 /* stand a prop on tile x,y (called by buildBoard). Its base sits a little below the tile's centre */
 /* other regions' boulders: CraftPix rocks (art/props/<name>.png, padded square, scale × the boulder's size). Regions not listed keep the plain boulder */
 const REGION_ROCKS={/* desert: sand-rock removed (Dec 2026), plain boulders there */snow:[['ice-block',.9],['snow-peaks',1.1]],forest:[['moss-rock',1.1]],swamp:[['moss-rock',1.1]],mountain:[['red-spire',1.1]],/* the Volcanic Isle: red spires */heart:[['red-spire',1.1]],/* the Gem Caverns: the same stalagmites */cavern:[['red-spire',1.1]]};
@@ -123,7 +123,7 @@ function boulderPairs(){if(bigFor===MAP)return bigRocks;bigFor=MAP;bigRocks={};c
     for(const[px,py]of[[x+1,y],[x,y+1]])if(isB(px,py)&&!bigRocks[key(px,py)]&&hOf(px,py)===hOf(x,y)){bigRocks[key(x,y)]=[px,py];bigRocks[key(px,py)]='skip';break}}
   return bigRocks}
 /* the gem tiles' crystals (Tom's art, art/props/crystal-*.png), replacing the old blocky ones */
-const GEM_ART={sapphire:'crystal-blue',ruby:'crystal-red',emerald:'crystal-teal',agate:'crystal-teal','bgem-b':'crystal-blue','bgem-r':'crystal-red','bgem-g':'crystal-teal','bgem-v':'crystal-purple'};
+const GEM_ART={sapphire:'crystal-blue',ruby:'crystal-red',emerald:'crystal-teal',agate:'crystal-teal','bgem-b':'crystal-blue','bgem-r':'crystal-red','bgem-g':'crystal-teal','bgem-v':'crystal-purple','bgem-o':'crystal-orange','bgem-y':'crystal-yellow'};
 /* in the Gem Caverns, about one gem tile in three shows an orange or yellow crystal instead, for variety */
 function gemArt(k,x,y){if(actBiome().id==='cavern'&&(x*7+y*13)%3===0)return(x+y)%2?'crystal-orange':'crystal-yellow';return GEM_ART[k]}
 function placeProp(x,y,k){const im=document.createElement('img'),c=scrC(x,y);let w=Math.round(T*PROPS[k]),src=GEM_ART[k]?'art/props/'+gemArt(k,x,y)+'.png':propArt(k);
