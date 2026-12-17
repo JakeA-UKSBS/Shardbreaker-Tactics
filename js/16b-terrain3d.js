@@ -11,8 +11,8 @@ function propArt(k,used){if(OVER_T.includes(k))return tileArt(k,used,true);if(k=
   return art('tiles/'+k+'-bare')}
 function propGroundArt(k){return art('tiles/'+k+'-ground')}
 /* the ground class: the shared features (trees, boulders...) sit on the map's usual ground, region features on their own */
-const propGround=(k,gk)=>k==='cactus'?'t-sand'/* cacti always stand on sand */:OVER_T.includes(k)||['boulder','curse','greattree','vase','amcrystal','wardcrystal','lever','leverdown','barricade','bgem-g','bgem-r','bgem-b','bgem-v','emerald','cliff'].includes(k)?'t-'+gk:'t-g-'+k;
-texStyle.textContent+=Object.keys(PROPS).filter(k=>!OVER_T.includes(k)&&!['boulder','cactus','greattree','barricade','bgem-g','bgem-r','bgem-b','bgem-v','emerald','cliff'].includes(k)).map(k=>`.t-g-${k}{background:url(${propGroundArt(k)}) 0 0/100% 100%}`).join('');
+const propGround=(k,gk)=>k==='cactus'?'t-sand'/* cacti always stand on sand */:OVER_T.includes(k)||['boulder','curse','greattree','vase','amcrystal','wardcrystal','lever','leverdown','barricade','bgem-g','bgem-r','bgem-b','bgem-v','emerald','sapphire','cliff'].includes(k)?'t-'+gk:'t-g-'+k;
+texStyle.textContent+=Object.keys(PROPS).filter(k=>!OVER_T.includes(k)&&!['boulder','cactus','greattree','barricade','bgem-g','bgem-r','bgem-b','bgem-v','emerald','sapphire','cliff'].includes(k)).map(k=>`.t-g-${k}{background:url(${propGroundArt(k)}) 0 0/100% 100%}`).join('');
 /* stand a prop on tile x,y (called by buildBoard). Its base sits a little below the tile's centre */
 /* other regions' boulders: CraftPix rocks (art/props/<name>.png, padded square, scale × the boulder's size). Regions not listed keep the plain boulder */
 const REGION_ROCKS={/* desert: sand-rock removed (Dec 2026), plain boulders there */snow:[['ice-block',.9],['snow-peaks',1.1]],forest:[['moss-rock',1.1]],swamp:[['moss-rock',1.1]],mountain:[['red-spire',1.1]],/* the Volcanic Isle: red spires */heart:[['red-spire',1.1]],/* the Gem Caverns: the same stalagmites */cavern:[['red-spire',1.1]]};
