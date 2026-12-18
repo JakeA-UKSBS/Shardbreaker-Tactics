@@ -19,7 +19,6 @@ async function ascend(u,to){
    <div class="asc-txt"><div class="eyebrow">Ascension</div><h2>${u.name}</h2><p class="asc-cls"><span>${CLS[r.from].n}</span> → <b>${CLS[r.to].n}</b></p></div>
    <div class="asc-box" hidden><div class="lvl">${shown(u).map((s,i)=>`<div data-s="${s}"><span>${SL[s]}</span><span><b class="v">${r.old[s]}</b><em></em></span></div>`).join('')}</div>
    <p class="asc-cap">Move <b>${u.mov}</b> · Wields <b>${CLS[u.cls].w.map(t=>CLS[r.from].w.includes(t)?TN[t]:`<span class="asc-new">${TN[t]}</span>`).join(', ')}</b>${r.gift?` · Gains a <b>${IT[r.gift].n}</b>`:''}</p>
-   <p class="asc-cap dim">Level resets to 1. EXP is earned as an ascended unit from now on.</p>
    <div class="mbtns"><button class="go" type="button" data-m="ok" disabled>Continue</button></div></div><div class="asc-flash"></div>`;
   document.body.appendChild(el);
   let skip=still;el.addEventListener('click',e=>{if(!e.target.closest('[data-m]'))skip=true});
