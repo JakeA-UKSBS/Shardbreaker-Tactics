@@ -1225,7 +1225,7 @@
   padding: 12px 14px;
   border: 2px solid var(--gold, #c8a05a);
   border-radius: 8px;
-  background: rgba(30, 24, 20, 0.94);
+  background: var(--panel);/* the same as the side panel and the other UI boxes */
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
   cursor: pointer;
   animation: dlgIn 0.15s ease-out;
@@ -1239,9 +1239,9 @@
 .dlg-pic {
   flex: none;
   overflow: hidden;
-  border: 2px solid #5a4632;
+  border: 2px solid var(--line);
   border-radius: 6px;
-  background: #3a302a;
+  background: var(--ink);
 }
 .dlg-pic > img {
   display: block;
