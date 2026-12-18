@@ -1206,3 +1206,86 @@
     animation: none;
   }
 }
+
+/* ---- dialogue (27c-dialogue.js): a box across the bottom of the battlefield, portrait on the left, name plate over the text ---- */
+.dlg-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 100000;/* above every tile and unit on the board */
+  cursor: pointer;
+}
+.dlg {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border: 2px solid var(--gold, #c8a05a);
+  border-radius: 8px;
+  background: rgba(30, 24, 20, 0.94);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+  animation: dlgIn 0.15s ease-out;
+}
+@keyframes dlgIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.dlg-pic {
+  flex: none;
+  overflow: hidden;
+  border: 2px solid #5a4632;
+  border-radius: 6px;
+  background: #3a302a;
+}
+.dlg-pic > img {
+  display: block;
+  image-rendering: pixelated;
+}
+.dlg-body {
+  position: relative;
+  flex: 1;
+  min-height: 104px;
+  padding-top: 4px;
+}
+.dlg-name {
+  display: inline-block;
+  margin: -24px 0 8px;
+  padding: 2px 14px;
+  border-radius: 5px;
+  background: var(--gold, #c8a05a);
+  color: #2a1a10;
+  font-family: var(--display);
+  font-size: 17px;
+  font-weight: 700;
+}
+.dlg-body.nopic .dlg-name {
+  margin-top: -24px;
+}
+.dlg-text {
+  margin: 0;
+  color: #f0e4cc;
+  font-size: 17px;
+  line-height: 1.5;
+}
+.dlg-more {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  color: var(--gold, #c8a05a);
+  opacity: 0;
+}
+.dlg.ready .dlg-more {
+  opacity: 1;
+  animation: dlgMore 0.8s ease-in-out infinite alternate;
+}
+@keyframes dlgMore {
+  to {
+    transform: translateY(3px);
+  }
+}

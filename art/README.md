@@ -33,6 +33,8 @@ The game draws nothing in code: if a PNG is missing, the picture is missing. Add
 
 Every character's sprites are hand-drawn PNGs in `art/cast/<id>/` (the unit rig that used to draw starting sprites was removed in Dec 2026).
 
+Dialogue portraits are `art/portraits/<id>.png`: a 26×26 crop of the head and shoulders from each character's idle sprite, shown zoomed up in the dialogue box. Redraw or replace any of them; a character with no portrait still talks, just without one.
+
 ## Still drawn live
 
 - **Event scenes:** each one combines the region's background with the event's prop.
