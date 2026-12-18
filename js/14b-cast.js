@@ -45,7 +45,7 @@ const CAST_CLASSES = {
 const ASC_BONUS = {
   Sniper: [2, 3, 0, 3, 2, 2, 1, 1],
   Berserker: [6, 5, 0, 2, 2, 0, 1, 0],
-  Witch: [2, 0, 4, 2, 2, 0, 0, 4],
+  Witch: [3, 0, 4, 2, 2, 0, 0, 4],
   Frostlord: [4, 0, 4, 1, 0, 0, 2, 4],
   Stormlord: [3, 0, 4, 1, 4, 0, 0, 2],
   Pyrolord: [4, 0, 5, 1, 1, 0, 2, 1],
@@ -60,8 +60,8 @@ const ASC_BONUS = {
   Bard: [3, 0, 3, 2, 3, 1, 1, 2],
   "Grand Summoner": [4, 0, 5, 2, 2, 0, 2, 4],
   /* classes that only ever join already advanced (Zwei, Kaya, Celestine) */
-  Mercenary: [4, 4, 0, 2, 2, 0, 2, 0],
-  "Horse Archer": [3, 2, 0, 2, 4, 0, 1, 1],
+  Mercenary: [4, 5, 0, 2, 2, 0, 2, 0],
+  "Horse Archer": [3, 2, 0, 2, 5, 0, 1, 1],
 };
 /* HORSE: the mounted characters' horses, named on their unit sheet */
 const HORSE = { arthur: 'Gwydion', celestine: 'Haven', kaya: 'Evenstar' };

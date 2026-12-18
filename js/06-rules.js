@@ -87,7 +87,9 @@ function calc(x,xw,y,yw,ctx){
   const avo=add(bv,'AS ×2',AS(y,yw)*2)+add(bv,'Lck',LK(y))+add(bv,'Early Edge',has(y,'earlyEdge')&&state.turn<=5?20:0)+add(bv,(t.n||'Terrain')+(dead?' (Keen Eye ignores)':has(x,'clearShot')&&t.av>0?' (Clear Shot ignores)':''),dead||yf||(has(x,'clearShot')&&t.av>0)?0:t.av)+add(bv,'Command aura',aura(y))+add(bv,'Ambush from the Reeds',has(y,'ambush')&&REEDS.has(ter(y.x,y.y).k)?20:0)+RB.src.avo.reduce((t,[l,v])=>t+add(bv,l,v),0)+SB.src.avo.reduce((t,[l,v])=>t+add(bv,l,v),0);
   let crit=RB.src.crit.reduce((t,[l,v])=>t+add(bc,l,v),0)+SB.src.crit.reduce((t,[l,v])=>t+add(bc,l,v),0)+add(bc,'Weapon Crit',xw.crit||0)+add(bc,'Class Crit',CLS[x.cls].crit||0)+add(bc,'Skl /2',Math.floor((x.skl+OL(x)+SKB(x))/2))+add(bc,'Target Lck /2',-Math.floor(LK(y)/2));if(has(x,'focus')&&!state.units.some(o=>o!==x&&o.team===x.team&&o.hp>0&&man(o,x)===1))crit+=add(bc,'Focus',10);if(has(x,'wrath')&&x.hp*2<=x.maxhp)crit+=add(bc,'Wrath',15);if(inBeam(x))crit+=add(bc,'Prism light',PRISM_CRIT);
   const asx=AS(x,xw)+pinc(x,y),bonus=(has(x,'swiftstrike')&&ctx.init===x?3:0)+(has(x,'swiftStriker')?1:0)/* Swift Striker doubles at 3+ */+(has(x,'twinBolt')&&xw.el==='lightning'?3:0),asy=AS(y,yw);
-  return{dmg:resHalf(x,xw,y,dmgMods(x,y,ctx,Math.max(0,pow-df),mods)),pow,df,hit:clamp(acc-avo,0,100),crit:x.team==='e'?0:clamp(crit,0,100),n:asx+bonus-asy>=4?2:1,x2:xw.brave||has(x,'twinFangs')?2:1,eff,res:resHalf(x,xw,y,2)<2,hd,
+  /* strikes: a brave weapon doubles every attack; Twin Fangs (Raptor) doubles only the first, so 2 alone, 3 with a follow-up */
+  const nn=asx+bonus-asy>=4?2:1;
+  return{dmg:resHalf(x,xw,y,dmgMods(x,y,ctx,Math.max(0,pow-df),mods)),pow,df,hit:clamp(acc-avo,0,100),crit:x.team==='e'?0:clamp(crit,0,100),n:nn,x2:xw.brave||has(x,'twinFangs')?2:1,k:xw.brave?nn*2:has(x,'twinFangs')?nn+1:nn,eff,res:resHalf(x,xw,y,2)<2,hd,
     br:{pow:bp,df:bd,acc:ba,avo:bv,crit:bc,mods,accT:acc,avoT:avo,critT:crit,noCrit:x.team==='e',asx,bonus,asy,mag:!!xw.mag}};
 }
 /* forecast: the numbers for the combat preview, before anything is rolled.
@@ -107,7 +109,7 @@ function resolve(a,ai,d){
   /* Quick Draw: a defender at half HP or less strikes first */
   if(f.D&&has(d,'quickDraw')&&d.hp*2<=d.maxhp){order.splice(order.indexOf('d'),1);order.unshift('d')}
   /* brave weapons and Raptor's Twin Fangs: each of that side's attacks is two strikes in a row, like FE's Brave Sword */
-  {const bv=s=>s==='a'?f.aw.brave||has(a,'twinFangs'):f.dw&&(f.dw.brave||has(d,'twinFangs'));for(let i=order.length-1;i>=0;i--)if(bv(order[i]))order.splice(i+1,0,order[i])}
+  {const bv=(s,i)=>s==='a'?f.aw.brave||has(a,'twinFangs')&&i===order.indexOf('a'):f.dw&&(f.dw.brave||has(d,'twinFangs')&&i===order.indexOf('d'));for(let i=order.length-1;i>=0;i--)if(bv(order[i],i))order.splice(i+1,0,order[i])}/* Twin Fangs: only the first strike is doubled */
   /* Flurry: Spd% chance of one extra strike, straight after that side's first */
   for(const sd of['a','d'])if((sd==='a'||f.D)&&has(sd==='a'?a:d,'flurry')&&rn()<(sd==='a'?a:d).spd){order.splice(order.indexOf(sd)+1,0,sd)}
   let whirled=false;/* Whirlwind can only fire once per exchange */

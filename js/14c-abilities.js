@@ -55,7 +55,7 @@ Object.assign(SKILLS,{
   lastLight:{n:'Last Light',kit:1,d:'Her heals restore 50% more on allies below half HP.'},
   slippery:{n:'Slippery',kit:1,d:'Can move through enemy tiles, and can’t be Rooted.'},
   heroic:{n:'Heroic',kit:1,d:'+2 damage while next to an ally.'},
-  twinFangs:{n:'Twin Fangs',kit:1,d:'Every attack is two strikes in a row.'},
+  twinFangs:{n:'Twin Fangs',kit:1,d:'His first strike in a fight is two strikes in a row.'},
   /* Raptor's own skill pool (SKILL_POOL): learnable, not personal */
   swiftStriker:{n:'Swift Striker',d:'+1 Spd for each adjacent enemy, and doubles when 3+ Spd faster than the target (instead of 4).'},
   ambush:{n:'Ambush from the Reeds',d:'In shallow water, mud or mangroves: +20 Avoid, and +3 damage when attacking from there.'},

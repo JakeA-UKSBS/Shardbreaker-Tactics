@@ -258,7 +258,7 @@ function dmgBonus(r){const src=(r.br&&r.br.pow||[]).filter(([l,v])=>v>0&&!BASE_P
 const bonusChip=src=>{const n=src.reduce((a,[,v])=>a+v,0);return n?`<small class="dmg-up" data-tip="${src.map(([l,v])=>`${l} +${v}`).join(' · ')}" tabindex="0">+${n}</small>`:''};
 /* ▲ effective (×2 might: weakness or slayer), ▼ resisted (half damage) */
 const effMark=r=>r.eff?'<b class="eff-up" data-tip="Effective: weapon might ×2" tabindex="0">▲</b>':r.res?'<b class="eff-down" data-tip="Resisted: half damage" tabindex="0">▼</b>':'';
-function dmgTxt(r){const k=r.n*(r.x2||1);/* doubling × brave */return `${r.dmg}${effMark(r)}${bonusChip(dmgBonus(r).src)}${k>1?' ×'+k:''}`}
+function dmgTxt(r){const k=r.k||r.n*(r.x2||1);/* doubling × brave (Twin Fangs: just the first strike) */return `${r.dmg}${effMark(r)}${bonusChip(dmgBonus(r).src)}${k>1?' ×'+k:''}`}
 function renderPanel(){
   let h='',fm='';const u=sel&&byId(sel);
   if(over)h=`<p class="hint">${over==='win'?'Battle won.':'The run has ended.'}</p>`;
@@ -311,7 +311,7 @@ function devBreak(X,Y,C,ab){
   let d=ab&&ab.flat?`<div>${ab.n}: flat <i>${ab.flat}</i> (ignores Def)</div>`:`${ab&&ab.m!==1?`<div><span>${ab.n} ×${ab.m}</span><i>${C.pow} → ${powA}</i></div>`:''}<div><span>Pow − ${B.mag?'Res':'Def'}</span><i>${powA} − ${C.df} = ${base}</i></div>${B.mods.map(([k,v])=>`<div><span>${k}</span><i>×${v}</i></div>`).join('')}`;
   const dmg=ab?ab.dmg:C.dmg,hitAdd=ab&&ab.hitAdd||0,hit=ab?ab.hit:C.hit;
   return`<div class="dvh">${X.name} → ${Y.name}</div>${sec('Pow',B.pow,C.pow)}${sec(B.mag?'Res':'Def',B.df,C.df)}
-  <div class="dvs"><b>Damage</b>${d}<div class="dvt"><span>= per hit${!ab&&C.n*(C.x2||1)>1?` (×${C.n*(C.x2||1)} strikes)`:ab&&ab.hits>1?` (×${ab.hits} hits)`:''}</span><i>${dmg}</i></div></div>
+  <div class="dvs"><b>Damage</b>${d}<div class="dvt"><span>= per hit${!ab&&(C.k||C.n*(C.x2||1))>1?` (×${C.k||C.n*(C.x2||1)} strikes)`:ab&&ab.hits>1?` (×${ab.hits} hits)`:''}</span><i>${dmg}</i></div></div>
   ${sec('Hit',B.acc,B.accT)}${sec('Avoid',B.avo,B.avoT)}<div class="dvs"><div class="dvt"><span>Hit − Avoid${hitAdd?` ${sg(hitAdd)} ability`:''}${ab&&ab.sure?' (never misses)':''}</span><i>${hit}%</i></div></div>
   ${sec('Crit',B.crit,B.critT)}${B.noCrit?'<div class="dvn">Enemies can’t crit → 0%</div>':''}
   ${ab?'':`<div class="dvs"><div class="dvt"><span>AS ${B.asx}${B.bonus?' +'+B.bonus:''} vs ${B.asy} (doubles at +4)</span><i>${C.n>1?'doubles':'single'}</i></div></div>`}`;
