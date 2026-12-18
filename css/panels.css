@@ -1202,8 +1202,19 @@
   position: relative;
   font-weight: 700;
 }
+.inj-down {
+  color: #ff6a5a;
+  font-size: 0.65em;
+  margin-left: 2px;
+  vertical-align: super;
+  cursor: help;
+  position: relative;
+  font-weight: 700;
+}
 .dmg-up[data-tip]:hover::after,
 .dmg-up[data-tip]:focus::after,
+.inj-down[data-tip]:hover::after,
+.inj-down[data-tip]:focus::after,
 .eff-up[data-tip]:hover::after,
 .eff-up[data-tip]:focus::after,
 .eff-down[data-tip]:hover::after,
