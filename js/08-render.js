@@ -162,6 +162,9 @@ function sheetBonus(u){const o={str:0,mag:0,def:0,res:0,atk:0,hit:0,crit:0,avo:0
   Object.assign(o,{atk:a.pow,hit:a.acc,crit:a.crit,def:dp.df,res:dm.df,avo:dp.avo,mov:relicMov(u)});if(M('vigourApple'))o.str=o.mag=1;
   /* where each bonus comes from, for the +N tooltip */
   const ap=(MEALS.vigourApple||{}).n||'Vigour Apple';o.tip={atk:a.src.pow,hit:a.src.acc,crit:a.src.crit,def:dp.src.df,res:dm.src.df,avo:dp.src.avo,str:o.str?[[ap,1]]:[],mag:o.mag?[[ap,1]]:[]};return o}
+/* an Injured unit's losses, a red −N next to the stat on its sheet (the number shown already has it taken off) */
+const injDown=(u,s)=>!u.injured?0:s==='hp'?INJURY.hp:s==='mov'?INJURY.mov:s==='spd'?INJURY.spd:s===(usesMag(u)?'mag':'str')?INJURY.pow:0;
+const injChip=(u,s)=>{const n=injDown(u,s);return n?`<small class="inj-down" data-tip="Injury −${n}" tabindex="0">−${n}</small>`:''};
 const upChip=(n,src)=>n>0?`<small class="dmg-up" data-tip="${src&&src.length?src.map(([l,v])=>`${l} ${v>0?'+':''}${v}`).join(' · '):'From relics and food'}" tabindex="0">+${n}</small>`:'';
 function card(u){
   const ei=eqIdx(u),si=staffIdx(u),wi=ei>=0?ei:si,w=wi>=0?IT[u.items[wi].k]:null,sk=u.skill&&SKILLS[u.skill],t=ter(u.x,u.y);
@@ -221,14 +224,14 @@ function itemInfo(u,k){
 function drawSheet(){
   const u=byId(sheetU),el=sheetEl();if(!u){closeSheet();return}
   const L=sheetList(u),idx=L.indexOf(u)+1,ei=eqIdx(u),w=ei>=0?IT[u.items[ei].k]:null,sk=u.skill&&SKILLS[u.skill],t=ter(u.x,u.y);
-  const SB=sheetBonus(u),bar=(l,v,b=0,k)=>`<div class="srow"><span class="sl">${l}</span><span class="sbar"><i style="width:${Math.min(100,(v+b)/30*100)}%"></i></span><b>${v+b}${upChip(b,k&&SB.tip&&SB.tip[k])}</b></div>`;
+  const SB=sheetBonus(u),bar=(l,v,b=0,k)=>`<div class="srow"><span class="sl">${l}</span><span class="sbar"><i style="width:${Math.min(100,(v+b)/30*100)}%"></i></span><b>${v+b}${upChip(b,k&&SB.tip&&SB.tip[k])}${k?injChip(u,k):''}</b></div>`;
   const wt=CLS[u.cls].w.map(tp=>{const own=u.items.find(i=>IT[i.k].t===tp),k=own?own.k:Object.keys(IT).find(k=>IT[k].t===tp);/* the icon of a weapon they carry of that type (Maelis: her Dawn Sigil), else the type's first weapon */return`<span class="wt">${k?`<img src="${icon(k)}" alt="">`:''}${TN[tp]}</span>`}).join('');
   let pg;
   if(sheetPg===0){
     /* immunities: can't be pushed (bosses, big monsters, Iron Body, Steady), Stone, Root */
     const imm=[...(canPush(u)?[]:['Knockback']),...(stImmune(u,'stone')?['Stone']:[]),...(stImmune(u,'root')?['Root']:[])];
     pg=`<div class="sgrid">${shown(u).filter(s=>s!=='hp').map(s=>bar(SL[s],s==='lck'?LK(u):u[s],SB[s]||0,s)).join('')}</div>
-    <div class="sinfo"><div><span class="sl">Move</span><b>${u.mov+SB.mov}${upChip(SB.mov)}</b></div><div><span class="sl">BST</span><b>${bst(u)}</b></div><div><span class="sl">Terrain</span><b>${terrText(t)}</b></div><div class="wide"><span class="sl">Weapons</span><span class="wts">${wt}</span></div>${imm.length?`<div class="wide"><span class="sl">Immune</span><b>${imm.join(', ')}</b></div>`:''}${CLS[u.cls].weak?`<div class="wide"><span class="sl">Weak to</span><b>${weakOf(u).map(e=>({fire:'Fire',ice:'Ice',lightning:'Lightning',light:'Light',dark:'Dark'})[e]||e).join(', ')} (×2 Mt)</b></div>`:''}${resOf(u).length?`<div class="wide"><span class="sl">Resists</span><b>${resOf(u).map(e=>({fire:'Fire',ice:'Ice',lightning:'Lightning',light:'Light',dark:'Dark',nature:'Nature'})[e]||e).join(', ')} (½ damage)</b></div>`:''}${stChips(u)?`<div class="wide"><span class="sl">Status</span>${stChips(u)}</div>`:''}</div>
+    <div class="sinfo"><div><span class="sl">Move</span><b>${u.mov+SB.mov}${upChip(SB.mov)}${injChip(u,'mov')}</b></div><div><span class="sl">BST</span><b>${bst(u)}</b></div><div><span class="sl">Terrain</span><b>${terrText(t)}</b></div><div class="wide"><span class="sl">Weapons</span><span class="wts">${wt}</span></div>${imm.length?`<div class="wide"><span class="sl">Immune</span><b>${imm.join(', ')}</b></div>`:''}${CLS[u.cls].weak?`<div class="wide"><span class="sl">Weak to</span><b>${weakOf(u).map(e=>({fire:'Fire',ice:'Ice',lightning:'Lightning',light:'Light',dark:'Dark'})[e]||e).join(', ')} (×2 Mt)</b></div>`:''}${resOf(u).length?`<div class="wide"><span class="sl">Resists</span><b>${resOf(u).map(e=>({fire:'Fire',ice:'Ice',lightning:'Lightning',light:'Light',dark:'Dark',nature:'Nature'})[e]||e).join(', ')} (½ damage)</b></div>`:''}${stChips(u)?`<div class="wide"><span class="sl">Status</span>${stChips(u)}</div>`:''}</div>
     ${skillBlock(u)}${monSheet(u)}`;
   }else{
     const atk=w?(w.mag?u.mag:u.str)+w.mt:'–',hit=w?w.hit+u.skl*2+Math.floor(LK(u)/2):'–',crit=w?(w.crit||0)+(CLS[u.cls].crit||0)+Math.floor(u.skl/2):'–';
@@ -239,7 +242,7 @@ function drawSheet(){
   const dis=L.length<2?' disabled':'';
   el.innerHTML=`<div class="sbx ${u.team}" role="dialog" aria-label="${u.name} details">
    <div class="snav"><button type="button" data-s="prev" aria-label="Previous unit"${dis}>◀</button><span>${{p:'Allies',e:'Enemies',g:'Others'}[u.team]} · ${idx}/${L.length}</span><button type="button" data-s="next" aria-label="Next unit"${dis}>▶</button><button type="button" class="sx" data-s="x" aria-label="Close">✕</button></div>
-   <div class="shd"><img ${picAttrs(portrait(u),92)} alt=""><div class="shi"><b class="sn">${u.name}</b><span class="sc">${CLS[u.cls].n}${u.boss?' <em>Boss</em>':''}</span>${horseOf(u)?`<span class="sc">Horse: ${horseOf(u)}</span>`:''}${tagsOf(u).length?`<button type="button" class="stags" data-s="chart" aria-label="Effective damage chart">${tagsOf(u).map(t=>`<img src="${tagArt(t)}" alt="">${TAGS[t].n}`).join(' · ')}</button>`:''}<span class="slv">Lv ${u.lv}${u.team==='p'?` · ${u.exp} EXP`:''}</span><div class="hp"><span class="bar"><i style="width:${u.bars?barsOf(u).frac*100:u.hp/u.maxhp*100}%${u.bars?`;background:${BAR_COL[barsOf(u).n]}`:''}"></i></span><span>${u.hp}/${u.maxhp} HP${u.bars?` · Bar ${barsOf(u).n}/${u.bars}`:''}</span></div></div></div>
+   <div class="shd"><img ${picAttrs(portrait(u),92)} alt=""><div class="shi"><b class="sn">${u.name}</b><span class="sc">${CLS[u.cls].n}${u.boss?' <em>Boss</em>':''}</span>${horseOf(u)?`<span class="sc">Horse: ${horseOf(u)}</span>`:''}${tagsOf(u).length?`<button type="button" class="stags" data-s="chart" aria-label="Effective damage chart">${tagsOf(u).map(t=>`<img src="${tagArt(t)}" alt="">${TAGS[t].n}`).join(' · ')}</button>`:''}<span class="slv">Lv ${u.lv}${u.team==='p'?` · ${u.exp} EXP`:''}</span><div class="hp"><span class="bar"><i style="width:${u.bars?barsOf(u).frac*100:u.hp/u.maxhp*100}%${u.bars?`;background:${BAR_COL[barsOf(u).n]}`:''}"></i></span><span>${u.hp}/${u.maxhp}${injChip(u,'hp')} HP${u.bars?` · Bar ${barsOf(u).n}/${u.bars}`:''}</span></div></div></div>
    <div class="stabs"><button type="button" data-s="p0" class="${sheetPg===0?'cur':''}">Personal</button><button type="button" data-s="p1" class="${sheetPg===1?'cur':''}">${isHi(u.cls,u.sz)||u.team==='p'?'Items':'Stats'}</button></div>
    <div class="spg">${pg}</div></div>`;
 }
