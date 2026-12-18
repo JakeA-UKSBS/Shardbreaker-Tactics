@@ -89,7 +89,7 @@ function syncIce(){const want={};for(const k in state.ice||{})want['w'+k]='ice-w
     Object.assign(d.style,{left:p.x-48+'px',top:p.y+TH/2-(id[0]==='w'?78:76)+'px',zIndex:(x+y)*4+(id[0]==='w'?3:1)});boardEl.appendChild(d);ICE_OV[id]=d}}
 /* a generated class key (G.role.move.weapon.tier) */
 const isHi=(cls,sz)=>!sz&&typeof cls==='string'&&cls.startsWith('G.');
-function render(){breakWalls();thinIce();revealCheck();
+function render(){breakWalls();thinIce();revealCheck();fallCheck();
   const dg=danger&&phase==='player'?threatMap():new Map();
   const tk=danger&&phase==='player'?(ui==='terrain'?threatTile:(sel&&(ui==='menu'||ui==='target'||ui==='confirm'||ui==='items'))?key(byId(sel).x,byId(sel).y):null):null,thr=new Set(tk&&dg.get(tk)||[]);
   const tset=new Set(targets.flatMap(u=>cellsOf(u.x,u.y,u.sz||1).map(c=>key(...c)))),su=sel&&byId(sel),healer=su&&staffIdx(su)>=0&&!atkTargets(su).length&&eqIdx(su)<0;
